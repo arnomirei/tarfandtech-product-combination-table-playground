@@ -82,6 +82,7 @@ final class Combination_Table_Builder {
 					'key'          => $group_key,
 					'value'        => $raw_primary_value,
 					'label'        => $this->get_attribute_value_label( $attribute_key, $raw_primary_value ),
+					'rows'         => array(),
 					'priced_rows'  => array(),
 					'inquiry_rows' => array(),
 					'row_count'    => 0,
@@ -89,6 +90,7 @@ final class Combination_Table_Builder {
 			}
 
 			$row = $this->prepare_row( $variation, $attribute_key, $secondary_separator );
+			$groups[ $group_key ]['rows'][] = $row;
 
 			if ( ! empty( $variation['requires_inquiry'] ) ) {
 				$groups[ $group_key ]['inquiry_rows'][] = $row;
