@@ -66,6 +66,15 @@ final class Admin {
 			'custom_header_background' => '#f5f5f5',
 			'custom_button_background' => '#333333',
 			'custom_button_text_color' => '#ffffff',
+			'table_header_text_color'  => '#222222',
+			'table_row_odd_background' => '#ffffff',
+			'table_row_even_background'=> '#f6f8fa',
+			'table_row_hover_background' => '#edf4fa',
+			'inquiry_row_background'   => '#fff4e5',
+			'inquiry_text_color'       => '#8a4b08',
+			'inquiry_action'           => 'none',
+			'inquiry_url'              => '',
+			'inquiry_phone'            => '',
 			'custom_border_radius'     => 4,
 		);
 	}
@@ -133,11 +142,14 @@ final class Admin {
 		$out['rows_per_group']      = isset( $input['rows_per_group'] ) ? min( 100, max( 1, absint( $input['rows_per_group'] ) ) ) : 10;
 		$out['search_min_rows']     = isset( $input['search_min_rows'] ) ? min( 100, max( 1, absint( $input['search_min_rows'] ) ) ) : 10;
 		$out['appearance_mode']     = isset( $input['appearance_mode'] ) && 'custom' === $input['appearance_mode'] ? 'custom' : 'theme';
-		foreach ( array( 'custom_table_color', 'custom_header_background', 'custom_button_background', 'custom_button_text_color' ) as $key ) {
+		foreach ( array( 'custom_table_color', 'custom_header_background', 'custom_button_background', 'custom_button_text_color', 'table_header_text_color', 'table_row_odd_background', 'table_row_even_background', 'table_row_hover_background', 'inquiry_row_background', 'inquiry_text_color' ) as $key ) {
 			$out[ $key ] = isset( $input[ $key ] ) ? sanitize_hex_color( $input[ $key ] ) : self::defaults()[ $key ];
 			if ( ! $out[ $key ] ) {
 				$out[ $key ] = self::defaults()[ $key ]; }
 		}
+		$out['inquiry_action'] = isset( $input['inquiry_action'] ) && in_array( $input['inquiry_action'], array( 'none', 'page', 'phone' ), true ) ? $input['inquiry_action'] : 'none';
+		$out['inquiry_url'] = isset( $input['inquiry_url'] ) ? esc_url_raw( wp_unslash( $input['inquiry_url'] ) ) : '';
+		$out['inquiry_phone'] = isset( $input['inquiry_phone'] ) ? sanitize_text_field( wp_unslash( $input['inquiry_phone'] ) ) : '';
 		$out['custom_border_radius'] = isset( $input['custom_border_radius'] ) ? min( 24, absint( $input['custom_border_radius'] ) ) : 4;
 		return $out;
 	}
@@ -180,6 +192,13 @@ final class Admin {
 			echo '<input type="number" min="1" max="100" class="small-text" id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" />';
 		} elseif ( 'color' === $type ) {
 			echo '<input type="color" id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" />';
+		} elseif ( 'select_inquiry_action' === $type ) {
+			echo '<select id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '">';
+			$options = array( 'none' => __( 'Text only (no link)', 'tarfandtech-product-combination-table' ), 'page' => __( 'Open a page', 'tarfandtech-product-combination-table' ), 'phone' => __( 'Call a phone number', 'tarfandtech-product-combination-table' ) );
+			foreach ( $options as $option => $label ) {
+				echo '<option value="' . esc_attr( $option ) . '" ' . selected( $value, $option, false ) . '>' . esc_html( $label ) . '</option>';
+			}
+			echo '</select>';
 		} elseif ( 'select_appearance' === $type ) {
 			echo '<select id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '"><option value="theme" ' . selected( $value, 'theme', false ) . '>' . esc_html__( 'Match active theme', 'tarfandtech-product-combination-table' ) . '</option><option value="custom" ' . selected( $value, 'custom', false ) . '>' . esc_html__( 'Custom appearance', 'tarfandtech-product-combination-table' ) . '</option></select>';
 		} else {
@@ -273,6 +292,12 @@ final class Admin {
 									$this->field( 'appearance_mode', __( 'Appearance mode', 'tarfandtech-product-combination-table' ), 'select_appearance' );
 									$this->field( 'custom_table_color', __( 'Table border color', 'tarfandtech-product-combination-table' ), 'color' );
 									$this->field( 'custom_header_background', __( 'Table header background', 'tarfandtech-product-combination-table' ), 'color' );
+									$this->field( 'table_header_text_color', __( 'Table header text color', 'tarfandtech-product-combination-table' ), 'color' );
+									$this->field( 'table_row_odd_background', __( 'Odd row background', 'tarfandtech-product-combination-table' ), 'color' );
+									$this->field( 'table_row_even_background', __( 'Even row background', 'tarfandtech-product-combination-table' ), 'color' );
+									$this->field( 'table_row_hover_background', __( 'Row hover background', 'tarfandtech-product-combination-table' ), 'color' );
+									$this->field( 'inquiry_row_background', __( 'Inquiry row background', 'tarfandtech-product-combination-table' ), 'color' );
+									$this->field( 'inquiry_text_color', __( 'Inquiry text color', 'tarfandtech-product-combination-table' ), 'color' );
 									$this->field( 'custom_button_background', __( 'Button background', 'tarfandtech-product-combination-table' ), 'color' );
 									$this->field( 'custom_button_text_color', __( 'Button text color', 'tarfandtech-product-combination-table' ), 'color' );
 									$this->field( 'custom_border_radius', __( 'Border radius (px)', 'tarfandtech-product-combination-table' ), 'number' );
@@ -283,6 +308,9 @@ final class Admin {
 											$this->field( 'table_title', __( 'Table title', 'tarfandtech-product-combination-table' ) );
 											$this->field( 'add_button_text', __( 'Add to cart button text', 'tarfandtech-product-combination-table' ) );
 											$this->field( 'inquiry_text', __( 'Inquiry text for zero-price or unavailable variations', 'tarfandtech-product-combination-table' ) );
+										$this->field( 'inquiry_action', __( 'Action when inquiry text is clicked', 'tarfandtech-product-combination-table' ), 'select_inquiry_action' );
+										$this->field( 'inquiry_url', __( 'Inquiry page URL', 'tarfandtech-product-combination-table' ), 'text', __( 'Used when the action above is Open a page.', 'tarfandtech-product-combination-table' ) );
+										$this->field( 'inquiry_phone', __( 'Inquiry phone number', 'tarfandtech-product-combination-table' ), 'text', __( 'Used when the action above is Call a phone number. Include country/area code where needed.', 'tarfandtech-product-combination-table' ) );
 											$this->field( 'secondary_separator', __( 'Secondary attribute separator', 'tarfandtech-product-combination-table' ) );
 									break;
 							}
