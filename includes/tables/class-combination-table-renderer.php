@@ -248,7 +248,7 @@ final class Combination_Table_Renderer {
 					echo '<a class="ttpct__inquiry-link" href="' . esc_url( $settings['inquiry_url'] ) . '">' . esc_html( $settings['inquiry_text'] ) . '</a>';
 				} elseif ( 'phone' === $action && ! empty( $settings['inquiry_phone'] ) ) {
 					$phone = preg_replace( '/[^0-9+*#,;]/', '', (string) $settings['inquiry_phone'] );
-					echo '<a class="ttpct__inquiry-link" href="' . esc_url( 'tel:' . $phone ) . '">' . esc_html( $settings['inquiry_text'] ) . '</a>';
+					echo '<a class="ttpct__inquiry-link" href="' . esc_url( 'tel:' . $phone, array( 'tel' ) ) . '">' . esc_html( $settings['inquiry_text'] ) . '</a>';
 				} else {
 					echo '<span class="ttpct__inquiry-label">' . esc_html( $settings['inquiry_text'] ) . '</span>';
 				}
