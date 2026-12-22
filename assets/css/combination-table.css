@@ -1,0 +1,14 @@
+.ttpct{margin:2rem 0}.ttpct__heading{margin-bottom:1rem}.ttpct__tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}.ttpct__tab{padding:.55rem 1rem;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit;cursor:pointer}.ttpct__tab.is-active{background:currentColor;color:#fff}.ttpct__panel[hidden]{display:none}.ttpct__table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}.ttpct__table{width:100%}.ttpct__image{display:block;width:56px;height:56px;object-fit:contain}.ttpct__quantity{width:5.5rem;max-width:100%;min-height:2.5rem;padding:.35rem;text-align:center}.ttpct__summary{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:1.5rem;margin:1rem 0;padding:1rem;border:1px solid rgba(0,0,0,.12);border-radius:4px}.ttpct__summary strong{margin-inline-start:.25rem}.ttpct__inquiry-heading{margin:1.5rem 0 .75rem}@media(max-width:600px){.ttpct__table{min-width:620px}.ttpct__table th,.ttpct__table td{padding:.5rem;white-space:nowrap}.ttpct__summary{justify-content:space-between}}
+.ttpct__actions{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-top:1rem}.ttpct__add-to-cart:disabled{opacity:.6;cursor:wait}.ttpct__status{display:inline-block}.ttpct__status.is-error{color:#b32d2e}.ttpct__cart-link{margin-inline-start:.5rem}
+
+.ttpct__tools{display:flex;flex-wrap:wrap;align-items:end;gap:.75rem;margin:0 0 1rem}
+.ttpct__tools label{display:flex;flex-direction:column;gap:.25rem}
+.ttpct__tools input,.ttpct__tools select{max-width:100%;min-height:2.4rem}
+.ttpct__counter{align-self:center}
+.ttpct__more{margin:.5rem 0 1rem}
+.ttpct__table th,.ttpct__table td{border-color:var(--ttpct-border,inherit)}
+.ttpct__table th{background:var(--ttpct-header-bg,transparent)}
+.ttpct__tab.is-active,.ttpct__add-to-cart{background:var(--ttpct-button-bg,currentColor);color:var(--ttpct-button-color,#fff);border-radius:var(--ttpct-radius,4px)}
+.ttpct__primary-value{display:block;opacity:.7}
+
+.ttpct__advanced-controls{display:flex;align-items:center;gap:.75rem;margin:1rem 0}.ttpct__advanced-controls label{display:inline-flex;align-items:center;gap:.5rem}.ttpct__ordered-view{margin:1rem 0;padding:1rem;border:1px solid rgba(0,0,0,.12);border-radius:4px}.ttpct__ordered-view[hidden]{display:none}.ttpct__ordered-table{margin-top:.75rem}.ttpct__ordered-table input{min-width:5rem;max-width:7rem}

@@ -1,0 +1,422 @@
+<?php
+/**
+ * Temporary order state and secure WooCommerce cart integration.
+ *
+ * @package TarfandTech\ProductCombinationTable
+ */
+
+namespace TarfandTech\ProductCombinationTable\Orders;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Persists product quantities in the WooCommerce session and adds validated rows to cart.
+ */
+final class Order_Manager {
+
+	const SESSION_KEY = 'ttpct_order_quantities';
+
+	/**
+	 * Session key for recently processed add-to-cart request IDs.
+	 *
+	 * @var string
+	 */
+	const PROCESSED_REQUESTS_KEY = 'ttpct_processed_add_requests';
+
+	/**
+	 * Register AJAX endpoints for guests and signed-in customers.
+	 *
+	 * @return void
+	 */
+	public function init() {
+		add_action( 'wp_ajax_ttpct_save_quantities', array( $this, 'ajax_save_quantities' ) );
+		add_action( 'wp_ajax_nopriv_ttpct_save_quantities', array( $this, 'ajax_save_quantities' ) );
+		add_action( 'wp_ajax_ttpct_clear_quantities', array( $this, 'ajax_clear_quantities' ) );
+		add_action( 'wp_ajax_nopriv_ttpct_clear_quantities', array( $this, 'ajax_clear_quantities' ) );
+		add_action( 'wp_ajax_ttpct_add_to_cart', array( $this, 'ajax_add_to_cart' ) );
+		add_action( 'wp_ajax_nopriv_ttpct_add_to_cart', array( $this, 'ajax_add_to_cart' ) );
+		add_action( 'woocommerce_checkout_order_processed', array( $this, 'clear_temporary_order_data' ) );
+		add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'clear_temporary_order_data' ) );
+	}
+
+	/**
+	 * Get saved quantities for one product.
+	 *
+	 * @param int $product_id Product ID.
+	 * @return array<int, int>
+	 */
+	public function get_product_quantities( $product_id ) {
+		if ( ! function_exists( 'WC' ) || ! WC()->session ) {
+			return array();
+		}
+
+		$all        = WC()->session->get( self::SESSION_KEY, array() );
+		$product_id = absint( $product_id );
+
+		return isset( $all[ $product_id ] ) && is_array( $all[ $product_id ] )
+			? $all[ $product_id ]
+			: array();
+	}
+
+	/**
+	 * Save the posted quantities after validating every variation against its parent.
+	 *
+	 * @return void
+	 */
+	public function ajax_save_quantities() {
+		// The product ID is sanitized here; its request nonce is verified immediately below.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verify_request() validates the product-specific nonce before processing data.
+		$product_id = isset( $_POST['product_id'] ) && is_scalar( $_POST['product_id'] ) ? absint( wp_unslash( $_POST['product_id'] ) ) : 0;
+
+		if ( ! $this->verify_request( $product_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Your session has expired. Please refresh the page.', 'tarfandtech-product-combination-table' ) ), 403 );
+		}
+
+		$product = wc_get_product( $product_id );
+		if ( ! $product instanceof \WC_Product_Variable || 'publish' !== $product->get_status() ) {
+			wp_send_json_error( array( 'message' => __( 'This product is not available for ordering.', 'tarfandtech-product-combination-table' ) ), 400 );
+		}
+
+		// JSON is decoded only after the product-specific nonce check; every ID and quantity is validated below.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Request nonce is verified above and decoded values are individually validated before storage.
+		$posted_quantities = isset( $_POST['quantities'] ) && is_string( $_POST['quantities'] ) ? wp_unslash( $_POST['quantities'] ) : null;
+		$raw_quantities    = is_string( $posted_quantities ) ? json_decode( $posted_quantities, true ) : null;
+		if ( ! is_array( $raw_quantities ) ) {
+			wp_send_json_error( array( 'message' => __( 'Invalid quantity data.', 'tarfandtech-product-combination-table' ) ), 400 );
+		}
+
+		$saved = array();
+		foreach ( $raw_quantities as $raw_variation_id => $raw_quantity ) {
+			$variation_id = absint( $raw_variation_id );
+			$quantity     = filter_var( $raw_quantity, FILTER_VALIDATE_INT );
+
+			if ( ! $variation_id || false === $quantity || $quantity < 0 || $quantity > 999999 ) {
+				continue;
+			}
+
+			$variation = wc_get_product( $variation_id );
+			if ( ! $this->is_valid_orderable_variation( $variation, $product_id ) ) {
+				continue;
+			}
+
+			if ( $quantity > 0 ) {
+				$saved[ $variation_id ] = $quantity;
+			}
+		}
+
+		$all = WC()->session->get( self::SESSION_KEY, array() );
+		if ( ! is_array( $all ) ) {
+			$all = array();
+		}
+
+		if ( empty( $saved ) ) {
+			unset( $all[ $product_id ] );
+		} else {
+			$all[ $product_id ] = $saved;
+		}
+
+		WC()->session->set( self::SESSION_KEY, $all );
+		if ( ! headers_sent() ) {
+			WC()->session->set_customer_session_cookie( true );
+		}
+
+		wp_send_json_success(
+			array(
+				'message' => __( 'Your quantities have been saved.', 'tarfandtech-product-combination-table' ),
+				'count'   => array_sum( $saved ),
+			)
+		);
+	}
+
+	/**
+	 * Clear only the temporary quantities belonging to the requested product.
+	 *
+	 * @return void
+	 */
+	public function ajax_clear_quantities() {
+		// The product ID is sanitized here; its request nonce is verified immediately below.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verify_request() validates the product-specific nonce before processing data.
+		$product_id = isset( $_POST['product_id'] ) && is_scalar( $_POST['product_id'] ) ? absint( wp_unslash( $_POST['product_id'] ) ) : 0;
+
+		if ( ! $this->verify_request( $product_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Your session has expired. Please refresh the page.', 'tarfandtech-product-combination-table' ) ), 403 );
+		}
+
+		$all = WC()->session->get( self::SESSION_KEY, array() );
+		if ( ! is_array( $all ) ) {
+			$all = array();
+		}
+
+		unset( $all[ $product_id ] );
+		WC()->session->set( self::SESSION_KEY, $all );
+		if ( ! headers_sent() ) {
+			WC()->session->set_customer_session_cookie( true );
+		}
+
+		wp_send_json_success(
+			array(
+				'message' => __( 'Quantities for this product have been cleared.', 'tarfandtech-product-combination-table' ),
+			)
+		);
+	}
+
+	/**
+	 * Add all saved, currently valid variations for a product to the WooCommerce cart.
+	 *
+	 * @return void
+	 */
+	public function ajax_add_to_cart() {
+		// The product ID is sanitized here; its request nonce is verified immediately below.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verify_request() validates the product-specific nonce before processing data.
+		$product_id = isset( $_POST['product_id'] ) && is_scalar( $_POST['product_id'] ) ? absint( wp_unslash( $_POST['product_id'] ) ) : 0;
+
+		if ( ! $this->verify_request( $product_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Your session has expired. Please refresh the page.', 'tarfandtech-product-combination-table' ) ), 403 );
+		}
+
+		// A request ID makes retries idempotent while allowing a new intentional add action.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The product-specific nonce is verified above and the value is sanitized immediately after unslashing.
+		$raw_request_id = isset( $_POST['request_id'] ) ? wp_unslash( $_POST['request_id'] ) : null;
+		$request_id     = is_string( $raw_request_id ) ? sanitize_text_field( $raw_request_id ) : '';
+		if ( null !== $raw_request_id && ( ! is_string( $raw_request_id ) || ! preg_match( '/^[A-Za-z0-9._:-]{16,64}$/', $request_id ) ) ) {
+			wp_send_json_error( array( 'message' => __( 'Invalid cart request identifier.', 'tarfandtech-product-combination-table' ) ), 400 );
+		}
+		$request_lock = '';
+		if ( '' !== $request_id ) {
+			$request_lock = $this->get_request_lock_name( $product_id, $request_id );
+			if ( ! $this->acquire_request_lock( $request_lock ) ) {
+				wp_send_json_error( array( 'message' => __( 'This cart request is already being processed. Please wait and try again.', 'tarfandtech-product-combination-table' ) ), 409 );
+			}
+
+			// Check again while holding the atomic lock to close the concurrent replay race.
+			if ( $this->has_processed_request( $product_id, $request_id ) ) {
+				$this->release_request_lock( $request_lock );
+				wp_send_json_success(
+					array(
+						'message'   => __( 'This cart request has already been processed.', 'tarfandtech-product-combination-table' ),
+						'added'     => 0,
+						'rejected'  => 0,
+						'duplicate' => true,
+						'cart_url'  => wc_get_cart_url(),
+					)
+				);
+			}
+		}
+
+		if ( function_exists( 'wc_load_cart' ) ) {
+			wc_load_cart();
+		}
+
+		if ( ! function_exists( 'WC' ) || ! WC()->cart || ! WC()->session ) {
+			$this->release_request_lock( $request_lock );
+			wp_send_json_error( array( 'message' => __( 'The shopping cart is not available. Please try again.', 'tarfandtech-product-combination-table' ) ), 500 );
+		}
+
+		$product = wc_get_product( $product_id );
+		if ( ! $product instanceof \WC_Product_Variable || 'publish' !== $product->get_status() ) {
+			$this->release_request_lock( $request_lock );
+			wp_send_json_error( array( 'message' => __( 'This product is not available for ordering.', 'tarfandtech-product-combination-table' ) ), 400 );
+		}
+
+		$quantities = $this->get_product_quantities( $product_id );
+		if ( empty( $quantities ) ) {
+			$this->release_request_lock( $request_lock );
+			wp_send_json_error( array( 'message' => __( 'Enter a quantity for at least one available combination.', 'tarfandtech-product-combination-table' ) ), 400 );
+		}
+
+		$added    = 0;
+		$rejected = 0;
+		foreach ( $quantities as $variation_id => $quantity ) {
+			$variation = wc_get_product( $variation_id );
+
+			$max_purchase_quantity = $variation instanceof \WC_Product_Variation ? $variation->get_max_purchase_quantity() : 0;
+			if (
+				! $this->is_valid_orderable_variation( $variation, $product_id ) ||
+				! is_int( $quantity ) ||
+				$quantity < 1 ||
+				( $max_purchase_quantity >= 0 && $quantity > $max_purchase_quantity )
+			) {
+				++$rejected;
+				continue;
+			}
+
+			$cart_item_key = WC()->cart->add_to_cart(
+				$product_id,
+				$quantity,
+				(int) $variation_id,
+				$variation->get_variation_attributes()
+			);
+
+			if ( $cart_item_key ) {
+				++$added;
+			} else {
+				++$rejected;
+			}
+		}
+
+		if ( $added < 1 ) {
+			$this->release_request_lock( $request_lock );
+			wp_send_json_error(
+				array(
+					'message'  => __( 'No combinations could be added. Stock or purchase availability may have changed.', 'tarfandtech-product-combination-table' ),
+					'rejected' => $rejected,
+				),
+				400
+			);
+		}
+
+		WC()->cart->calculate_totals();
+		if ( '' !== $request_id ) {
+			$this->mark_request_processed( $product_id, $request_id );
+		}
+		$this->release_request_lock( $request_lock );
+		wp_send_json_success(
+			array(
+				'message'  => sprintf(
+					/* translators: 1: number of added variation lines, 2: number of rejected variation lines. */
+					__( '%1$d combination(s) added to your cart. %2$d row(s) could not be added.', 'tarfandtech-product-combination-table' ),
+					$added,
+					$rejected
+				),
+				'added'    => $added,
+				'rejected' => $rejected,
+				'cart_url' => wc_get_cart_url(),
+			)
+		);
+	}
+
+	/**
+	 * Clear plugin-owned temporary order data after an order is created.
+	 *
+	 * Supports classic checkout and the WooCommerce Store API checkout flow.
+	 *
+	 * @return void
+	 */
+	public function clear_temporary_order_data() {
+		if ( function_exists( 'WC' ) && WC()->session ) {
+			WC()->session->set( self::SESSION_KEY, array() );
+			WC()->session->set( self::PROCESSED_REQUESTS_KEY, array() );
+		}
+	}
+
+	/**
+	 * Build the atomic lock option name for a customer-scoped cart request.
+	 *
+	 * @param int    $product_id Product ID.
+	 * @param string $request_id Client-generated request ID.
+	 * @return string
+	 */
+	private function get_request_lock_name( $product_id, $request_id ) {
+		$customer_id = WC()->session->get_customer_id();
+		return '_ttpct_add_lock_' . hash( 'sha256', $customer_id . ':' . (int) $product_id . ':' . $request_id );
+	}
+
+	/**
+	 * Atomically acquire a short-lived lock to prevent concurrent replay.
+	 *
+	 * @param string $lock_name Lock option name.
+	 * @return bool
+	 */
+	private function acquire_request_lock( $lock_name ) {
+		if ( add_option( $lock_name, time(), '', false ) ) {
+			return true;
+		}
+
+		$locked_at = get_option( $lock_name );
+		if ( is_numeric( $locked_at ) && (int) $locked_at < time() - 300 ) {
+			delete_option( $lock_name );
+			return add_option( $lock_name, time(), '', false );
+		}
+
+		return false;
+	}
+
+	/**
+	 * Release a request lock when processing finishes.
+	 *
+	 * @param string $lock_name Lock option name.
+	 * @return void
+	 */
+	private function release_request_lock( $lock_name ) {
+		if ( '' !== $lock_name ) {
+			delete_option( $lock_name );
+		}
+	}
+
+	/**
+	 * Check whether a product-scoped request ID was already processed.
+	 *
+	 * @param int    $product_id Product ID.
+	 * @param string $request_id Client-generated request ID.
+	 * @return bool
+	 */
+	private function has_processed_request( $product_id, $request_id ) {
+		$processed = WC()->session->get( self::PROCESSED_REQUESTS_KEY, array() );
+		if ( ! is_array( $processed ) ) {
+			$processed = array();
+		}
+
+		$key = hash( 'sha256', (int) $product_id . ':' . $request_id );
+		if ( isset( $processed[ $key ] ) && (int) $processed[ $key ] >= time() - DAY_IN_SECONDS ) {
+			return true;
+		}
+
+		unset( $processed[ $key ] );
+		WC()->session->set( self::PROCESSED_REQUESTS_KEY, $processed );
+		return false;
+	}
+
+	/**
+	 * Remember a successfully processed product-scoped request ID.
+	 *
+	 * @param int    $product_id Product ID.
+	 * @param string $request_id Client-generated request ID.
+	 * @return void
+	 */
+	private function mark_request_processed( $product_id, $request_id ) {
+		$processed = WC()->session->get( self::PROCESSED_REQUESTS_KEY, array() );
+		if ( ! is_array( $processed ) ) {
+			$processed = array();
+		}
+
+		$key               = hash( 'sha256', (int) $product_id . ':' . $request_id );
+		$processed[ $key ] = time();
+		$processed         = array_slice( $processed, -20, null, true );
+		WC()->session->set( self::PROCESSED_REQUESTS_KEY, $processed );
+	}
+
+	/**
+	 * Verify the product-specific AJAX nonce.
+	 *
+	 * @param int $product_id Product ID.
+	 * @return bool
+	 */
+	private function verify_request( $product_id ) {
+		if ( ! $product_id || ! function_exists( 'WC' ) || ! WC()->session ) {
+			return false;
+		}
+
+		$nonce = isset( $_POST['nonce'] ) && is_string( $_POST['nonce'] )
+			? sanitize_text_field( wp_unslash( $_POST['nonce'] ) )
+			: '';
+		return (bool) wp_verify_nonce( $nonce, 'ttpct_order_' . $product_id );
+	}
+
+	/**
+	 * Check the variation-parent relationship and current WooCommerce orderability.
+	 *
+	 * @param mixed $variation Variation object.
+	 * @param int   $product_id Expected parent product ID.
+	 * @return bool
+	 */
+	private function is_valid_orderable_variation( $variation, $product_id ) {
+		return $variation instanceof \WC_Product_Variation
+			&& (int) $variation->get_parent_id() === (int) $product_id
+			&& 'publish' === $variation->get_status()
+			&& '' !== $variation->get_price()
+			&& is_numeric( $variation->get_price() )
+			&& (float) $variation->get_price() > 0
+			&& $variation->is_purchasable()
+			&& ( $variation->is_in_stock() || $variation->backorders_allowed() );
+	}
+}

@@ -1,0 +1,494 @@
+/**
+ * Frontend interactions for the WooCommerce combination table.
+ *
+ * @package TarfandTech\ProductCombinationTable
+ */
+
+(function () {
+	'use strict';
+
+	function formatPrice(value) {
+		var settings = window.ttpctPriceFormat || {};
+		var decimals = Number( settings.decimals || 0 );
+		var number   = Number( value || 0 ).toFixed( decimals );
+		var parts    = number.split( '.' );
+		parts[0]     = parts[0].replace( /\B(?=(\d{3})+(?!\d))/g, settings.thousandSeparator || ',' );
+		number       = parts.join( settings.decimalSeparator || '.' );
+		var symbol   = settings.currencySymbol || '';
+		switch (settings.currencyPosition) {
+			case 'right': return number + symbol;
+			case 'left_space': return symbol + ' ' + number;
+			case 'right_space': return number + ' ' + symbol;
+			default: return symbol + number;
+		}
+	}
+
+	function updatePanel(panel) {
+		var totalQuantity = 0;
+		var grandTotal    = 0;
+		panel.querySelectorAll( '[data-ttpct-row]' ).forEach(
+			function (row) {
+				var input = row.querySelector( '[data-ttpct-quantity]' );
+				if ( ! input) {
+					return; }
+				var quantity = Math.max( 0, Math.floor( Number( input.value ) || 0 ) );
+				if (String( quantity ) !== input.value) {
+					input.value = quantity; }
+				var lineTotal  = quantity * Number( row.getAttribute( 'data-price' ) || 0 );
+				totalQuantity += quantity;
+				grandTotal    += lineTotal;
+				var output     = row.querySelector( '[data-ttpct-line-total]' );
+				if (output) {
+					output.textContent = formatPrice( lineTotal ); }
+			}
+		);
+		var quantityOutput = panel.querySelector( '[data-ttpct-total-quantity]' );
+		var totalOutput    = panel.querySelector( '[data-ttpct-grand-total]' );
+		if (quantityOutput) {
+			quantityOutput.textContent = String( totalQuantity ); }
+		if (totalOutput) {
+			totalOutput.textContent = formatPrice( grandTotal ); }
+	}
+
+	function applyTools(panel) {
+		var wrapper = panel.closest( '[data-ttpct]' );
+		var query   = panel.querySelector( '[data-ttpct-search]' );
+		var filter  = panel.querySelector( '[data-ttpct-filter]' );
+		var sort    = panel.querySelector( '[data-ttpct-sort]' );
+		var rows    = Array.prototype.slice.call( panel.querySelectorAll( '[data-ttpct-row]' ) );
+		var q       = query ? query.value.toLocaleLowerCase() : '';
+		var f       = filter ? filter.value : 'all';
+		rows.forEach(
+			function (row) {
+				var nameMatch = ! q || (row.getAttribute( 'data-name' ) || '').toLocaleLowerCase().indexOf( q ) !== -1;
+				var kind      = row.getAttribute( 'data-kind' ) || 'instock';
+				row.setAttribute( 'data-ttpct-match', nameMatch && (f === 'all' || f === kind) ? '1' : '0' );
+			}
+		);
+		if (sort) {
+			panel.querySelectorAll( '.ttpct__table tbody' ).forEach(
+				function (tbody) {
+					var list = Array.prototype.slice.call( tbody.querySelectorAll( '[data-ttpct-row]' ) );
+					list.sort(
+						function (a, b) {
+							if (sort.value === 'default') {
+								return Number( a.getAttribute( 'data-order' ) || 0 ) - Number( b.getAttribute( 'data-order' ) || 0 );
+							}
+							if (sort.value === 'name') {
+								return (a.getAttribute( 'data-name' ) || '').localeCompare( b.getAttribute( 'data-name' ) || '' );
+							}
+							var delta = Number( a.getAttribute( 'data-price' ) || 0 ) - Number( b.getAttribute( 'data-price' ) || 0 );
+							return sort.value === 'price-desc' ? -delta : delta;
+						}
+					);
+					list.forEach(
+						function (row) {
+							tbody.appendChild( row ); }
+					);
+				}
+			);
+		}
+		var visible = rows.filter(
+			function (row) {
+				return row.getAttribute( 'data-ttpct-match' ) === '1'; }
+		);
+		rows.forEach(
+			function (row) {
+				row.hidden = row.getAttribute( 'data-ttpct-match' ) !== '1'; }
+		);
+		var expanded = panel.getAttribute( 'data-expanded' ) === '1';
+		var hasMore  = false;
+		panel.querySelectorAll( '.ttpct__table-wrap' ).forEach(
+			function (tableWrap) {
+				var group        = tableWrap.getAttribute( 'data-row-group' );
+				var limit        = Number( wrapper && ( group === 'inquiry' ? wrapper.getAttribute( 'data-inquiry-initial-rows' ) : wrapper.getAttribute( 'data-initial-rows' ) ) || ( group === 'inquiry' ? 2 : 10 ) );
+				var groupRows    = Array.prototype.slice.call( tableWrap.querySelectorAll( '[data-ttpct-row]' ) );
+				var groupVisible = groupRows.filter(
+					function (row) {
+						return row.getAttribute( 'data-ttpct-match' ) === '1'; }
+				);
+				if ( groupVisible.length > limit ) {
+					hasMore = true;
+				}
+				groupVisible.forEach(
+					function (row, index) {
+						row.hidden = ! expanded && index >= limit;
+					}
+				);
+			}
+		);
+		var more = panel.querySelector( '[data-ttpct-more]' );
+		if (more) {
+			more.hidden      = ! hasMore;
+			more.textContent = expanded ? more.getAttribute( 'data-less' ) : more.getAttribute( 'data-more' );
+		}
+		var counter = panel.querySelector( '[data-ttpct-counter]' );
+		if (counter) {
+			counter.textContent = visible.length + ' / ' + rows.length;
+		}
+	}
+
+	function getQuantities(wrapper) {
+		var quantities = {};
+		wrapper.querySelectorAll( '[data-ttpct-quantity]' ).forEach(
+			function (input) {
+				var row = input.closest( '[data-ttpct-row]' );
+				if (row) {
+					quantities[row.getAttribute( 'data-variation-id' )] = Math.max( 0, Math.floor( Number( input.value ) || 0 ) );
+				}
+			}
+		);
+		return quantities;
+	}
+
+	function createRequestId() {
+		if ( window.crypto && 'function' === typeof window.crypto.randomUUID ) {
+			return window.crypto.randomUUID();
+		}
+		return Date.now().toString( 36 ) + '-' + Math.random().toString( 36 ).slice( 2 ) + '-' + Math.random().toString( 36 ).slice( 2 );
+	}
+
+	function request(action, wrapper, requestId) {
+		var config = window.ttpctOrder || {};
+		var data   = new FormData();
+		data.append( 'action', action );
+		data.append( 'product_id', wrapper.getAttribute( 'data-product-id' ) );
+		data.append( 'nonce', wrapper.getAttribute( 'data-nonce' ) || config.nonce || '' );
+		if (action === 'ttpct_save_quantities') {
+			data.append( 'quantities', JSON.stringify( getQuantities( wrapper ) ) );
+		}
+		if ( action === 'ttpct_add_to_cart' && requestId ) {
+			data.append( 'request_id', requestId );
+		}
+		return fetch( config.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: data } )
+			.then(
+				function (response) {
+					return response.json(); }
+			);
+	}
+
+	function setStatus(wrapper, message, isError) {
+		var status = wrapper.querySelector( '[data-ttpct-status]' );
+		if ( ! status) {
+			return; }
+		status.textContent = message || '';
+		status.classList.toggle( 'is-error', ! ! isError );
+	}
+
+	function save(wrapper) {
+		var config = window.ttpctOrder || {};
+		setStatus( wrapper, config.saving || 'Saving…', false );
+		return request( 'ttpct_save_quantities', wrapper ).then(
+			function (result) {
+				if ( ! result || ! result.success) {
+					throw new Error( result && result.data && result.data.message ? result.data.message : 'Could not save quantities.' );
+				}
+				setStatus( wrapper, result.data.message || config.saved || 'Saved.', false );
+				return result;
+			}
+		);
+	}
+
+	function refreshAdvancedView(wrapper) {
+		var content = wrapper.querySelector( '[data-ttpct-ordered-content]' );
+		if ( ! content ) {
+			return; }
+		content.textContent = '';
+		var selected        = [];
+		var totalQuantity   = 0;
+		var grandTotal      = 0;
+		wrapper.querySelectorAll( '[data-ttpct-row]' ).forEach(
+			function (row) {
+				var input    = row.querySelector( '[data-ttpct-quantity]' );
+				var quantity = input ? Math.max( 0, Math.floor( Number( input.value ) || 0 ) ) : 0;
+				if ( quantity > 0 ) {
+					selected.push( { row: row, quantity: quantity } );
+					totalQuantity += quantity;
+					grandTotal    += quantity * Number( row.getAttribute( 'data-price' ) || 0 );
+				}
+			}
+		);
+		if ( ! selected.length ) {
+			content.textContent = wrapper.getAttribute( 'data-no-ordered-values' ) || 'No combinations have been selected yet.';
+		} else {
+			var table       = document.createElement( 'table' );
+			table.className = 'shop_table ttpct__table ttpct__ordered-table';
+			var head        = document.createElement( 'thead' );
+			var headRow     = document.createElement( 'tr' );
+			[ wrapper.getAttribute( 'data-ordered-primary-label' ), wrapper.getAttribute( 'data-ordered-combination-label' ), wrapper.getAttribute( 'data-ordered-price-label' ), wrapper.getAttribute( 'data-ordered-quantity-label' ), wrapper.getAttribute( 'data-ordered-total-label' ) ].forEach(
+				function (label) {
+					var th         = document.createElement( 'th' );
+					th.textContent = label;
+					headRow.appendChild( th );
+				}
+			);
+			head.appendChild( headRow );
+			table.appendChild( head );
+			var body = document.createElement( 'tbody' );
+			selected.forEach(
+				function (item) {
+					var row    = item.row;
+					var price  = Number( row.getAttribute( 'data-price' ) || 0 );
+					var panel  = row.closest( '.ttpct__panel' );
+					var values = [
+						panel ? panel.getAttribute( 'data-primary-value' ) || '' : '',
+						row.getAttribute( 'data-name' ) || '',
+						formatPrice( price )
+					];
+					var tr     = document.createElement( 'tr' );
+					values.forEach(
+						function (value) {
+							var td         = document.createElement( 'td' );
+							td.textContent = value;
+							tr.appendChild( td );
+						}
+					);
+					var quantityCell        = document.createElement( 'td' );
+					var quantityInput       = document.createElement( 'input' );
+					quantityInput.type      = 'number';
+					quantityInput.min       = '0';
+					quantityInput.step      = '1';
+					quantityInput.inputMode = 'numeric';
+					quantityInput.className = 'ttpct__quantity';
+					quantityInput.value     = String( item.quantity );
+					quantityInput.setAttribute( 'data-ttpct-advanced-quantity', row.getAttribute( 'data-variation-id' ) );
+					quantityCell.appendChild( quantityInput );
+					tr.appendChild( quantityCell );
+					var totalCell         = document.createElement( 'td' );
+					totalCell.textContent = formatPrice( item.quantity * price );
+					tr.appendChild( totalCell );
+					body.appendChild( tr );
+				}
+			);
+			table.appendChild( body );
+			content.appendChild( table );
+		}
+		var quantityOutput = wrapper.querySelector( '[data-ttpct-all-quantity]' );
+		var totalOutput    = wrapper.querySelector( '[data-ttpct-all-total]' );
+		if ( quantityOutput ) {
+			quantityOutput.textContent = String( totalQuantity ); }
+		if ( totalOutput ) {
+			totalOutput.textContent = formatPrice( grandTotal ); }
+	}
+
+	var saveTimers = new WeakMap();
+	document.addEventListener(
+		'click',
+		function (event) {
+			var orderedButton = event.target.closest( '[data-ttpct-show-ordered]' );
+			if ( orderedButton ) {
+				var orderedWrapper = orderedButton.closest( '[data-ttpct]' );
+				var orderedView    = orderedWrapper ? orderedWrapper.querySelector( '[data-ttpct-ordered-view]' ) : null;
+				if ( orderedView ) {
+					orderedView.hidden        = ! orderedView.hidden;
+					orderedButton.textContent = orderedView.hidden ? orderedButton.getAttribute( 'data-show-text' ) : orderedButton.getAttribute( 'data-hide-text' );
+					if ( ! orderedView.hidden ) {
+						refreshAdvancedView( orderedWrapper ); }
+				}
+				return;
+			}
+			var moreButton = event.target.closest( '[data-ttpct-more]' );
+			if (moreButton) {
+				var morePanel = moreButton.closest( '.ttpct__panel' ); morePanel.setAttribute( 'data-expanded', morePanel.getAttribute( 'data-expanded' ) === '1' ? '0' : '1' ); applyTools( morePanel ); return; }
+			var tab = event.target.closest( '.ttpct__tab' );
+			if (tab) {
+				var wrapper = tab.closest( '[data-ttpct]' );
+				if ( ! wrapper) {
+					return; }
+				wrapper.querySelectorAll( '.ttpct__tab' ).forEach(
+					function (item) {
+						var active = item === tab;
+						item.classList.toggle( 'is-active', active );
+						item.setAttribute( 'aria-selected', active ? 'true' : 'false' );
+						item.setAttribute( 'tabindex', active ? '0' : '-1' );
+					}
+				);
+				wrapper.querySelectorAll( '.ttpct__panel' ).forEach(
+					function (panel) {
+						panel.hidden = panel.id !== tab.getAttribute( 'aria-controls' );
+					}
+				);
+				return;
+			}
+
+			var clearButton = event.target.closest( '[data-ttpct-clear]' );
+			if (clearButton) {
+				var clearWrapper = clearButton.closest( '[data-ttpct]' );
+				if ( ! clearWrapper || clearButton.disabled || ! window.confirm( clearWrapper.getAttribute( 'data-clear-confirm' ) || 'Clear quantities for this product?' )) {
+					return;
+				}
+				clearButton.disabled = true;
+				request( 'ttpct_clear_quantities', clearWrapper ).then(
+					function (result) {
+						if ( ! result || ! result.success) {
+							throw new Error( result && result.data && result.data.message ? result.data.message : 'Could not clear quantities.' );
+						}
+						clearWrapper.querySelectorAll( '[data-ttpct-quantity]' ).forEach(
+							function (input) {
+								input.value = '0'; }
+						);
+						clearWrapper.querySelectorAll( '.ttpct__panel' ).forEach( updatePanel );
+						refreshAdvancedView( clearWrapper );
+						setStatus( clearWrapper, result.data.message || 'Quantities cleared.', false );
+					}
+				).catch(
+					function (error) {
+						setStatus( clearWrapper, error.message, true ); }
+				).finally(
+					function () {
+							clearButton.disabled = false; }
+				);
+				return;
+			}
+			var addButton = event.target.closest( '[data-ttpct-add-to-cart]' );
+			if ( ! addButton) {
+				return; }
+			var orderWrapper = addButton.closest( '[data-ttpct]' );
+			if ( ! orderWrapper || addButton.disabled) {
+				return; }
+			addButton.disabled = true;
+			var config         = window.ttpctOrder || {};
+			var requestId      = createRequestId();
+			setStatus( orderWrapper, config.adding || 'Adding to cart…', false );
+			clearTimeout( saveTimers.get( orderWrapper ) );
+			save( orderWrapper ).then(
+				function () {
+					return request( 'ttpct_add_to_cart', orderWrapper, requestId );
+				}
+			).then(
+				function (result) {
+					if ( ! result || ! result.success) {
+						throw new Error( result && result.data && result.data.message ? result.data.message : config.cartError || 'Could not add items.' );
+					}
+					setStatus( orderWrapper, result.data.message, false );
+					if (result.data.cart_url) {
+						var link         = document.createElement( 'a' );
+						link.href        = result.data.cart_url;
+						link.textContent = ' ' + (config.cartLabel || 'View cart');
+						link.className   = 'ttpct__cart-link';
+						orderWrapper.querySelector( '[data-ttpct-status]' ).appendChild( link );
+					}
+				}
+			).catch(
+				function (error) {
+					setStatus( orderWrapper, error.message, true );
+				}
+			).finally(
+				function () {
+					addButton.disabled = false;
+				}
+			);
+		}
+	);
+
+	document.addEventListener(
+		'input',
+		function (event) {
+			if (event.target.matches( '[data-ttpct-search]' )) {
+				applyTools( event.target.closest( '.ttpct__panel' ) ); return; }
+			if ( event.target.matches( '[data-ttpct-advanced-quantity]' ) ) {
+				var advancedWrapper = event.target.closest( '[data-ttpct]' );
+				var variationId     = event.target.getAttribute( 'data-ttpct-advanced-quantity' );
+				var sourceInput     = null;
+				if ( advancedWrapper ) {
+					var sourceRow = advancedWrapper.querySelector( '[data-variation-id="' + variationId + '"]' );
+					sourceInput   = sourceRow ? sourceRow.querySelector( '[data-ttpct-quantity]' ) : null;
+				}
+				if ( sourceInput ) {
+					sourceInput.value = String( Math.max( 0, Math.floor( Number( event.target.value ) || 0 ) ) );
+					var sourcePanel   = sourceInput.closest( '.ttpct__panel' );
+					if ( sourcePanel ) {
+						updatePanel( sourcePanel );
+					}
+					clearTimeout( saveTimers.get( advancedWrapper ) );
+					saveTimers.set(
+						advancedWrapper,
+						setTimeout(
+							function () {
+								save( advancedWrapper ).catch(
+									function (error) {
+										setStatus( advancedWrapper, error.message, true );
+									}
+								);
+							},
+							600
+						)
+					);
+				}
+				return;
+			}
+			if ( ! event.target.matches( '[data-ttpct-quantity]' )) {
+				return; }
+			var panel   = event.target.closest( '.ttpct__panel' );
+			var wrapper = event.target.closest( '[data-ttpct]' );
+			if (panel) {
+				updatePanel( panel ); }
+			if (wrapper) {
+				if ( wrapper.querySelector( '[data-ttpct-advanced-toggle]:checked' ) ) {
+					refreshAdvancedView( wrapper ); }
+				clearTimeout( saveTimers.get( wrapper ) );
+				saveTimers.set(
+					wrapper,
+					setTimeout(
+						function () {
+							save( wrapper ).catch(
+								function (error) {
+									setStatus( wrapper, error.message, true ); }
+							);
+						},
+						600
+					)
+				);
+			}
+		}
+	);
+
+	document.addEventListener(
+		'change',
+		function (event) {
+			if ( event.target.matches( '[data-ttpct-advanced-quantity]' ) ) {
+				var advancedWrapper = event.target.closest( '[data-ttpct]' );
+				if ( advancedWrapper ) {
+					refreshAdvancedView( advancedWrapper );
+				}
+				return;
+			}
+			if ( event.target.matches( '[data-ttpct-advanced-toggle]' ) ) {
+				var advancedWrapper = event.target.closest( '[data-ttpct]' );
+				var orderedView     = advancedWrapper ? advancedWrapper.querySelector( '[data-ttpct-ordered-view]' ) : null;
+				var orderedButton   = advancedWrapper ? advancedWrapper.querySelector( '[data-ttpct-show-ordered]' ) : null;
+				if ( orderedView && orderedButton ) {
+					orderedButton.hidden = ! event.target.checked;
+					if ( ! event.target.checked ) {
+						orderedView.hidden        = true;
+						orderedButton.textContent = orderedButton.getAttribute( 'data-show-text' );
+					}
+					refreshAdvancedView( advancedWrapper );
+				}
+				return;
+			}
+			if (event.target.matches( '[data-ttpct-filter], [data-ttpct-sort]' )) {
+				applyTools( event.target.closest( '.ttpct__panel' ) ); return; }
+			if ( ! event.target.matches( '[data-ttpct-quantity]' )) {
+				return; }
+			var input   = event.target;
+			input.value = Math.max( 0, Math.floor( Number( input.value ) || 0 ) );
+			var panel   = input.closest( '.ttpct__panel' );
+			if (panel) {
+				updatePanel( panel ); }
+			var wrapper = input.closest( '[data-ttpct]' );
+			if ( wrapper && wrapper.querySelector( '[data-ttpct-advanced-toggle]:checked' ) ) {
+				refreshAdvancedView( wrapper ); }
+		}
+	);
+
+	document.addEventListener(
+		'DOMContentLoaded',
+		function () {
+			document.querySelectorAll( '.ttpct__panel' ).forEach(
+				function (panel) {
+					updatePanel( panel ); applyTools( panel ); }
+			);
+		}
+	);
+}());
