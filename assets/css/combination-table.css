@@ -11,4 +11,31 @@
 .ttpct__tab.is-active,.ttpct__add-to-cart{background:var(--ttpct-button-bg,currentColor);color:var(--ttpct-button-color,#fff);border-radius:var(--ttpct-radius,4px)}
 .ttpct__primary-value{display:block;opacity:.7}
 
+
+/* Tab controls: keep every option visible and make the selected option distinct. */
+.ttpct .ttpct__tabs .ttpct__tab{
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	visibility:visible;
+	opacity:1;
+	background:transparent;
+	color:inherit;
+	border:1px solid currentColor;
+	font:inherit;
+	font-weight:600;
+	line-height:1.4;
+	cursor:pointer;
+}
+.ttpct .ttpct__tabs .ttpct__tab:hover,
+.ttpct .ttpct__tabs .ttpct__tab:focus-visible{
+	border-color:var(--ttpct-button-bg,#2271b1);
+	outline-offset:2px;
+}
+.ttpct .ttpct__tabs .ttpct__tab.is-active{
+	background:var(--ttpct-button-bg,#2271b1);
+	color:var(--ttpct-button-color,#fff);
+	border-color:var(--ttpct-button-bg,#2271b1);
+}
+
 .ttpct__advanced-controls{display:flex;align-items:center;gap:.75rem;margin:1rem 0}.ttpct__advanced-controls label{display:inline-flex;align-items:center;gap:.5rem}.ttpct__ordered-view{margin:1rem 0;padding:1rem;border:1px solid rgba(0,0,0,.12);border-radius:4px}.ttpct__ordered-view[hidden]{display:none}.ttpct__ordered-table{margin-top:.75rem}.ttpct__ordered-table input{min-width:5rem;max-width:7rem}
