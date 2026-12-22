@@ -56,3 +56,10 @@
 .ttpct .ttpct__inquiry-link,.ttpct .ttpct__inquiry-label{color:var(--ttpct-inquiry-color,#8a4b08);font-weight:700}
 .ttpct .ttpct__inquiry-link{text-decoration:underline;text-underline-offset:2px}
 .ttpct .ttpct__inquiry-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+.ttpct .ttpct__table tbody tr:nth-child(odd) td{background:var(--ttpct-row-odd,#ffffff)}
+.ttpct .ttpct__table tbody tr:nth-child(even) td{background:var(--ttpct-row-even,#f6f8fa)}
+.ttpct .ttpct__table tbody tr:hover td{background:var(--ttpct-row-hover,#edf4fa)}
+.ttpct .ttpct__table tbody tr.ttpct__row--inquiry td,
+.ttpct .ttpct__table tbody tr.ttpct__row--inquiry:nth-child(odd) td,
+.ttpct .ttpct__table tbody tr.ttpct__row--inquiry:nth-child(even) td{background:var(--ttpct-inquiry-bg,#fff4e5)}
