@@ -87,6 +87,24 @@ final class Admin {
 	public function init() {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_color_picker' ) );
+	}
+
+
+	/**
+	 * Load the WordPress color picker on this plugin's settings screen only.
+	 *
+	 * @param string $hook_suffix Current admin page hook.
+	 * @return void
+	 */
+	public function enqueue_color_picker( $hook_suffix ) {
+		if ( false === strpos( $hook_suffix, 'ttpct-settings' ) ) {
+			return;
+		}
+
+		wp_enqueue_style( 'wp-color-picker' );
+		wp_enqueue_script( 'wp-color-picker' );
+		wp_add_inline_script( 'wp-color-picker', "jQuery(function($){ $('.ttpct-color-field').wpColorPicker(); });" );
 	}
 
 	/**
@@ -191,7 +209,7 @@ final class Admin {
 		} elseif ( 'number' === $type ) {
 			echo '<input type="number" min="1" max="100" class="small-text" id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" />';
 		} elseif ( 'color' === $type ) {
-			echo '<input type="color" id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" />';
+			echo '<input type="text" class="ttpct-color-field" id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" data-default-color="' . esc_attr( self::defaults()[ $key ] ) . '" />';
 		} elseif ( 'select_inquiry_action' === $type ) {
 			echo '<select id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '">';
 			$options = array( 'none' => __( 'Text only (no link)', 'tarfandtech-product-combination-table' ), 'page' => __( 'Open a page', 'tarfandtech-product-combination-table' ), 'phone' => __( 'Call a phone number', 'tarfandtech-product-combination-table' ) );
