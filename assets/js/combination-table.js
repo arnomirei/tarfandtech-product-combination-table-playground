@@ -100,8 +100,7 @@
 		var hasMore  = false;
 		panel.querySelectorAll( '.ttpct__table-wrap' ).forEach(
 			function (tableWrap) {
-				var group        = tableWrap.getAttribute( 'data-row-group' );
-				var limit        = Number( wrapper && ( group === 'inquiry' ? wrapper.getAttribute( 'data-inquiry-initial-rows' ) : wrapper.getAttribute( 'data-initial-rows' ) ) || ( group === 'inquiry' ? 2 : 10 ) );
+				var limit        = Number( wrapper && wrapper.getAttribute( 'data-initial-rows' ) || 10 );
 				var groupRows    = Array.prototype.slice.call( tableWrap.querySelectorAll( '[data-ttpct-row]' ) );
 				var groupVisible = groupRows.filter(
 					function (row) {
