@@ -58,6 +58,15 @@ final class Combination_Table_Renderer {
 				'custom_header_background' => '#f5f5f5',
 				'custom_button_background' => '#333333',
 				'custom_button_text_color' => '#ffffff',
+				'table_header_text_color'  => '#222222',
+				'table_row_odd_background' => '#ffffff',
+				'table_row_even_background'=> '#f6f8fa',
+				'table_row_hover_background' => '#edf4fa',
+				'inquiry_row_background'   => '#fff4e5',
+				'inquiry_text_color'       => '#8a4b08',
+				'inquiry_action'           => 'none',
+				'inquiry_url'              => '',
+				'inquiry_phone'            => '',
 				'custom_border_radius'     => 4,
 			)
 		);
@@ -66,7 +75,10 @@ final class Combination_Table_Renderer {
 		}
 
 		$instance_id  = 'ttpct-table-' . absint( $table_data['product_id'] ) . '-' . wp_rand( 1000, 9999 );
-		$custom_style = 'custom' === $settings['appearance_mode'] ? sprintf( '--ttpct-border:%1$s;--ttpct-header-bg:%2$s;--ttpct-button-bg:%3$s;--ttpct-button-color:%4$s;--ttpct-radius:%5$dpx;', esc_attr( $settings['custom_table_color'] ), esc_attr( $settings['custom_header_background'] ), esc_attr( $settings['custom_button_background'] ), esc_attr( $settings['custom_button_text_color'] ), absint( $settings['custom_border_radius'] ) ) : '';
+		$custom_style = sprintf( '--ttpct-header-bg:%1$s;--ttpct-header-color:%2$s;--ttpct-row-odd:%3$s;--ttpct-row-even:%4$s;--ttpct-row-hover:%5$s;--ttpct-inquiry-bg:%6$s;--ttpct-inquiry-color:%7$s;', esc_attr( $settings['custom_header_background'] ), esc_attr( $settings['table_header_text_color'] ), esc_attr( $settings['table_row_odd_background'] ), esc_attr( $settings['table_row_even_background'] ), esc_attr( $settings['table_row_hover_background'] ), esc_attr( $settings['inquiry_row_background'] ), esc_attr( $settings['inquiry_text_color'] ) );
+		if ( 'custom' === $settings['appearance_mode'] ) {
+			$custom_style .= sprintf( '--ttpct-border:%1$s;--ttpct-button-bg:%2$s;--ttpct-button-color:%3$s;--ttpct-radius:%4$dpx;', esc_attr( $settings['custom_table_color'] ), esc_attr( $settings['custom_button_background'] ), esc_attr( $settings['custom_button_text_color'] ), absint( $settings['custom_border_radius'] ) );
+		}
 		?>
 		<section class="ttpct" data-ttpct data-product-id="<?php echo esc_attr( $table_data['product_id'] ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'ttpct_order_' . absint( $table_data['product_id'] ) ) ); ?>" data-initial-rows="<?php echo esc_attr( absint( $settings['rows_per_group'] ) ); ?>" data-inquiry-initial-rows="<?php echo esc_attr( absint( $settings['inquiry_rows_per_group'] ) ); ?>" data-clear-confirm="<?php echo esc_attr( $settings['clear_confirm_text'] ); ?>" data-no-ordered-values="<?php echo esc_attr( $settings['no_ordered_values_text'] ); ?>" data-hide-ordered-values="<?php echo esc_attr( $settings['hide_ordered_values_text'] ); ?>" data-ordered-primary-label="<?php esc_attr_e( 'Primary value', 'tarfandtech-product-combination-table' ); ?>" data-ordered-combination-label="<?php esc_attr_e( 'Combination', 'tarfandtech-product-combination-table' ); ?>" data-ordered-price-label="<?php esc_attr_e( 'Unit price', 'tarfandtech-product-combination-table' ); ?>" data-ordered-quantity-label="<?php esc_attr_e( 'Quantity', 'tarfandtech-product-combination-table' ); ?>" data-ordered-total-label="<?php esc_attr_e( 'Line total', 'tarfandtech-product-combination-table' ); ?>" style="<?php echo esc_attr( $custom_style ); ?>">
 			<h2 class="ttpct__heading"><?php echo esc_html( $settings['table_title'] ); ?></h2>
@@ -130,12 +142,8 @@ final class Combination_Table_Renderer {
 							?>
 							<span data-ttpct-counter><?php echo esc_html( (string) $group['row_count'] ); ?></span><?php endif; ?>
 					</div>
-					<?php if ( ! empty( $group['priced_rows'] ) ) : ?>
-						<?php $this->render_rows_table( $group['priced_rows'], $saved_quantities, $settings, 'priced' ); ?>
-					<?php endif; ?>
-					<?php if ( ! empty( $group['inquiry_rows'] ) ) : ?>
-						<h3 class="ttpct__inquiry-heading"><?php echo esc_html( $settings['inquiry_text'] ); ?></h3>
-						<?php $this->render_rows_table( $group['inquiry_rows'], $saved_quantities, $settings, 'inquiry' ); ?>
+					<?php if ( ! empty( $group['rows'] ) ) : ?>
+						<?php $this->render_rows_table( $group['rows'], $saved_quantities, $settings ); ?>
 					<?php endif; ?>
 					<button type="button" class="ttpct__more" data-ttpct-more data-more="<?php echo esc_attr( $settings['show_more_text'] ); ?>" data-less="<?php echo esc_attr( $settings['show_less_text'] ); ?>" hidden><?php echo esc_html( $settings['show_more_text'] ); ?></button>
 					<div class="ttpct__summary" aria-live="polite">
@@ -160,12 +168,11 @@ final class Combination_Table_Renderer {
 	 * @param array  $rows Variation rows.
 	 * @param array  $saved_quantities Session quantities.
 	 * @param array  $settings  Display settings.
-	 * @param string $row_group Row group identifier (priced or inquiry).
 	 * @return void
 	 */
-	private function render_rows_table( $rows, $saved_quantities, $settings = array(), $row_group = 'priced' ) {
+	private function render_rows_table( $rows, $saved_quantities, $settings = array() ) {
 		?>
-		<div class="ttpct__table-wrap" data-row-group="<?php echo esc_attr( $row_group ); ?>">
+		<div class="ttpct__table-wrap" data-row-group="all">
 			<table class="shop_table ttpct__table">
 				<thead><tr>
 					<th><?php esc_html_e( 'No.', 'tarfandtech-product-combination-table' ); ?></th>
@@ -219,8 +226,10 @@ final class Combination_Table_Renderer {
 		$can_order = ! empty( $row['can_order'] );
 		$image_url = ! empty( $row['image_url'] ) ? $row['image_url'] : wc_placeholder_img_src( 'woocommerce_thumbnail' );
 		$quantity  = isset( $saved_quantities[ $row['variation_id'] ] ) ? absint( $saved_quantities[ $row['variation_id'] ] ) : 0;
+		$is_inquiry = ! empty( $row['requires_inquiry'] );
+		$kind       = $is_inquiry ? 'inquiry' : ( empty( $row['is_in_stock'] ) && empty( $row['backorders'] ) ? 'outofstock' : 'instock' );
 		?>
-		<tr data-ttpct-row data-order="<?php echo esc_attr( $number ); ?>" data-kind="<?php echo esc_attr( empty( $row['is_in_stock'] ) && empty( $row['backorders'] ) ? 'outofstock' : ( ! empty( $row['requires_inquiry'] ) ? 'inquiry' : 'instock' ) ); ?>" data-name="<?php echo esc_attr( $row['combination_title'] ); ?>" data-product-id="<?php echo esc_attr( $row['product_id'] ); ?>" data-variation-id="<?php echo esc_attr( $row['variation_id'] ); ?>" data-price="<?php echo esc_attr( $can_order ? (string) $row['display_price'] : '0' ); ?>">
+		<tr class="<?php echo $is_inquiry ? 'ttpct__row--inquiry' : ''; ?>" data-ttpct-row data-order="<?php echo esc_attr( $number ); ?>" data-kind="<?php echo esc_attr( $kind ); ?>" data-name="<?php echo esc_attr( $row['combination_title'] ); ?>" data-product-id="<?php echo esc_attr( $row['product_id'] ); ?>" data-variation-id="<?php echo esc_attr( $row['variation_id'] ); ?>" data-price="<?php echo esc_attr( $can_order ? (string) $row['display_price'] : '0' ); ?>">
 			<td><?php echo esc_html( (string) $number ); ?></td>
 			<td><?php echo esc_html( $row['combination_title'] ? $row['combination_title'] : '—' ); ?></td>
 			<?php
@@ -233,8 +242,16 @@ final class Combination_Table_Renderer {
 				<td><img class="ttpct__image" src="<?php echo esc_url( $image_url ); ?>" alt="" loading="lazy" /></td><?php endif; ?>
 			<td>
 			<?php
-			if ( ! empty( $row['requires_inquiry'] ) ) {
-				esc_html_e( 'Contact us', 'tarfandtech-product-combination-table' );
+			if ( $is_inquiry ) {
+				$action = isset( $settings['inquiry_action'] ) ? $settings['inquiry_action'] : 'none';
+				if ( 'page' === $action && ! empty( $settings['inquiry_url'] ) ) {
+					echo '<a class="ttpct__inquiry-link" href="' . esc_url( $settings['inquiry_url'] ) . '">' . esc_html( $settings['inquiry_text'] ) . '</a>';
+				} elseif ( 'phone' === $action && ! empty( $settings['inquiry_phone'] ) ) {
+					$phone = preg_replace( '/[^0-9+*#,;]/', '', (string) $settings['inquiry_phone'] );
+					echo '<a class="ttpct__inquiry-link" href="' . esc_url( 'tel:' . $phone ) . '">' . esc_html( $settings['inquiry_text'] ) . '</a>';
+				} else {
+					echo '<span class="ttpct__inquiry-label">' . esc_html( $settings['inquiry_text'] ) . '</span>';
+				}
 			} else {
 				echo wp_kses_post( $row['price_html'] ); }
 			?>
