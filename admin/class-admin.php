@@ -194,7 +194,7 @@ final class Admin {
 		$s     = $this->settings();
 		$value = isset( $s[ $key ] ) ? $s[ $key ] : '';
 		$name  = self::OPTION . '[' . $key . ']';
-		echo '<tr><th scope="row"><label for="ttpct-' . esc_attr( $key ) . '">' . esc_html( $label ) . '</label></th><td>';
+		echo '<tr data-ttpct-field-row="' . esc_attr( $key ) . '"><th scope="row"><label for="ttpct-' . esc_attr( $key ) . '">' . esc_html( $label ) . '</label></th><td>';
 		if ( 'checkbox' === $type ) {
 			echo '<input type="checkbox" id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="1" ' . checked( 1, (int) $value, false ) . ' />';
 		} elseif ( 'attribute' === $type ) {
@@ -364,6 +364,19 @@ final class Admin {
 				panels.forEach(function (panel) {
 					panel.hidden = panel.getAttribute('data-ttpct-admin-panel') !== key;
 				});
+			}
+			var inquiryAction = root.querySelector('#ttpct-inquiry_action');
+			function updateInquiryFields() {
+				if (!inquiryAction) { return; }
+				var action = inquiryAction.value;
+				var urlRow = root.querySelector('[data-ttpct-field-row="inquiry_url"]');
+				var phoneRow = root.querySelector('[data-ttpct-field-row="inquiry_phone"]');
+				if (urlRow) { urlRow.hidden = action !== 'page'; }
+				if (phoneRow) { phoneRow.hidden = action !== 'phone'; }
+			}
+			if (inquiryAction) {
+				inquiryAction.addEventListener('change', updateInquiryFields);
+				updateInquiryFields();
 			}
 			tabs.forEach(function (tab, index) {
 				tab.addEventListener('click', function () {
