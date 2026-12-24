@@ -216,6 +216,20 @@
 			labels.push(wrapper.getAttribute('data-ordered-quantity-label') || 'Quantity', wrapper.getAttribute('data-ordered-total-label') || 'Line total', wrapper.getAttribute('data-ordered-remove-label') || 'Remove');
 			var table = document.createElement('table');
 			table.className = 'shop_table ttpct__table ttpct__ordered-table';
+			var orderedWeights = [6, 22];
+			if (showPrimary) { orderedWeights.push(12); }
+			if (showImage) { orderedWeights.push(9); }
+			orderedWeights.push(14);
+			if (showStock) { orderedWeights.push(11); }
+			orderedWeights.push(10, 16, 8);
+			var weightTotal = orderedWeights.reduce(function(sum, weight) { return sum + weight; }, 0);
+			var colgroup = document.createElement('colgroup');
+			orderedWeights.forEach(function(weight) {
+				var col = document.createElement('col');
+				col.style.width = (weight * 100 / weightTotal).toFixed(4) + '%';
+				colgroup.appendChild(col);
+			});
+			table.appendChild(colgroup);
 			var head = document.createElement('thead'), headRow = document.createElement('tr');
 			labels.forEach(function(label) { var th = document.createElement('th'); th.textContent = label; headRow.appendChild(th); });
 			head.appendChild(headRow); table.appendChild(head);
