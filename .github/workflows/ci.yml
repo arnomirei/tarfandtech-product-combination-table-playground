@@ -34,3 +34,42 @@ jobs:
 
       - name: Validate Blueprint JSON
         run: php -r '$data = json_decode(file_get_contents(".playground/blueprint.json"), true, 512, JSON_THROW_ON_ERROR); if (!is_array($data) || empty($data["steps"])) { exit(1); } echo "Blueprint JSON is valid.\n";'
+
+  i18n:
+    name: WordPress i18n catalog validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Install WordPress i18n tooling and gettext
+        run: |
+          set -euo pipefail
+          curl -sSLo wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          php wp-cli.phar --info
+          sudo apt-get update
+          sudo apt-get install -y gettext
+
+      - name: Generate POT from the complete plugin source
+        run: |
+          set -euo pipefail
+          php wp-cli.phar i18n make-pot . /tmp/ttpct-generated.pot \
+            --slug=tarfandtech-product-combination-table \
+            --domain=tarfandtech-product-combination-table \
+            --exclude=.git,.github,.playground,docs,vendor,node_modules
+
+      - name: Validate Persian catalog syntax and source coverage
+        run: |
+          set -euo pipefail
+          msgfmt --check --check-format \
+            -o /tmp/tarfandtech-product-combination-table-fa_IR.mo \
+            languages/tarfandtech-product-combination-table-fa_IR.po
+          msgcmp --use-fuzzy \
+            languages/tarfandtech-product-combination-table-fa_IR.po \
+            /tmp/ttpct-generated.pot
