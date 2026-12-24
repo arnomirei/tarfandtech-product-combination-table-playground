@@ -11,7 +11,7 @@
  * Text Domain: tarfandtech-product-combination-table
  * Domain Path: /languages
  *
- * @package TarfandTech\\ProductCombinationTable
+ * @package TarfandTech\ProductCombinationTable
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -29,6 +29,6 @@ require_once TTPCT_PATH . 'includes/class-plugin.php';
  * @return void
  */
 function ttpct_init() {
-	\\TarfandTech\\ProductCombinationTable\\Plugin::instance()->init();
+	\TarfandTech\ProductCombinationTable\Plugin::instance()->init();
 }
 add_action( 'plugins_loaded', 'ttpct_init', 20 );
