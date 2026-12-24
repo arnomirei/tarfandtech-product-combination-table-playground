@@ -26,7 +26,7 @@ final class Admin {
 			'enabled'                  => 1,
 			'primary_attribute'        => '',
 			'table_title'              => __( 'Order combinations', 'tarfandtech-product-combination-table' ),
-			'add_button_text'          => __( 'Add selected combinations to cart', 'tarfandtech-product-combination-table' ),
+			'add_button_text'          => __( 'Place final order and add to cart', 'tarfandtech-product-combination-table' ),
 			'inquiry_text'             => __( 'Contact us', 'tarfandtech-product-combination-table' ),
 			'secondary_separator'      => ' - ',
 			'automatic_display'        => 1,
