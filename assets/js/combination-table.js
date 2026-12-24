@@ -22,9 +22,9 @@
 		var value = input.value.trim();
 		if ('' === value) { return ''; }
 		var quantity = Number(value);
-		if ( ! Number.isFinite(quantity) || quantity < 0 ) { return (wrapper && wrapper.getAttribute('data-quantity-whole-message')) || 'Please enter a valid quantity.'; }
+		if ( ! Number.isFinite(quantity) || quantity < 0 ) { return (wrapper && wrapper.getAttribute('data-quantity-whole-message')) || (window.ttpctOrder && window.ttpctOrder.quantityInvalid) || 'Please enter a valid quantity.'; }
 		if ( 0 === quantity ) { return ''; }
-		if ( ! Number.isInteger(quantity) ) { return (wrapper && wrapper.getAttribute('data-quantity-whole-message')) || 'Please enter a whole number.'; }
+		if ( ! Number.isInteger(quantity) ) { return (wrapper && wrapper.getAttribute('data-quantity-whole-message')) || (window.ttpctOrder && window.ttpctOrder.quantityWhole) || 'Please enter a whole number.'; }
 		var minimum = Number(input.getAttribute('data-min-purchase') || 1);
 		var maximum = Number(input.getAttribute('data-max-purchase') || -1);
 		var step = Number(input.getAttribute('data-quantity-step') || 1);
@@ -222,7 +222,7 @@
 						var contentType = response.headers.get( 'content-type' ) || 'unknown';
 						throw new Error(
 							'Invalid server response (HTTP ' + response.status + ', ' + contentType + '). ' +
-							( excerpt || 'The server returned an empty response.' )
+							( excerpt || ((window.ttpctOrder && window.ttpctOrder.emptyResponse) || 'The server returned an empty response.') )
 						);
 					}
 					return result;
@@ -239,13 +239,13 @@
 	}
 
 	function save(wrapper, quantities) {
-		if ( hasInvalidQuantityInputs(wrapper) ) { return Promise.reject(new Error('Please correct the highlighted quantities before continuing.')); }
+		if ( hasInvalidQuantityInputs(wrapper) ) { return Promise.reject(new Error(((window.ttpctOrder && window.ttpctOrder.quantityCorrection) || 'Please correct the highlighted quantities before continuing.'))); }
 		var config = window.ttpctOrder || {};
 		setStatus( wrapper, config.saving || 'Saving…', false );
 		return request( 'ttpct_save_quantities', wrapper, null, quantities ).then(
 			function (result) {
 				if ( ! result || ! result.success) {
-					throw new Error( result && result.data && result.data.message ? result.data.message : 'Could not save quantities.' );
+					throw new Error( result && result.data && result.data.message ? result.data.message : ((window.ttpctOrder && window.ttpctOrder.saveError) || 'Could not save quantities.') );
 				}
 				setStatus( wrapper, result.data.message || config.saved || 'Saved.', false );
 				return result;
@@ -413,7 +413,7 @@
 				addText(formatPrice(item.quantity * price));
 				var actionCell = document.createElement('td'), removeButton = document.createElement('button');
 				removeButton.type = 'button'; removeButton.className = 'button ttpct__remove-ordered';
-				var removeLabel = (window.ttpctOrder && window.ttpctOrder.removeLabel) || 'Remove';
+				var removeLabel = (window.ttpctOrder && window.ttpctOrder.removeLabel) || (window.ttpctOrder && window.ttpctOrder.removeLabel) || 'Remove';
 				var removeText = document.createElement('span'); removeText.textContent = removeLabel; removeButton.appendChild(removeText);
 				removeButton.setAttribute('data-ttpct-remove-ordered', row.getAttribute('data-variation-id'));
 				removeButton.setAttribute('aria-label', removeLabel + ': ' + (row.getAttribute('data-name') || ''));
@@ -517,7 +517,7 @@
 				if ( ! confirmWrapper || confirmButton.disabled ) { return; }
 				confirmButton.disabled = true;
 				clearTimeout( saveTimers.get( confirmWrapper ) );
-				setStatus( confirmWrapper, (window.ttpctOrder && window.ttpctOrder.saving) || 'Confirming quantities…', false );
+				setStatus( confirmWrapper, (window.ttpctOrder && window.ttpctOrder.saving) || (window.ttpctOrder && window.ttpctOrder.confirming) || 'Confirming quantities…', false );
 				save( confirmWrapper ).then( function () {
 					setConfirmedQuantities( confirmWrapper, getQuantities( confirmWrapper ) );
 					var advancedToggle = confirmWrapper.querySelector( '[data-ttpct-advanced-toggle]' );
@@ -533,7 +533,7 @@
 					}
 						refreshAdvancedView( confirmWrapper );
 					}
-					setStatus( confirmWrapper, 'Selected quantities confirmed.', false );
+					setStatus( confirmWrapper, (window.ttpctOrder && window.ttpctOrder.confirmed) || 'Selected quantities confirmed.', false );
 				} ).catch( function (error) {
 					setStatus( confirmWrapper, error.message, true );
 				} ).finally( function () {
@@ -544,14 +544,14 @@
 			var clearButton = event.target.closest( '[data-ttpct-clear]' );
 			if (clearButton) {
 				var clearWrapper = clearButton.closest( '[data-ttpct]' );
-				if ( ! clearWrapper || clearButton.disabled || ! window.confirm( clearWrapper.getAttribute( 'data-clear-confirm' ) || 'Clear quantities for this product?' )) {
+				if ( ! clearWrapper || clearButton.disabled || ! window.confirm( clearWrapper.getAttribute( 'data-clear-confirm' ) || (window.ttpctOrder && window.ttpctOrder.clearFallback) || 'Clear quantities for this product?' )) {
 					return;
 				}
 				clearButton.disabled = true;
 				request( 'ttpct_clear_quantities', clearWrapper ).then(
 					function (result) {
 						if ( ! result || ! result.success) {
-							throw new Error( result && result.data && result.data.message ? result.data.message : 'Could not clear quantities.' );
+							throw new Error( result && result.data && result.data.message ? result.data.message : (window.ttpctOrder && window.ttpctOrder.clearError) || 'Could not clear quantities.' );
 						}
 						clearWrapper.querySelectorAll( '[data-ttpct-quantity]' ).forEach(
 							function (input) {
@@ -561,7 +561,7 @@
 						setConfirmedQuantities( clearWrapper, {} );
 						refreshAdvancedView( clearWrapper );
 						refreshOrderControls( clearWrapper );
-						setStatus( clearWrapper, result.data.message || 'Quantities cleared.', false );
+						setStatus( clearWrapper, result.data.message || (window.ttpctOrder && window.ttpctOrder.clearSuccess) || 'Quantities cleared.', false );
 					}
 				).catch(
 					function (error) {
@@ -579,7 +579,7 @@
 			var orderWrapper = addButton.closest( '[data-ttpct]' );
 			if ( ! orderWrapper || addButton.disabled) {
 				return; }
-			if ( hasInvalidQuantityInputs(orderWrapper) ) { setStatus(orderWrapper, 'Please correct the highlighted quantities before continuing.', true); return; }
+			if ( hasInvalidQuantityInputs(orderWrapper) ) { setStatus(orderWrapper, ((window.ttpctOrder && window.ttpctOrder.quantityCorrection) || 'Please correct the highlighted quantities before continuing.'), true); return; }
 			addButton.disabled = true;
 			var config = window.ttpctOrder || {};
 			var requestId = pendingCartRequestIds.get( orderWrapper ) || createRequestId();
@@ -587,8 +587,8 @@
 			if ( typeof addButton.dataset.originalText === 'undefined' ) {
 				addButton.dataset.originalText = addButton.textContent;
 			}
-			addButton.textContent = config.submitting || config.adding || 'Submitting order…';
-			setStatus( orderWrapper, config.adding || 'Adding to cart…', false );
+			addButton.textContent = config.submitting || config.adding || (window.ttpctOrder && window.ttpctOrder.submitting) || 'Submitting order…';
+			setStatus( orderWrapper, config.adding || (window.ttpctOrder && window.ttpctOrder.addFallback) || 'Adding to cart…', false );
 			clearTimeout( saveTimers.get( orderWrapper ) );
 			var draftQuantities = getQuantities( orderWrapper );
 			/* Confirmed rows take priority; use draft quantities only when the final-order table is empty. */
@@ -600,7 +600,7 @@
 			).then(
 				function (result) {
 					if ( ! result || ! result.success) {
-						throw new Error( result && result.data && result.data.message ? result.data.message : config.cartError || 'Could not add items.' );
+						throw new Error( result && result.data && result.data.message ? result.data.message : config.cartError || (window.ttpctOrder && window.ttpctOrder.addError) || 'Could not add items.' );
 					}
 					/* Clear server-side temporary quantities only after the cart accepted the order.
 					 * The request ID keeps a retry safe if the response is interrupted. */
