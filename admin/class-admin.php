@@ -26,6 +26,7 @@ final class Admin {
 			'enabled'                  => 1,
 			'primary_attribute'        => '',
 			'table_title'              => __( 'Order combinations', 'tarfandtech-product-combination-table' ),
+			'ordered_table_title'      => __( 'Final order', 'tarfandtech-product-combination-table' ),
 			'add_button_text'          => __( 'Place final order and add to cart', 'tarfandtech-product-combination-table' ),
 			'inquiry_text'             => __( 'Contact us', 'tarfandtech-product-combination-table' ),
 			'secondary_separator'      => ' - ',
@@ -153,7 +154,7 @@ final class Admin {
 		foreach ( $boolean_keys as $key ) {
 			$out[ $key ] = ! empty( $input[ $key ] ) ? 1 : 0;
 		}
-		$text_keys = array( 'table_title', 'add_button_text', 'inquiry_text', 'advanced_option_text', 'show_ordered_values_text', 'hide_ordered_values_text', 'confirm_values_text', 'no_ordered_values_text', 'clear_quantities_text', 'clear_confirm_text', 'show_more_text', 'show_less_text', 'search_placeholder', 'filter_label', 'sort_label', 'status_saved_text', 'status_saving_text', 'status_cart_text', 'status_cart_error_text', 'cart_link_text' );
+		$text_keys = array( 'table_title', 'ordered_table_title', 'add_button_text', 'inquiry_text', 'advanced_option_text', 'show_ordered_values_text', 'hide_ordered_values_text', 'confirm_values_text', 'no_ordered_values_text', 'clear_quantities_text', 'clear_confirm_text', 'show_more_text', 'show_less_text', 'search_placeholder', 'filter_label', 'sort_label', 'status_saved_text', 'status_saving_text', 'status_cart_text', 'status_cart_error_text', 'cart_link_text' );
 		foreach ( $text_keys as $key ) {
 			$value       = isset( $input[ $key ] ) ? sanitize_text_field( wp_unslash( $input[ $key ] ) ) : '';
 			$out[ $key ] = '' !== $value ? $value : self::defaults()[ $key ];
@@ -290,6 +291,8 @@ final class Admin {
 									$this->field( 'advanced_option_text', __( 'Customer-facing advanced ordering label', 'tarfandtech-product-combination-table' ) );
 									$this->field( 'show_ordered_values_text', __( 'Show ordered values label', 'tarfandtech-product-combination-table' ) );
 									$this->field( 'hide_ordered_values_text', __( 'Hide ordered values label', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'ordered_table_title', __( 'Final order section title', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'add_button_text', __( 'Final order button text', 'tarfandtech-product-combination-table' ) );
 									$this->field( 'confirm_values_text', __( 'Confirm selected quantities button text', 'tarfandtech-product-combination-table' ) );
 									$this->field( 'action_button_height', __( 'Action button height (px)', 'tarfandtech-product-combination-table' ), 'button_height' );
 									$this->field( 'action_button_font_size', __( 'Action button font size (px)', 'tarfandtech-product-combination-table' ), 'button_font_size' );
@@ -336,7 +339,6 @@ final class Admin {
 											$this->field( 'enabled', __( 'Enable combination table', 'tarfandtech-product-combination-table' ), 'checkbox' );
 											$this->field( 'primary_attribute', __( 'Primary global attribute', 'tarfandtech-product-combination-table' ), 'attribute', __( 'One global WooCommerce attribute groups variation rows across the store. Persian attribute slugs are supported.', 'tarfandtech-product-combination-table' ) );
 											$this->field( 'table_title', __( 'Table title', 'tarfandtech-product-combination-table' ) );
-											$this->field( 'add_button_text', __( 'Add to cart button text', 'tarfandtech-product-combination-table' ) );
 											$this->field( 'inquiry_text', __( 'Inquiry text for zero-price or unavailable variations', 'tarfandtech-product-combination-table' ) );
 										$this->field( 'inquiry_action', __( 'Action when inquiry text is clicked', 'tarfandtech-product-combination-table' ), 'select_inquiry_action' );
 										$this->field( 'inquiry_url', __( 'Inquiry page URL', 'tarfandtech-product-combination-table' ), 'text', __( 'Used when the action above is Open a page.', 'tarfandtech-product-combination-table' ) );
