@@ -241,6 +241,7 @@ final class Order_Manager {
 		}
 
 		$validated_quantities = array();
+		$pending_stock_by_id  = array();
 		foreach ( $quantities as $variation_id => $quantity ) {
 			$variation = wc_get_product( $variation_id );
 			if ( ! $this->is_valid_orderable_variation( $variation, $product_id ) || ! is_int( $quantity ) || $quantity < 1 ) {
@@ -251,6 +252,11 @@ final class Order_Manager {
 			if ( is_wp_error( $quantity_error ) ) {
 				$this->release_request_lock( $request_lock );
 				wp_send_json_error( array( 'message' => $quantity_error->get_error_message() ), 400 );
+			}
+			$stock_error = $this->validate_cart_stock_limit( $variation, $quantity, $pending_stock_by_id );
+			if ( is_wp_error( $stock_error ) ) {
+				$this->release_request_lock( $request_lock );
+				wp_send_json_error( array( 'message' => $stock_error->get_error_message() ), 400 );
 			}
 			$validated_quantities[ $variation_id ] = $quantity;
 		}
@@ -575,6 +581,69 @@ final class Order_Manager {
 		if ( abs( $steps_from_minimum - round( $steps_from_minimum ) ) > 0.000001 ) {
 			return new \WP_Error( 'ttpct_quantity_invalid_step', sprintf( __( 'The quantity for this combination must follow increments of %s.', 'tarfandtech-product-combination-table' ), wc_format_localized_decimal( $step ) ) );
 		}
+		return true;
+	}
+
+	/**
+	 * Prevent adding more units to the cart than the stock remaining after existing
+	 * cart quantities and other variations in this request are taken into account.
+	 *
+	 * Stock is normally reduced by WooCommerce when an order is created, not when
+	 * an item is merely added to the cart. This check therefore reserves no stock;
+	 * it only prevents this customer from exceeding the currently available amount.
+	 *
+	 * @param \WC_Product_Variation $variation Variation being added.
+	 * @param int                   $quantity Requested quantity.
+	 * @param array                 $pending_stock_by_id Quantities already validated in this request, keyed by stock owner ID.
+	 * @return true|\WP_Error
+	 */
+	private function validate_cart_stock_limit( $variation, $quantity, &$pending_stock_by_id ) {
+		if ( ! $variation instanceof \WC_Product_Variation || ! $variation->managing_stock() || $variation->backorders_allowed() ) {
+			return true;
+		}
+
+		$stock_id = method_exists( $variation, 'get_stock_managed_by_id' )
+			? absint( $variation->get_stock_managed_by_id() )
+			: $variation->get_id();
+		$stock_product = $stock_id ? wc_get_product( $stock_id ) : $variation;
+		if ( ! $stock_product instanceof \WC_Product || ! $stock_product->managing_stock() ) {
+			return true;
+		}
+		$stock_id = $stock_product->get_id();
+		$stock    = $stock_product->get_stock_quantity();
+		if ( null === $stock || ! is_numeric( $stock ) ) {
+			return true;
+		}
+
+		$already_in_cart = 0;
+		foreach ( WC()->cart->get_cart() as $cart_item ) {
+			$cart_product = isset( $cart_item['data'] ) ? $cart_item['data'] : null;
+			if ( ! $cart_product instanceof \WC_Product || ! $cart_product->managing_stock() ) {
+				continue;
+			}
+			$cart_stock_id = method_exists( $cart_product, 'get_stock_managed_by_id' )
+				? absint( $cart_product->get_stock_managed_by_id() )
+				: $cart_product->get_id();
+			if ( $stock_id === $cart_stock_id ) {
+				$already_in_cart += absint( $cart_item['quantity'] ?? 0 );
+			}
+		}
+
+		$pending = isset( $pending_stock_by_id[ $stock_id ] ) ? absint( $pending_stock_by_id[ $stock_id ] ) : 0;
+		$available_for_request = max( 0, (float) $stock - $already_in_cart - $pending );
+		if ( (float) $quantity > $available_for_request ) {
+			return new \WP_Error(
+				'ttpct_cart_stock_limit',
+				sprintf(
+					/* translators: 1: available quantity, 2: quantity requested. */
+					__( 'Only %1$s unit(s) remain available for this combination after accounting for quantities already in your cart; %2$s requested.', 'tarfandtech-product-combination-table' ),
+					wc_format_stock_quantity_for_display( $available_for_request, $stock_product ),
+					wc_format_stock_quantity_for_display( $quantity, $stock_product )
+				)
+			);
+		}
+
+		$pending_stock_by_id[ $stock_id ] = $pending + absint( $quantity );
 		return true;
 	}
 
