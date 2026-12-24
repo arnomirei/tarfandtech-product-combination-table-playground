@@ -279,7 +279,7 @@ final class Order_Manager {
 					(int) $variation_id,
 					$variation->get_variation_attributes()
 				);
-			} catch ( \\Throwable $exception ) {
+			} catch ( \Throwable $exception ) {
 				++$rejected;
 				break;
 			}
