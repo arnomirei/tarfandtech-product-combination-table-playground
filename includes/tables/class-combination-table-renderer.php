@@ -80,7 +80,7 @@ final class Combination_Table_Renderer {
 			$custom_style .= sprintf( '--ttpct-border:%1$s;--ttpct-button-bg:%2$s;--ttpct-button-color:%3$s;--ttpct-radius:%4$dpx;', esc_attr( $settings['custom_table_color'] ), esc_attr( $settings['custom_button_background'] ), esc_attr( $settings['custom_button_text_color'] ), absint( $settings['custom_border_radius'] ) );
 		}
 		?>
-		<section class="ttpct" data-ttpct data-product-id="<?php echo esc_attr( $table_data['product_id'] ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'ttpct_order_' . absint( $table_data['product_id'] ) ) ); ?>" data-initial-rows="<?php echo esc_attr( absint( $settings['rows_per_group'] ) ); ?>" data-inquiry-initial-rows="<?php echo esc_attr( absint( $settings['inquiry_rows_per_group'] ) ); ?>" data-clear-confirm="<?php echo esc_attr( $settings['clear_confirm_text'] ); ?>" data-no-ordered-values="<?php echo esc_attr( $settings['no_ordered_values_text'] ); ?>" data-hide-ordered-values="<?php echo esc_attr( $settings['hide_ordered_values_text'] ); ?>" data-ordered-primary-label="<?php esc_attr_e( 'Primary value', 'tarfandtech-product-combination-table' ); ?>" data-ordered-combination-label="<?php esc_attr_e( 'Combination', 'tarfandtech-product-combination-table' ); ?>" data-ordered-price-label="<?php esc_attr_e( 'Unit price', 'tarfandtech-product-combination-table' ); ?>" data-ordered-quantity-label="<?php esc_attr_e( 'Quantity', 'tarfandtech-product-combination-table' ); ?>" data-ordered-total-label="<?php esc_attr_e( 'Line total', 'tarfandtech-product-combination-table' ); ?>" data-ordered-number-label="<?php esc_attr_e( 'No.', 'tarfandtech-product-combination-table' ); ?>" data-ordered-image-label="<?php esc_attr_e( 'Image', 'tarfandtech-product-combination-table' ); ?>" data-ordered-stock-label="<?php esc_attr_e( 'Availability', 'tarfandtech-product-combination-table' ); ?>" data-ordered-remove-label="<?php esc_attr_e( 'Remove', 'tarfandtech-product-combination-table' ); ?>" data-show-primary="<?php echo ! empty( $settings['show_primary_attribute'] ) ? '1' : '0'; ?>" data-show-image="<?php echo ! empty( $settings['show_image'] ) ? '1' : '0'; ?>" data-show-stock="<?php echo ! empty( $settings['show_stock'] ) ? '1' : '0'; ?>" data-ordered-rows-label="<?php esc_attr_e( 'Selected rows', 'tarfandtech-product-combination-table' ); ?>" style="<?php echo esc_attr( $custom_style ); ?>">
+		<section class="ttpct" data-ttpct data-product-id="<?php echo esc_attr( $table_data['product_id'] ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'ttpct_order_' . absint( $table_data['product_id'] ) ) ); ?>" data-initial-rows="<?php echo esc_attr( absint( $settings['rows_per_group'] ) ); ?>" data-inquiry-initial-rows="<?php echo esc_attr( absint( $settings['inquiry_rows_per_group'] ) ); ?>" data-clear-confirm="<?php echo esc_attr( $settings['clear_confirm_text'] ); ?>" data-no-ordered-values="<?php echo esc_attr( $settings['no_ordered_values_text'] ); ?>" data-hide-ordered-values="<?php echo esc_attr( $settings['hide_ordered_values_text'] ); ?>" data-ordered-primary-label="<?php esc_attr_e( 'Primary value', 'tarfandtech-product-combination-table' ); ?>" data-ordered-combination-label="<?php esc_attr_e( 'Combination', 'tarfandtech-product-combination-table' ); ?>" data-ordered-price-label="<?php esc_attr_e( 'Unit price', 'tarfandtech-product-combination-table' ); ?>" data-ordered-quantity-label="<?php esc_attr_e( 'Quantity', 'tarfandtech-product-combination-table' ); ?>" data-ordered-total-label="<?php esc_attr_e( 'Line total', 'tarfandtech-product-combination-table' ); ?>" data-ordered-number-label="<?php esc_attr_e( 'No.', 'tarfandtech-product-combination-table' ); ?>" data-ordered-image-label="<?php esc_attr_e( 'Image', 'tarfandtech-product-combination-table' ); ?>" data-ordered-stock-label="<?php esc_attr_e( 'Availability', 'tarfandtech-product-combination-table' ); ?>" data-ordered-remove-label="<?php esc_attr_e( 'Remove', 'tarfandtech-product-combination-table' ); ?>" data-currency-label="<?php echo esc_attr( get_woocommerce_currency_symbol() ); ?>" data-show-primary="<?php echo ! empty( $settings['show_primary_attribute'] ) ? '1' : '0'; ?>" data-show-image="<?php echo ! empty( $settings['show_image'] ) ? '1' : '0'; ?>" data-show-stock="<?php echo ! empty( $settings['show_stock'] ) ? '1' : '0'; ?>" data-ordered-rows-label="<?php esc_attr_e( 'Selected rows', 'tarfandtech-product-combination-table' ); ?>" style="<?php echo esc_attr( $custom_style ); ?>">
 			<h2 class="ttpct__heading"><?php echo esc_html( $settings['table_title'] ); ?></h2>
 
 
@@ -222,13 +222,13 @@ final class Combination_Table_Renderer {
 					if ( ! empty( $settings['show_image'] ) ) :
 						?>
 						<th><?php esc_html_e( 'Image', 'tarfandtech-product-combination-table' ); ?></th><?php endif; ?>
-					<th><?php esc_html_e( 'Unit price', 'tarfandtech-product-combination-table' ); ?></th>
+					<th><?php echo esc_html( sprintf( '%1$s (%2$s)', __( 'Unit price', 'tarfandtech-product-combination-table' ), get_woocommerce_currency_symbol() ) ); ?></th>
 					<?php
 					if ( ! empty( $settings['show_stock'] ) ) :
 						?>
 						<th><?php esc_html_e( 'Availability', 'tarfandtech-product-combination-table' ); ?></th><?php endif; ?>
 					<th><?php esc_html_e( 'Quantity', 'tarfandtech-product-combination-table' ); ?></th>
-					<th><?php esc_html_e( 'Line total', 'tarfandtech-product-combination-table' ); ?></th>
+					<th><?php echo esc_html( sprintf( '%1$s (%2$s)', __( 'Line total', 'tarfandtech-product-combination-table' ), get_woocommerce_currency_symbol() ) ); ?></th>
 				</tr></thead>
 				<tbody>
 					<?php foreach ( $rows as $index => $row ) : ?>
@@ -267,7 +267,7 @@ final class Combination_Table_Renderer {
 		$kind       = $is_inquiry ? 'inquiry' : ( empty( $row['is_in_stock'] ) && empty( $row['backorders'] ) ? 'outofstock' : 'instock' );
 		?>
 		<tr class="<?php echo $is_inquiry ? 'ttpct__row--inquiry' : ''; ?>" data-ttpct-row data-order="<?php echo esc_attr( $number ); ?>" data-kind="<?php echo esc_attr( $kind ); ?>" data-name="<?php echo esc_attr( $row['combination_title'] ); ?>" data-product-id="<?php echo esc_attr( $row['product_id'] ); ?>" data-variation-id="<?php echo esc_attr( $row['variation_id'] ); ?>" data-price="<?php echo esc_attr( $can_order ? (string) $row['display_price'] : '0' ); ?>">
-			<td><?php echo esc_html( (string) $number ); ?></td>
+			<td class="ttpct__number-cell"><?php echo esc_html( (string) $number ); ?></td>
 			<td><?php echo esc_html( $row['combination_title'] ? $row['combination_title'] : '—' ); ?></td>
 			<?php
 			if ( ! empty( $settings['show_primary_attribute'] ) ) :
@@ -290,7 +290,9 @@ final class Combination_Table_Renderer {
 					echo '<span class="ttpct__inquiry-label">' . esc_html( $settings['inquiry_text'] ) . '</span>';
 				}
 			} else {
-				echo wp_kses_post( $row['price_html'] ); }
+				$price_text = wp_strip_all_tags( $row['price_html'] );
+				$price_text = trim( str_replace( get_woocommerce_currency_symbol(), '', $price_text ) );
+				echo esc_html( $price_text ); }
 			?>
 			</td>
 			<?php
@@ -305,7 +307,7 @@ final class Combination_Table_Renderer {
 					<span aria-label="<?php esc_attr_e( 'Not available for ordering', 'tarfandtech-product-combination-table' ); ?>">—</span>
 				<?php endif; ?>
 			</td>
-			<td><span data-ttpct-line-total><?php echo wp_kses_post( wc_price( 0 ) ); ?></span></td>
+			<td><span data-ttpct-line-total><?php echo esc_html( trim( str_replace( get_woocommerce_currency_symbol(), '', wp_strip_all_tags( wc_price( 0 ) ) ) ) ); ?></span></td>
 		</tr>
 		<?php
 	}
