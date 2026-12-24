@@ -1,0 +1,40 @@
+# Release readiness — TarfandTech Product Combination Table
+
+This checklist applies to the WordPress.org packaging candidate. It does not change the canonical private repository.
+
+## Established project conventions
+
+- License: GPL-2.0-or-later.
+- Plugin folder/slug: `tarfandtech-product-combination-table`.
+- Text domain: `tarfandtech-product-combination-table`.
+- Primary documentation language: English.
+- Persian localization: `fa_IR`, using the standard WordPress translation workflow.
+- WordPress.org release layout: plugin files in `trunk`, versioned releases in `tags/<version>`, and a matching stable tag in `readme.txt`.
+
+## Packaging files added
+
+- `readme.txt`: WordPress.org readme format, feature and installation documentation.
+- `license.txt`: GPL-2.0-or-later notice.
+- `.distignore`: excludes repository and Playground-only material from release packaging.
+
+## Required before submitting to WordPress.org
+
+- [ ] Run the official Plugin Check plugin against a clean WordPress + WooCommerce installation; resolve all errors and review warnings.
+- [ ] Generate and validate the POT file from the complete PHP and JavaScript source.
+- [ ] Add and validate the Persian `fa_IR` translation.
+- [ ] Verify every user-facing string uses the plugin text domain and is properly internationalized.
+- [ ] Run WordPress Coding Standards (PHPCS) and resolve release-blocking findings.
+- [ ] Test activation, deactivation, uninstall behavior, and a clean ZIP installation.
+- [ ] Test on the minimum declared WordPress and PHP versions.
+- [ ] Verify compatibility with the current supported WooCommerce release; do not claim a tested version until that test is completed.
+- [ ] Review third-party code/assets and ensure the distributed package contains no Playground fixtures, test instrumentation, secrets, or development-only files.
+- [ ] Confirm the final package folder name and plugin header match the WordPress.org slug.
+- [ ] Create the WordPress.org SVN `trunk` and version tag only after the above checks pass.
+
+## Current evidence and limitations
+
+- GitHub Actions syntax workflow checks PHP syntax, JavaScript syntax, and Blueprint JSON validity.
+- Manual WordPress Playground testing has passed for the currently tested scenarios.
+- These checks are not a substitute for the official Plugin Check, PHPCS, a minimum-version compatibility matrix, or a clean ZIP installation test.
+- The minimum versions currently declared in the plugin header are WordPress 6.2 and PHP 7.4. They must be verified before submission.
+- `Tested up to` is intentionally not declared until a specific WordPress version has been tested.
