@@ -159,11 +159,12 @@ final class Combination_Table_Renderer {
 						<span><?php esc_html_e( 'Complete order quantity', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-all-quantity>0</strong></span>
 						<span><?php esc_html_e( 'Complete order total', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-all-total><?php echo esc_html( trim( str_replace( get_woocommerce_currency_symbol(), '', wp_strip_all_tags( wc_price( 0 ) ) ) ) ); ?></strong></span>
 					</div>
-					<div class="ttpct__final-order">
-						<button type="button" class="button alt ttpct__add-to-cart" data-ttpct-add-to-cart><?php echo esc_html( $add_button_text ); ?></button>
-					</div>
 				</div>
 			<?php endif; ?>
+
+			<div class="ttpct__final-order ttpct__final-order--standalone">
+				<button type="button" class="button alt ttpct__add-to-cart" data-ttpct-add-to-cart disabled><?php echo esc_html( $add_button_text ); ?></button>
+			</div>
 
 			<div class="ttpct__actions">
 				<button type="button" class="button ttpct__clear-quantities" data-ttpct-clear><?php echo esc_html( $settings['clear_quantities_text'] ); ?></button>
