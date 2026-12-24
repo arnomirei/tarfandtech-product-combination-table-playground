@@ -27,6 +27,7 @@ final class Combination_Table_Renderer {
 			$settings,
 			array(
 				'table_title'              => __( 'Order combinations', 'tarfandtech-product-combination-table' ),
+				'ordered_table_title'      => __( 'Final order', 'tarfandtech-product-combination-table' ),
 				'add_button_text'          => __( 'Place final order and add to cart', 'tarfandtech-product-combination-table' ),
 				'inquiry_text'             => __( 'Contact us', 'tarfandtech-product-combination-table' ),
 				'rows_per_group'           => 10,
@@ -151,7 +152,7 @@ final class Combination_Table_Renderer {
 					<button type="button" data-ttpct-show-ordered data-show-text="<?php echo esc_attr( $settings['show_ordered_values_text'] ); ?>" data-hide-text="<?php echo esc_attr( $settings['hide_ordered_values_text'] ); ?>" hidden><?php echo esc_html( $settings['show_ordered_values_text'] ); ?></button>
 				</div>
 				<div class="ttpct__ordered-view" data-ttpct-ordered-view hidden aria-live="polite">
-					<h3 class="ttpct__ordered-title"><?php esc_html_e( 'Final order', 'tarfandtech-product-combination-table' ); ?></h3>
+					<h3 class="ttpct__ordered-title"><?php echo esc_html( $settings['ordered_table_title'] ); ?></h3>
 					<div data-ttpct-ordered-content></div>
 					<div class="ttpct__summary">
 						<span><?php esc_html_e( 'Selected rows', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-all-rows>0</strong></span>
