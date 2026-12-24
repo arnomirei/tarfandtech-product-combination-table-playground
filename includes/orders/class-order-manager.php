@@ -106,9 +106,12 @@ final class Order_Manager {
 
 			$variation = wc_get_product( $variation_id );
 			if ( ! $this->is_valid_orderable_variation( $variation, $product_id ) ) {
-				continue;
+				wp_send_json_error( array( 'message' => __( 'One of the selected combinations is no longer available for ordering. Please refresh the table.', 'tarfandtech-product-combination-table' ) ), 400 );
 			}
-
+			$quantity_error = $this->validate_order_quantity( $variation, $quantity );
+			if ( is_wp_error( $quantity_error ) ) {
+				wp_send_json_error( array( 'message' => $quantity_error->get_error_message() ), 400 );
+			}
 			if ( $quantity > 0 ) {
 				$saved[ $variation_id ] = $quantity;
 			}
@@ -234,22 +237,25 @@ final class Order_Manager {
 			wp_send_json_error( array( 'message' => __( 'Enter a quantity for at least one available combination.', 'tarfandtech-product-combination-table' ) ), 400 );
 		}
 
-		$added    = 0;
-		$rejected = 0;
+		$validated_quantities = array();
 		foreach ( $quantities as $variation_id => $quantity ) {
 			$variation = wc_get_product( $variation_id );
-
-			$max_purchase_quantity = $variation instanceof \WC_Product_Variation ? $variation->get_max_purchase_quantity() : 0;
-			if (
-				! $this->is_valid_orderable_variation( $variation, $product_id ) ||
-				! is_int( $quantity ) ||
-				$quantity < 1 ||
-				( $max_purchase_quantity >= 0 && $quantity > $max_purchase_quantity )
-			) {
-				++$rejected;
-				continue;
+			if ( ! $this->is_valid_orderable_variation( $variation, $product_id ) || ! is_int( $quantity ) || $quantity < 1 ) {
+				$this->release_request_lock( $request_lock );
+				wp_send_json_error( array( 'message' => __( 'A selected combination is no longer valid. Please review the quantities and try again.', 'tarfandtech-product-combination-table' ) ), 400 );
 			}
+			$quantity_error = $this->validate_order_quantity( $variation, $quantity );
+			if ( is_wp_error( $quantity_error ) ) {
+				$this->release_request_lock( $request_lock );
+				wp_send_json_error( array( 'message' => $quantity_error->get_error_message() ), 400 );
+			}
+			$validated_quantities[ $variation_id ] = $quantity;
+		}
 
+		$added    = 0;
+		$rejected = 0;
+		foreach ( $validated_quantities as $variation_id => $quantity ) {
+			$variation = wc_get_product( $variation_id );
 			$cart_item_key = WC()->cart->add_to_cart(
 				$product_id,
 				$quantity,
@@ -540,6 +546,33 @@ final class Order_Manager {
 			? sanitize_text_field( wp_unslash( $_POST['nonce'] ) )
 			: '';
 		return (bool) wp_verify_nonce( $nonce, 'ttpct_order_' . $product_id );
+	}
+
+	/**
+	 * Validate positive quantities against WooCommerce's native min/max/step rules.
+	 *
+	 * @param \WC_Product_Variation $variation Variation.
+	 * @param int                    $quantity Quantity.
+	 * @return true|\WP_Error
+	 */
+	private function validate_order_quantity( $variation, $quantity ) {
+		if ( 0 === (int) $quantity ) { return true; }
+		$args = function_exists( 'wc_get_quantity_input_args' ) ? wc_get_quantity_input_args( array(), $variation ) : array();
+		$minimum = isset( $args['min_value'] ) ? (float) $args['min_value'] : (float) $variation->get_min_purchase_quantity();
+		$maximum = isset( $args['max_value'] ) ? (float) $args['max_value'] : (float) $variation->get_max_purchase_quantity();
+		$step = isset( $args['step'] ) && (float) $args['step'] > 0 ? (float) $args['step'] : 1;
+		$minimum = max( 1, $minimum );
+		if ( (float) $quantity < $minimum ) {
+			return new \WP_Error( 'ttpct_quantity_below_minimum', sprintf( __( 'The minimum order quantity for this combination is %s.', 'tarfandtech-product-combination-table' ), wc_format_localized_decimal( $minimum ) ) );
+		}
+		if ( $maximum > 0 && (float) $quantity > $maximum ) {
+			return new \WP_Error( 'ttpct_quantity_above_maximum', sprintf( __( 'The maximum order quantity for this combination is %s.', 'tarfandtech-product-combination-table' ), wc_format_localized_decimal( $maximum ) ) );
+		}
+		$steps_from_minimum = ( (float) $quantity - $minimum ) / $step;
+		if ( abs( $steps_from_minimum - round( $steps_from_minimum ) ) > 0.000001 ) {
+			return new \WP_Error( 'ttpct_quantity_invalid_step', sprintf( __( 'The quantity for this combination must follow increments of %s.', 'tarfandtech-product-combination-table' ), wc_format_localized_decimal( $step ) ) );
+		}
+		return true;
 	}
 
 	/**
