@@ -413,7 +413,7 @@
 				addText(formatPrice(item.quantity * price));
 				var actionCell = document.createElement('td'), removeButton = document.createElement('button');
 				removeButton.type = 'button'; removeButton.className = 'button ttpct__remove-ordered';
-				var removeLabel = (window.ttpctOrder && window.ttpctOrder.removeLabel) || (window.ttpctOrder && window.ttpctOrder.removeLabel) || 'Remove';
+				var removeLabel = (window.ttpctOrder && window.ttpctOrder.removeLabel) || 'Remove';
 				var removeText = document.createElement('span'); removeText.textContent = removeLabel; removeButton.appendChild(removeText);
 				removeButton.setAttribute('data-ttpct-remove-ordered', row.getAttribute('data-variation-id'));
 				removeButton.setAttribute('aria-label', removeLabel + ': ' + (row.getAttribute('data-name') || ''));
@@ -517,7 +517,7 @@
 				if ( ! confirmWrapper || confirmButton.disabled ) { return; }
 				confirmButton.disabled = true;
 				clearTimeout( saveTimers.get( confirmWrapper ) );
-				setStatus( confirmWrapper, (window.ttpctOrder && window.ttpctOrder.saving) || (window.ttpctOrder && window.ttpctOrder.confirming) || 'Confirming quantities…', false );
+				setStatus( confirmWrapper, (window.ttpctOrder && window.ttpctOrder.confirming) || (window.ttpctOrder && window.ttpctOrder.saving) || 'Confirming quantities…', false );
 				save( confirmWrapper ).then( function () {
 					setConfirmedQuantities( confirmWrapper, getQuantities( confirmWrapper ) );
 					var advancedToggle = confirmWrapper.querySelector( '[data-ttpct-advanced-toggle]' );
