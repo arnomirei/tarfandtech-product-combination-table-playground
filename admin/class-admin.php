@@ -307,7 +307,7 @@ final class Admin {
 									$this->field( 'automatic_display', __( 'Automatically display on product pages', 'tarfandtech-product-combination-table' ), 'checkbox' );
 									$this->field( 'shortcode_enabled', __( 'Enable shortcode', 'tarfandtech-product-combination-table' ), 'checkbox', '[ttpct_table] and [ttpct_table product_id="98"]' );
 									$this->field( 'show_image', __( 'Show variation image', 'tarfandtech-product-combination-table' ), 'checkbox' );
-									$this->field( 'show_stock', __( 'Show availability column', 'tarfandtech-product-combination-table' ), 'checkbox' );
+									$this->field( 'show_stock', __( 'Show stock quantity column', 'tarfandtech-product-combination-table' ), 'checkbox', __( 'Shows the current WooCommerce stock quantity for stock-managed variations; otherwise shows stock status.', 'tarfandtech-product-combination-table' ) );
 									$this->field( 'show_primary_attribute', __( 'Show primary attribute column', 'tarfandtech-product-combination-table' ), 'checkbox' );
 									$this->field( 'rows_per_group', __( 'Initial rows per group', 'tarfandtech-product-combination-table' ), 'number' );
 									$this->field( 'inquiry_rows_per_group', __( 'Initial inquiry rows per group (0 to disable)', 'tarfandtech-product-combination-table' ), 'number_zero' );
