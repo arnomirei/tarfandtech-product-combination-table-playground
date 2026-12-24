@@ -121,14 +121,14 @@
 .ttpct__advanced-controls{padding:.75rem 1rem;border:1px solid rgba(0,0,0,.12);border-radius:4px;background:rgba(0,0,0,.025);}
 .ttpct__advanced-controls label{font-weight:600;}
 .ttpct__advanced-controls input[type=checkbox]{margin:0;}
-.ttpct__final-order{display:flex;justify-content:flex-end;align-items:center;margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(0,0,0,.12);}
+.ttpct__final-order{display:flex;justify-content:flex-end;align-items:center;margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(0,0,0,.12);}.ttpct__final-order--standalone{margin-top:1rem;padding:1rem 0 0;border-top:1px solid rgba(0,0,0,.12);}
 .ttpct__final-order .ttpct__add-to-cart{min-width: min(100%, 16rem);font-weight:700;}
-.ttpct__final-order--standalone{border:0;padding-top:0;}
+.ttpct__final-order--standalone{border-top:1px solid rgba(0,0,0,.12);}
 .ttpct__actions{margin-top:1rem;padding-top:.75rem;border-top:1px solid rgba(0,0,0,.08);}
 @media(max-width:600px){.ttpct__final-order{justify-content:stretch}.ttpct__final-order .ttpct__add-to-cart{width:100%;}}
 /* Make the final-order action unmistakably visible across theme button styles. */
 .ttpct .ttpct__ordered-title{display:block;margin:0 0 1rem;font-size:1.2rem;line-height:1.4;font-weight:700;visibility:visible;}
-.ttpct .ttpct__final-order .ttpct__add-to-cart{
+.ttpct .ttpct__final-order .ttpct__add-to-cart, .ttpct .ttpct__final-order--standalone .ttpct__add-to-cart{
 	display:inline-flex;
 	align-items:center;
 	justify-content:center;
