@@ -23,7 +23,7 @@ This checklist applies to the WordPress.org packaging candidate. It does not cha
 - [x] Generate and validate the POT file from the complete PHP and JavaScript source with WP-CLI i18n tooling.
 - [x] Add and validate the Persian `fa_IR` translation with `msgfmt --check --check-format` and `msgcmp --use-fuzzy`.
 - [ ] Verify every user-facing string uses the plugin text domain and is properly internationalized.
-- [ ] Run WordPress Coding Standards (PHPCS) and resolve release-blocking findings.
+- [x] Run WordPress Coding Standards (PHPCS); PHPCBF applied 201 automatic formatting fixes across 6 files, then the blocking PHPCS audit passed with no remaining findings (workflow run #112, 2026-12-24).
 - [ ] Test activation, deactivation, uninstall behavior, and a clean ZIP installation.
 - [ ] Test on the minimum declared WordPress and PHP versions.
 - [ ] Verify compatibility with the current supported WooCommerce release; do not claim a tested version until that test is completed.
@@ -36,6 +36,6 @@ This checklist applies to the WordPress.org packaging candidate. It does not cha
 - GitHub Actions syntax workflow checks PHP syntax, JavaScript syntax, and Blueprint JSON validity; all passed in workflow run #104.
 - Official WordPress Plugin Check passed in workflow run #104 with no plugin-check errors.
 - Manual WordPress Playground testing has passed for the currently tested scenarios.
-- Plugin Check and i18n catalog validation now pass in CI. These checks are not a substitute for PHPCS, a minimum-version compatibility matrix, or a clean ZIP installation test.
+- Plugin Check, i18n catalog validation, PHP/JavaScript/Blueprint syntax, and the blocking PHPCS audit have passed in CI. Minimum-version compatibility and a clean ZIP installation test remain outstanding.
 - The minimum versions currently declared in the plugin header are WordPress 6.2 and PHP 7.4. They must be verified before submission.
 - `Tested up to: 7.2` is currently declared in `readme.txt`; the release owner must verify that this version is genuinely covered by a compatibility test before submission.
