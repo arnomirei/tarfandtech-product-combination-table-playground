@@ -82,8 +82,20 @@ final class Product_Repository {
 		$is_in_stock     = $variation->is_in_stock();
 		$backorders      = $variation->backorders_allowed();
 		$can_order       = $has_valid_price && $is_purchasable && ( $is_in_stock || $backorders );
-		$stock_quantity  = $variation->get_stock_quantity();
-		$stock_managed   = $variation->managing_stock();
+		$stock_managed = $variation->managing_stock();
+		$stock_product  = $variation;
+		if ( $stock_managed && method_exists( $variation, 'get_stock_managed_by_id' ) ) {
+			$stock_owner_id = absint( $variation->get_stock_managed_by_id() );
+			$stock_owner    = $stock_owner_id ? wc_get_product( $stock_owner_id ) : false;
+			if ( $stock_owner instanceof \WC_Product && $stock_owner->managing_stock() ) {
+				$stock_product = $stock_owner;
+			}
+		}
+		$stock_quantity = $stock_managed ? $stock_product->get_stock_quantity() : null;
+		$quantity_args = function_exists( 'wc_get_quantity_input_args' ) ? wc_get_quantity_input_args( array(), $variation ) : array();
+		$min_purchase_quantity = isset( $quantity_args['min_value'] ) ? (float) $quantity_args['min_value'] : (float) $variation->get_min_purchase_quantity();
+		$max_purchase_quantity = isset( $quantity_args['max_value'] ) ? (float) $quantity_args['max_value'] : (float) $variation->get_max_purchase_quantity();
+		$quantity_step = isset( $quantity_args['step'] ) && (float) $quantity_args['step'] > 0 ? (float) $quantity_args['step'] : 1;
 		$image_id        = $variation->get_image_id();
 
 		if ( ! $image_id ) {
@@ -112,6 +124,9 @@ final class Product_Repository {
 			'stock_status'     => $variation->get_stock_status(),
 			'stock_managed'    => $stock_managed,
 			'stock_quantity'   => $stock_managed && null !== $stock_quantity ? (int) $stock_quantity : null,
+			'min_purchase_quantity' => max( 1, $min_purchase_quantity ),
+			'max_purchase_quantity' => $max_purchase_quantity,
+			'quantity_step'    => $quantity_step,
 			'image_id'         => (int) $image_id,
 			'image_url'        => $image_url ? $image_url : '',
 			'variation'        => $variation,
