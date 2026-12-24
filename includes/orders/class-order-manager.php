@@ -613,14 +613,20 @@ final class Order_Manager {
 		$step = isset( $args['step'] ) && (float) $args['step'] > 0 ? (float) $args['step'] : 1;
 		$minimum = max( 1, $minimum );
 		if ( (float) $quantity < $minimum ) {
-			return new \WP_Error( 'ttpct_quantity_below_minimum', sprintf( __( 'The minimum order quantity for this combination is %s.', 'tarfandtech-product-combination-table' ), wc_format_localized_decimal( $minimum ) ) );
+			return new \WP_Error( 'ttpct_quantity_below_minimum', sprintf(
+			/* translators: %s: minimum quantity allowed for this product variation. */
+			__( 'The minimum order quantity for this combination is %s.', 'tarfandtech-product-combination-table' ), wc_format_localized_decimal( $minimum ) ) );
 		}
 		if ( $maximum > 0 && (float) $quantity > $maximum ) {
-			return new \WP_Error( 'ttpct_quantity_above_maximum', sprintf( __( 'The maximum order quantity for this combination is %s.', 'tarfandtech-product-combination-table' ), wc_format_localized_decimal( $maximum ) ) );
+			return new \WP_Error( 'ttpct_quantity_above_maximum', sprintf(
+			/* translators: %s: maximum quantity allowed for this product variation. */
+			__( 'The maximum order quantity for this combination is %s.', 'tarfandtech-product-combination-table' ), wc_format_localized_decimal( $maximum ) ) );
 		}
 		$steps_from_minimum = ( (float) $quantity - $minimum ) / $step;
 		if ( abs( $steps_from_minimum - round( $steps_from_minimum ) ) > 0.000001 ) {
-			return new \WP_Error( 'ttpct_quantity_invalid_step', sprintf( __( 'The quantity for this combination must follow increments of %s.', 'tarfandtech-product-combination-table' ), wc_format_localized_decimal( $step ) ) );
+			return new \WP_Error( 'ttpct_quantity_invalid_step', sprintf(
+			/* translators: %s: required quantity increment for this product variation. */
+			__( 'The quantity for this combination must follow increments of %s.', 'tarfandtech-product-combination-table' ), wc_format_localized_decimal( $step ) ) );
 		}
 		return true;
 	}
