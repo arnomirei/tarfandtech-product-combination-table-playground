@@ -240,6 +240,24 @@
 		return !! ( content && content.querySelector( '.ttpct__ordered-table tbody tr' ) );
 	}
 
+	function syncAdvancedControls(wrapper) {
+		if ( ! wrapper ) { return; }
+		var toggle = wrapper.querySelector( '[data-ttpct-advanced-toggle]' );
+		var view = wrapper.querySelector( '[data-ttpct-ordered-view]' );
+		var button = wrapper.querySelector( '[data-ttpct-show-ordered]' );
+		if ( ! toggle || ! view || ! button ) { return; }
+		if ( ! hasFinalOrderRows( wrapper ) ) {
+			toggle.checked = false;
+			view.hidden = true;
+			button.hidden = true;
+			button.textContent = button.getAttribute( 'data-show-text' );
+			return;
+		}
+		button.hidden = ! toggle.checked;
+		if ( ! toggle.checked ) { view.hidden = true; }
+		button.textContent = view.hidden ? button.getAttribute( 'data-show-text' ) : button.getAttribute( 'data-hide-text' );
+	}
+
 	function refreshOrderControls(wrapper) {
 		if ( ! wrapper ) { return; }
 		var draft = getQuantities( wrapper );
@@ -352,6 +370,7 @@
 		if (rowsOutput) { rowsOutput.textContent = String(selected.length); }
 		if (quantityOutput) { quantityOutput.textContent = String(totalQuantity); }
 		if (totalOutput) { totalOutput.textContent = formatPrice(grandTotal); }
+		syncAdvancedControls( wrapper );
 		refreshOrderControls( wrapper );
 	}
 
@@ -363,6 +382,10 @@
 		});
 		wrapper.querySelectorAll( '.ttpct__panel' ).forEach( updatePanel );
 		setConfirmedQuantities( wrapper, {} );
+		var advancedToggle = wrapper.querySelector( '[data-ttpct-advanced-toggle]' );
+		var orderedView = wrapper.querySelector( '[data-ttpct-ordered-view]' );
+		if ( advancedToggle ) { advancedToggle.checked = false; }
+		if ( orderedView ) { orderedView.hidden = true; }
 		refreshAdvancedView( wrapper );
 		refreshOrderControls( wrapper );
 	}
@@ -509,7 +532,8 @@
 			setStatus( orderWrapper, config.adding || 'Adding to cart…', false );
 			clearTimeout( saveTimers.get( orderWrapper ) );
 			var draftQuantities = getQuantities( orderWrapper );
-			var orderQuantities = hasPositiveQuantity( draftQuantities ) ? draftQuantities : getConfirmedQuantities( orderWrapper );
+			/* Confirmed rows take priority; use draft quantities only when the final-order table is empty. */
+			var orderQuantities = hasFinalOrderRows( orderWrapper ) ? getConfirmedQuantities( orderWrapper ) : draftQuantities;
 			save( orderWrapper, orderQuantities ).then(
 				function () {
 					return request( 'ttpct_add_to_cart', orderWrapper, requestId );
@@ -641,6 +665,7 @@
 			document.querySelectorAll( '[data-ttpct]' ).forEach( function(wrapper) {
 				setConfirmedQuantities( wrapper, getQuantities( wrapper ) );
 				refreshAdvancedView( wrapper );
+				syncAdvancedControls( wrapper );
 				refreshOrderControls( wrapper );
 			});
 			document.querySelectorAll( '.ttpct__panel' ).forEach(
@@ -649,4 +674,11 @@
 			);
 		}
 	);
+
+	document.addEventListener( 'pageshow', function () {
+		document.querySelectorAll( '[data-ttpct]' ).forEach( function(wrapper) {
+			syncAdvancedControls( wrapper );
+			refreshOrderControls( wrapper );
+		});
+	});
 }());
