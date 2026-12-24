@@ -22,7 +22,7 @@
 		var value = input.value.trim();
 		if ('' === value) { return ''; }
 		var quantity = Number(value);
-		if ( ! Number.isFinite(quantity) || quantity < 0 ) { return (wrapper && wrapper.getAttribute('data-quantity-whole-message')) || (window.ttpctOrder && window.ttpctOrder.quantityInvalid) || 'Please enter a valid quantity.'; }
+		if ( ! Number.isFinite(quantity) || quantity < 0 ) { return (wrapper && wrapper.getAttribute('data-quantity-invalid-message')) || (window.ttpctOrder && window.ttpctOrder.quantityInvalid) || 'Please enter a valid quantity.'; }
 		if ( 0 === quantity ) { return ''; }
 		if ( ! Number.isInteger(quantity) ) { return (wrapper && wrapper.getAttribute('data-quantity-whole-message')) || (window.ttpctOrder && window.ttpctOrder.quantityWhole) || 'Please enter a whole number.'; }
 		var minimum = Number(input.getAttribute('data-min-purchase') || 1);
