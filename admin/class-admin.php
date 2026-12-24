@@ -164,6 +164,7 @@ final class Admin {
 		$out['action_button_height']    = isset( $input['action_button_height'] ) ? min( 72, max( 32, absint( $input['action_button_height'] ) ) ) : self::defaults()['action_button_height'];
 		$out['action_button_font_size'] = isset( $input['action_button_font_size'] ) ? min( 24, max( 12, absint( $input['action_button_font_size'] ) ) ) : self::defaults()['action_button_font_size'];
 		$out['rows_per_group']      = isset( $input['rows_per_group'] ) ? min( 100, max( 1, absint( $input['rows_per_group'] ) ) ) : 10;
+		$out['inquiry_rows_per_group'] = isset( $input['inquiry_rows_per_group'] ) ? min( 100, max( 0, absint( $input['inquiry_rows_per_group'] ) ) ) : 2;
 		$out['search_min_rows']     = isset( $input['search_min_rows'] ) ? min( 100, max( 1, absint( $input['search_min_rows'] ) ) ) : 10;
 		$out['appearance_mode']     = isset( $input['appearance_mode'] ) && 'custom' === $input['appearance_mode'] ? 'custom' : 'theme';
 		foreach ( array( 'custom_table_color', 'custom_header_background', 'custom_button_background', 'custom_button_text_color', 'table_header_text_color', 'table_row_odd_background', 'table_row_even_background', 'table_row_hover_background', 'inquiry_row_background', 'inquiry_text_color' ) as $key ) {
@@ -214,6 +215,8 @@ final class Admin {
 			echo '</select>';
 		} elseif ( 'number' === $type ) {
 			echo '<input type="number" min="1" max="100" class="small-text" id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" />';
+		} elseif ( 'number_zero' === $type ) {
+			echo '<input type="number" min="0" max="100" class="small-text" id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" />';
 		} elseif ( 'button_height' === $type ) {
 			echo '<input type="number" min="32" max="72" step="1" class="small-text" id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" />';
 		} elseif ( 'button_font_size' === $type ) {
@@ -307,6 +310,7 @@ final class Admin {
 									$this->field( 'show_stock', __( 'Show availability column', 'tarfandtech-product-combination-table' ), 'checkbox' );
 									$this->field( 'show_primary_attribute', __( 'Show primary attribute column', 'tarfandtech-product-combination-table' ), 'checkbox' );
 									$this->field( 'rows_per_group', __( 'Initial rows per group', 'tarfandtech-product-combination-table' ), 'number' );
+									$this->field( 'inquiry_rows_per_group', __( 'Initial inquiry rows per group (0 to disable)', 'tarfandtech-product-combination-table' ), 'number_zero' );
 									$this->field( 'search_enabled', __( 'Enable table search', 'tarfandtech-product-combination-table' ), 'checkbox' );
 									$this->field( 'search_min_rows', __( 'Minimum rows before search is shown', 'tarfandtech-product-combination-table' ), 'number' );
 									$this->field( 'filters_enabled', __( 'Enable filters', 'tarfandtech-product-combination-table' ), 'checkbox' );
