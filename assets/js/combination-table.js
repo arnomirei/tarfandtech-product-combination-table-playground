@@ -141,14 +141,14 @@
 		return Date.now().toString( 36 ) + '-' + Math.random().toString( 36 ).slice( 2 ) + '-' + Math.random().toString( 36 ).slice( 2 );
 	}
 
-	function request(action, wrapper, requestId) {
+	function request(action, wrapper, requestId, quantities) {
 		var config = window.ttpctOrder || {};
 		var data   = new FormData();
 		data.append( 'action', action );
 		data.append( 'product_id', wrapper.getAttribute( 'data-product-id' ) );
 		data.append( 'nonce', wrapper.getAttribute( 'data-nonce' ) || config.nonce || '' );
 		if (action === 'ttpct_save_quantities') {
-			data.append( 'quantities', JSON.stringify( getQuantities( wrapper ) ) );
+			data.append( 'quantities', JSON.stringify( quantities || getQuantities( wrapper ) ) );
 		}
 		if ( action === 'ttpct_add_to_cart' && requestId ) {
 			data.append( 'request_id', requestId );
@@ -168,10 +168,10 @@
 		status.classList.toggle( 'is-error', ! ! isError );
 	}
 
-	function save(wrapper) {
+	function save(wrapper, quantities) {
 		var config = window.ttpctOrder || {};
 		setStatus( wrapper, config.saving || 'Saving…', false );
-		return request( 'ttpct_save_quantities', wrapper ).then(
+		return request( 'ttpct_save_quantities', wrapper, null, quantities ).then(
 			function (result) {
 				if ( ! result || ! result.success) {
 					throw new Error( result && result.data && result.data.message ? result.data.message : 'Could not save quantities.' );
@@ -182,14 +182,27 @@
 		);
 	}
 
+	var confirmedQuantities = new WeakMap();
+
+	function setConfirmedQuantities(wrapper, quantities) {
+		confirmedQuantities.set( wrapper, Object.assign( {}, quantities || {} ) );
+	}
+
+	function getConfirmedQuantities(wrapper) {
+		if ( ! confirmedQuantities.has( wrapper ) ) {
+			setConfirmedQuantities( wrapper, getQuantities( wrapper ) );
+		}
+		return confirmedQuantities.get( wrapper );
+	}
+
 	function refreshAdvancedView(wrapper) {
 		var content = wrapper.querySelector( '[data-ttpct-ordered-content]' );
 		if ( ! content ) { return; }
 		content.textContent = '';
 		var selected = [], totalQuantity = 0, grandTotal = 0;
+		var confirmed = getConfirmedQuantities( wrapper );
 		wrapper.querySelectorAll( '[data-ttpct-row]' ).forEach(function(row) {
-			var input = row.querySelector( '[data-ttpct-quantity]' );
-			var quantity = input ? Math.max( 0, Math.floor( Number( input.value ) || 0 ) ) : 0;
+			var quantity = Math.max( 0, Math.floor( Number( confirmed[row.getAttribute('data-variation-id')] ) || 0 ) );
 			if ( quantity > 0 ) {
 				selected.push({ row: row, quantity: quantity });
 				totalQuantity += quantity;
@@ -282,6 +295,7 @@
 					removeSource.value = '0';
 					var removePanel = removeSource.closest( '.ttpct__panel' );
 					if ( removePanel ) { updatePanel( removePanel ); }
+					setConfirmedQuantities( removeWrapper, getQuantities( removeWrapper ) );
 					refreshAdvancedView( removeWrapper );
 					clearTimeout( saveTimers.get( removeWrapper ) );
 					saveTimers.set( removeWrapper, setTimeout( function () {
@@ -334,6 +348,7 @@
 				clearTimeout( saveTimers.get( confirmWrapper ) );
 				setStatus( confirmWrapper, (window.ttpctOrder && window.ttpctOrder.saving) || 'Confirming quantities…', false );
 				save( confirmWrapper ).then( function () {
+					setConfirmedQuantities( confirmWrapper, getQuantities( confirmWrapper ) );
 					var advancedToggle = confirmWrapper.querySelector( '[data-ttpct-advanced-toggle]' );
 					var orderedView = confirmWrapper.querySelector( '[data-ttpct-ordered-view]' );
 					var orderedButton = confirmWrapper.querySelector( '[data-ttpct-show-ordered]' );
@@ -372,6 +387,7 @@
 								input.value = '0'; }
 						);
 						clearWrapper.querySelectorAll( '.ttpct__panel' ).forEach( updatePanel );
+						setConfirmedQuantities( clearWrapper, {} );
 						refreshAdvancedView( clearWrapper );
 						setStatus( clearWrapper, result.data.message || 'Quantities cleared.', false );
 					}
@@ -395,7 +411,7 @@
 			var requestId      = createRequestId();
 			setStatus( orderWrapper, config.adding || 'Adding to cart…', false );
 			clearTimeout( saveTimers.get( orderWrapper ) );
-			save( orderWrapper ).then(
+			save( orderWrapper, getConfirmedQuantities( orderWrapper ) ).then(
 				function () {
 					return request( 'ttpct_add_to_cart', orderWrapper, requestId );
 				}
@@ -444,12 +460,14 @@
 					if ( sourcePanel ) {
 						updatePanel( sourcePanel );
 					}
+					setConfirmedQuantities( advancedWrapper, getQuantities( advancedWrapper ) );
+					refreshAdvancedView( advancedWrapper );
 					clearTimeout( saveTimers.get( advancedWrapper ) );
 					saveTimers.set(
 						advancedWrapper,
 						setTimeout(
 							function () {
-								save( advancedWrapper ).catch(
+								save( advancedWrapper, getConfirmedQuantities( advancedWrapper ) ).catch(
 									function (error) {
 										setStatus( advancedWrapper, error.message, true );
 									}
@@ -467,23 +485,7 @@
 			var wrapper = event.target.closest( '[data-ttpct]' );
 			if (panel) {
 				updatePanel( panel ); }
-			if (wrapper) {
-				if ( wrapper.querySelector( '[data-ttpct-advanced-toggle]:checked' ) ) {
-					refreshAdvancedView( wrapper ); }
-				clearTimeout( saveTimers.get( wrapper ) );
-				saveTimers.set(
-					wrapper,
-					setTimeout(
-						function () {
-							save( wrapper ).catch(
-								function (error) {
-									setStatus( wrapper, error.message, true ); }
-							);
-						},
-						600
-					)
-				);
-			}
+			/* Main-table quantities remain drafts until the confirmation button is used. */
 		}
 	);
 
@@ -520,15 +522,16 @@
 			var panel   = input.closest( '.ttpct__panel' );
 			if (panel) {
 				updatePanel( panel ); }
-			var wrapper = input.closest( '[data-ttpct]' );
-			if ( wrapper && wrapper.querySelector( '[data-ttpct-advanced-toggle]:checked' ) ) {
-				refreshAdvancedView( wrapper ); }
 		}
 	);
 
 	document.addEventListener(
 		'DOMContentLoaded',
 		function () {
+			document.querySelectorAll( '[data-ttpct]' ).forEach( function(wrapper) {
+				setConfirmedQuantities( wrapper, getQuantities( wrapper ) );
+				refreshAdvancedView( wrapper );
+			});
 			document.querySelectorAll( '.ttpct__panel' ).forEach(
 				function (panel) {
 					updatePanel( panel ); applyTools( panel ); }
