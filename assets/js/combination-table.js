@@ -326,6 +326,35 @@
 				return;
 			}
 
+			var confirmButton = event.target.closest( '[data-ttpct-confirm]' );
+			if ( confirmButton ) {
+				var confirmWrapper = confirmButton.closest( '[data-ttpct]' );
+				if ( ! confirmWrapper || confirmButton.disabled ) { return; }
+				confirmButton.disabled = true;
+				clearTimeout( saveTimers.get( confirmWrapper ) );
+				setStatus( confirmWrapper, (window.ttpctOrder && window.ttpctOrder.saving) || 'Confirming quantities…', false );
+				save( confirmWrapper ).then( function () {
+					var advancedToggle = confirmWrapper.querySelector( '[data-ttpct-advanced-toggle]' );
+					var orderedView = confirmWrapper.querySelector( '[data-ttpct-ordered-view]' );
+					var orderedButton = confirmWrapper.querySelector( '[data-ttpct-show-ordered]' );
+					if ( advancedToggle ) {
+						advancedToggle.checked = true;
+						advancedToggle.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+						if ( orderedView ) { orderedView.hidden = false; }
+						if ( orderedButton ) {
+							orderedButton.hidden = false;
+						orderedButton.textContent = orderedButton.getAttribute( 'data-hide-text' );
+					}
+						refreshAdvancedView( confirmWrapper );
+					}
+					setStatus( confirmWrapper, 'Selected quantities confirmed.', false );
+				} ).catch( function (error) {
+					setStatus( confirmWrapper, error.message, true );
+				} ).finally( function () {
+					confirmButton.disabled = false;
+				} );
+				return;
+			}
 			var clearButton = event.target.closest( '[data-ttpct-clear]' );
 			if (clearButton) {
 				var clearWrapper = clearButton.closest( '[data-ttpct]' );
