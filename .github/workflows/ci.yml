@@ -73,16 +73,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          wp-env run cli wp plugin is-active woocommerce || wp-env run cli wp plugin activate woocommerce
-          wp-env run cli wp plugin is-active tarfandtech-product-combination-table || wp-env run cli wp plugin activate tarfandtech-product-combination-table
+          wp-env --config=.wp-env.minimum.json run cli wp plugin is-active woocommerce || wp-env --config=.wp-env.minimum.json run cli wp plugin activate woocommerce
+          wp-env --config=.wp-env.minimum.json run cli wp plugin is-active tarfandtech-product-combination-table || wp-env --config=.wp-env.minimum.json run cli wp plugin activate tarfandtech-product-combination-table
 
       - name: Verify shortcode registration and lifecycle
         shell: bash
         run: |
           set -euo pipefail
-          wp-env run cli wp eval 'if ( ! shortcode_exists( "ttpct_table" ) ) { fwrite( STDERR, "TTPCT shortcode was not registered.\n" ); exit( 1 ); } echo "TTPCT shortcode registered successfully.\n";'
-          wp-env run cli wp plugin deactivate tarfandtech-product-combination-table
-          wp-env run cli wp plugin activate tarfandtech-product-combination-table
+          wp-env --config=.wp-env.minimum.json run cli wp eval 'if ( ! shortcode_exists( "ttpct_table" ) ) { fwrite( STDERR, "TTPCT shortcode was not registered.\n" ); exit( 1 ); } echo "TTPCT shortcode registered successfully.\n";'
+          wp-env --config=.wp-env.minimum.json run cli wp plugin deactivate tarfandtech-product-combination-table
+          wp-env --config=.wp-env.minimum.json run cli wp plugin activate tarfandtech-product-combination-table
 
       - name: Stop minimum supported environment
         if: always()
