@@ -81,3 +81,16 @@ jobs:
           msgcmp --use-fuzzy \
             languages/tarfandtech-product-combination-table-fa_IR.po \
             /tmp/ttpct-generated.pot
+
+  plugin-check:
+    name: WordPress.org Plugin Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run official WordPress Plugin Check
+        uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: ./
+          slug: tarfandtech-product-combination-table
