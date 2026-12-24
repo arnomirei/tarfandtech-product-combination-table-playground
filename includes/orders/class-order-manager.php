@@ -272,10 +272,10 @@ final class Order_Manager {
 		$rejected                 = 0;
 		foreach ( $validated_quantities as $variation_id => $quantity ) {
 			$variation = wc_get_product( $variation_id );
-			if ( defined( 'TTPCT_PLAYGROUND_DIAGNOSTICS' ) && TTPCT_PLAYGROUND_DIAGNOSTICS ) {
-				do_action( 'ttpct_test_before_cart_add', $product_id, $variation_id, $quantity, WC()->cart );
-			}
 			try {
+				if ( defined( 'TTPCT_PLAYGROUND_DIAGNOSTICS' ) && TTPCT_PLAYGROUND_DIAGNOSTICS ) {
+					do_action( 'ttpct_test_before_cart_add', $product_id, $variation_id, $quantity, WC()->cart );
+				}
 				$cart_item_key = WC()->cart->add_to_cart(
 					$product_id,
 					$quantity,
