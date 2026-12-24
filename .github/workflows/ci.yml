@@ -89,8 +89,23 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Prepare clean plugin build directory
+        run: |
+          set -euo pipefail
+          mkdir -p build/tarfandtech-product-combination-table
+          rsync -a ./ build/tarfandtech-product-combination-table/ \\
+            --exclude='.git/' \\
+            --exclude='.github/' \\
+            --exclude='.playground/' \\
+            --exclude='docs/' \\
+            --exclude='.circleci/' \\
+            --exclude='build/' \\
+            --exclude='.distignore' \\
+            --exclude='.gitignore' \\
+            --exclude='README.md'
+
       - name: Run official WordPress Plugin Check
         uses: wordpress/plugin-check-action@v1
         with:
-          build-dir: ./
+          build-dir: ./build/tarfandtech-product-combination-table
           slug: tarfandtech-product-combination-table
