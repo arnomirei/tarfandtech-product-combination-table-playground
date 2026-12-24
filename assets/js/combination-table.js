@@ -94,18 +94,31 @@
 		var hasMore  = false;
 		panel.querySelectorAll( '.ttpct__table-wrap' ).forEach(
 			function (tableWrap) {
-				var limit        = Number( wrapper && wrapper.getAttribute( 'data-initial-rows' ) || 10 );
-				var groupRows    = Array.prototype.slice.call( tableWrap.querySelectorAll( '[data-ttpct-row]' ) );
-				var groupVisible = groupRows.filter(
+				var limit         = Number( wrapper && wrapper.getAttribute( 'data-initial-rows' ) || 10 );
+				var inquiryLimit = Number( wrapper && wrapper.getAttribute( 'data-inquiry-initial-rows' ) || 2 );
+				var groupRows     = Array.prototype.slice.call( tableWrap.querySelectorAll( '[data-ttpct-row]' ) );
+				var groupVisible  = groupRows.filter(
 					function (row) {
 						return row.getAttribute( 'data-ttpct-match' ) === '1'; }
 				);
-				if ( groupVisible.length > limit ) {
+				var pricedVisible = groupVisible.filter(
+					function (row) {
+						return row.getAttribute( 'data-kind' ) !== 'inquiry'; }
+				);
+				var inquiryVisible = groupVisible.filter(
+					function (row) {
+						return row.getAttribute( 'data-kind' ) === 'inquiry'; }
+				);
+				var initialPriced  = pricedVisible.slice( 0, limit );
+				var inquirySlots   = Math.max( 0, limit - initialPriced.length );
+				var initialInquiry = inquiryVisible.slice( 0, Math.min( inquiryLimit, inquirySlots ) );
+				var initialSet     = new Set( initialPriced.concat( initialInquiry ) );
+				if ( groupVisible.length > initialSet.size ) {
 					hasMore = true;
 				}
 				groupVisible.forEach(
-					function (row, index) {
-						row.hidden = ! expanded && index >= limit;
+					function (row) {
+						row.hidden = ! expanded && ! initialSet.has( row );
 					}
 				);
 			}
