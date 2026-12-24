@@ -3,6 +3,7 @@ Contributors: arnomirei
 Tags: woocommerce, product-variations, product-table, bulk-ordering
 Requires at least: 6.2
 Requires PHP: 7.4
+Tested up to: 7.2
 Requires Plugins: woocommerce
 Stable tag: 0.1.1
 License: GPLv2 or later
