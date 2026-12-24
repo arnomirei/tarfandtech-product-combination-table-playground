@@ -1,5 +1,8 @@
 name: Plugin checks
 
+permissions:
+  contents: write
+
 on:
   push:
     branches: [main]
@@ -105,8 +108,11 @@ jobs:
     name: WordPress Coding Standards audit
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Check out release branch for owner-maintained PR
+        if: github.actor == 'arnomirei'
         uses: actions/checkout@v4
+        with:
+          ref: release-preparation
 
       - name: Set up PHP and Composer
         uses: shivammathur/setup-php@v2
@@ -124,7 +130,56 @@ jobs:
             wp-coding-standards/wpcs:^3.1
           "$(composer global config bin-dir --absolute)/phpcs" --config-show
 
-      - name: Audit plugin PHP files (initial non-blocking pass)
+      - name: Apply automatic WordPress Coding Standards fixes
+        id: phpcbf
+        if: github.actor == 'arnomirei'
+        shell: bash
+        run: |
+          set -euo pipefail
+          PHPCBF="$(composer global config bin-dir --absolute)/phpcbf"
+          mapfile -d '' PHP_FILES < <(find . -type f -name '*.php' \
+            -not -path './.git/*' \
+            -not -path './.playground/*' \
+            -not -path './build/*' \
+            -not -path './vendor/*' \
+            -not -path './node_modules/*' -print0)
+          if [ "${#PHP_FILES[@]}" -eq 0 ]; then
+            echo "::error::No PHP source files were found for PHPCBF."
+            exit 1
+          fi
+          echo "Applying PHPCBF to ${#PHP_FILES[@]} PHP files."
+          "$PHPCBF" --standard=WordPress "${PHP_FILES[@]}" || true
+          git diff --check
+
+      - name: Enforce WordPress Coding Standards
+        if: github.actor == 'arnomirei'
+        shell: bash
+        run: |
+          set -euo pipefail
+          PHPCS="$(composer global config bin-dir --absolute)/phpcs"
+          mapfile -d '' PHP_FILES < <(find . -type f -name '*.php' \
+            -not -path './.git/*' \
+            -not -path './.playground/*' \
+            -not -path './build/*' \
+            -not -path './vendor/*' \
+            -not -path './node_modules/*' -print0)
+          "$PHPCS" --standard=WordPress --report=full "${PHP_FILES[@]}"
+
+      - name: Commit automatic style corrections
+        if: always() && github.actor == 'arnomirei' && steps.phpcbf.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then
+            echo "No automatic PHPCS changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- '*.php'
+          git commit -m "Apply WordPress Coding Standards formatting"
+          git push origin HEAD:refs/heads/release-preparation
+
         shell: bash
         run: |
           set -uo pipefail
