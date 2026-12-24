@@ -208,17 +208,32 @@
 		} );
 	}
 
+	function hasFinalOrderRows(wrapper) {
+		var content = wrapper ? wrapper.querySelector( '[data-ttpct-ordered-content]' ) : null;
+		return !! ( content && content.querySelector( '.ttpct__ordered-table tbody tr' ) );
+	}
+
 	function refreshOrderControls(wrapper) {
 		if ( ! wrapper ) { return; }
 		var draft = getQuantities( wrapper );
 		var confirmed = getConfirmedQuantities( wrapper );
+		var hasDraftQuantity = hasPositiveQuantity( draft );
+		var hasOrderedRows = hasFinalOrderRows( wrapper );
 		var confirmButton = wrapper.querySelector( '[data-ttpct-confirm]' );
 		var addButton = wrapper.querySelector( '[data-ttpct-add-to-cart]' );
+		var clearButton = wrapper.querySelector( '[data-ttpct-clear]' );
 		if ( confirmButton ) {
 			confirmButton.disabled = sameQuantities( draft, confirmed );
 		}
 		if ( addButton ) {
-			addButton.disabled = ! hasPositiveQuantity( draft ) && ! hasPositiveQuantity( confirmed );
+			addButton.disabled = ! hasDraftQuantity && ! hasOrderedRows;
+			addButton.classList.toggle( 'is-disabled', addButton.disabled );
+			addButton.setAttribute( 'aria-disabled', addButton.disabled ? 'true' : 'false' );
+		}
+		if ( clearButton ) {
+			clearButton.disabled = ! hasOrderedRows;
+			clearButton.classList.toggle( 'is-disabled', clearButton.disabled );
+			clearButton.setAttribute( 'aria-disabled', clearButton.disabled ? 'true' : 'false' );
 		}
 	}
 
@@ -307,6 +322,7 @@
 		if (rowsOutput) { rowsOutput.textContent = String(selected.length); }
 		if (quantityOutput) { quantityOutput.textContent = String(totalQuantity); }
 		if (totalOutput) { totalOutput.textContent = formatPrice(grandTotal); }
+		refreshOrderControls( wrapper );
 	}
 
 	var saveTimers = new WeakMap();
@@ -324,6 +340,7 @@
 					if ( removePanel ) { updatePanel( removePanel ); }
 					setConfirmedQuantities( removeWrapper, getQuantities( removeWrapper ) );
 					refreshAdvancedView( removeWrapper );
+					refreshOrderControls( removeWrapper );
 					clearTimeout( saveTimers.get( removeWrapper ) );
 					saveTimers.set( removeWrapper, setTimeout( function () {
 						save( removeWrapper ).catch( function (error) { setStatus( removeWrapper, error.message, true ); } );
@@ -424,7 +441,8 @@
 						setStatus( clearWrapper, error.message, true ); }
 				).finally(
 					function () {
-							clearButton.disabled = false; }
+						refreshOrderControls( clearWrapper );
+					}
 				);
 				return;
 			}
@@ -465,7 +483,7 @@
 				}
 			).finally(
 				function () {
-					addButton.disabled = false;
+					refreshOrderControls( orderWrapper );
 				}
 			);
 		}
