@@ -175,8 +175,42 @@ final class Combination_Table_Renderer {
 	 */
 	private function render_rows_table( $rows, $saved_quantities, $settings = array() ) {
 		?>
+		<?php
+		$column_weights = array(
+			'number'      => 6,
+			'combination' => 22,
+			'primary'     => 12,
+			'image'       => 9,
+			'price'       => 14,
+			'stock'       => 11,
+			'quantity'    => 10,
+			'total'       => 16,
+		);
+		$active_columns = array( 'number', 'combination' );
+		if ( ! empty( $settings['show_primary_attribute'] ) ) {
+			$active_columns[] = 'primary';
+		}
+		if ( ! empty( $settings['show_image'] ) ) {
+			$active_columns[] = 'image';
+		}
+		$active_columns[] = 'price';
+		if ( ! empty( $settings['show_stock'] ) ) {
+			$active_columns[] = 'stock';
+		}
+		$active_columns[] = 'quantity';
+		$active_columns[] = 'total';
+		$active_weight = 0;
+		foreach ( $active_columns as $column_key ) {
+			$active_weight += $column_weights[ $column_key ];
+		}
+		?>
 		<div class="ttpct__table-wrap" data-row-group="all">
 			<table class="shop_table ttpct__table">
+				<colgroup>
+					<?php foreach ( $active_columns as $column_key ) : ?>
+						<col style="width:<?php echo esc_attr( number_format_i18n( 100 * $column_weights[ $column_key ] / $active_weight, 4 ) ); ?>%" />
+					<?php endforeach; ?>
+				</colgroup>
 				<thead><tr>
 					<th><?php esc_html_e( 'No.', 'tarfandtech-product-combination-table' ); ?></th>
 					<th><?php esc_html_e( 'Combination', 'tarfandtech-product-combination-table' ); ?></th>
