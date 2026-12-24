@@ -406,9 +406,9 @@ final class Order_Manager {
 				);
 			}
 
-			$quantity = absint( $item->get_quantity() );
+			$quantity                                = absint( $item->get_quantity() );
 			$stock_groups[ $stock_id ]['requested'] += $quantity;
-			$stock_groups[ $stock_id ]['items'][] = $item->get_name();
+			$stock_groups[ $stock_id ]['items'][]    = $item->get_name();
 		}
 
 		$shortages = array();
@@ -429,7 +429,7 @@ final class Order_Manager {
 			return;
 		}
 
-		$note = __( 'TTPCT stock notice: this order contains quantities that exceed the stock available when the order was placed. WooCommerce backorder settings allowed the order. Please review stock availability before fulfillment.', 'tarfandtech-product-combination-table' );
+		$note  = __( 'TTPCT stock notice: this order contains quantities that exceed the stock available when the order was placed. WooCommerce backorder settings allowed the order. Please review stock availability before fulfillment.', 'tarfandtech-product-combination-table' );
 		$note .= "\n\n" . implode( "\n", $shortages );
 
 		$order->update_meta_data( '_ttpct_backorder_notice_added', 'yes' );
@@ -602,31 +602,47 @@ final class Order_Manager {
 	 * Validate positive quantities against WooCommerce's native min/max/step rules.
 	 *
 	 * @param \WC_Product_Variation $variation Variation.
-	 * @param int                    $quantity Quantity.
+	 * @param int                   $quantity Quantity.
 	 * @return true|\WP_Error
 	 */
 	private function validate_order_quantity( $variation, $quantity ) {
-		if ( 0 === (int) $quantity ) { return true; }
-		$args = function_exists( 'wc_get_quantity_input_args' ) ? wc_get_quantity_input_args( array(), $variation ) : array();
+		if ( 0 === (int) $quantity ) {
+			return true; }
+		$args    = function_exists( 'wc_get_quantity_input_args' ) ? wc_get_quantity_input_args( array(), $variation ) : array();
 		$minimum = isset( $args['min_value'] ) ? (float) $args['min_value'] : (float) $variation->get_min_purchase_quantity();
 		$maximum = isset( $args['max_value'] ) ? (float) $args['max_value'] : (float) $variation->get_max_purchase_quantity();
-		$step = isset( $args['step'] ) && (float) $args['step'] > 0 ? (float) $args['step'] : 1;
+		$step    = isset( $args['step'] ) && (float) $args['step'] > 0 ? (float) $args['step'] : 1;
 		$minimum = max( 1, $minimum );
 		if ( (float) $quantity < $minimum ) {
-			return new \WP_Error( 'ttpct_quantity_below_minimum', sprintf(
-			/* translators: %s: minimum quantity allowed for this product variation. */
-			__( 'The minimum order quantity for this combination is %s.', 'tarfandtech-product-combination-table' ), wc_format_localized_decimal( $minimum ) ) );
+			return new \WP_Error(
+				'ttpct_quantity_below_minimum',
+				sprintf(
+				/* translators: %s: minimum quantity allowed for this product variation. */
+					__( 'The minimum order quantity for this combination is %s.', 'tarfandtech-product-combination-table' ),
+					wc_format_localized_decimal( $minimum )
+				)
+			);
 		}
 		if ( $maximum > 0 && (float) $quantity > $maximum ) {
-			return new \WP_Error( 'ttpct_quantity_above_maximum', sprintf(
-			/* translators: %s: maximum quantity allowed for this product variation. */
-			__( 'The maximum order quantity for this combination is %s.', 'tarfandtech-product-combination-table' ), wc_format_localized_decimal( $maximum ) ) );
+			return new \WP_Error(
+				'ttpct_quantity_above_maximum',
+				sprintf(
+				/* translators: %s: maximum quantity allowed for this product variation. */
+					__( 'The maximum order quantity for this combination is %s.', 'tarfandtech-product-combination-table' ),
+					wc_format_localized_decimal( $maximum )
+				)
+			);
 		}
 		$steps_from_minimum = ( (float) $quantity - $minimum ) / $step;
 		if ( abs( $steps_from_minimum - round( $steps_from_minimum ) ) > 0.000001 ) {
-			return new \WP_Error( 'ttpct_quantity_invalid_step', sprintf(
-			/* translators: %s: required quantity increment for this product variation. */
-			__( 'The quantity for this combination must follow increments of %s.', 'tarfandtech-product-combination-table' ), wc_format_localized_decimal( $step ) ) );
+			return new \WP_Error(
+				'ttpct_quantity_invalid_step',
+				sprintf(
+				/* translators: %s: required quantity increment for this product variation. */
+					__( 'The quantity for this combination must follow increments of %s.', 'tarfandtech-product-combination-table' ),
+					wc_format_localized_decimal( $step )
+				)
+			);
 		}
 		return true;
 	}
@@ -649,7 +665,7 @@ final class Order_Manager {
 			return true;
 		}
 
-		$stock_id = method_exists( $variation, 'get_stock_managed_by_id' )
+		$stock_id      = method_exists( $variation, 'get_stock_managed_by_id' )
 			? absint( $variation->get_stock_managed_by_id() )
 			: $variation->get_id();
 		$stock_product = $stock_id ? wc_get_product( $stock_id ) : $variation;
@@ -676,7 +692,7 @@ final class Order_Manager {
 			}
 		}
 
-		$pending = isset( $pending_stock_by_id[ $stock_id ] ) ? absint( $pending_stock_by_id[ $stock_id ] ) : 0;
+		$pending               = isset( $pending_stock_by_id[ $stock_id ] ) ? absint( $pending_stock_by_id[ $stock_id ] ) : 0;
 		$available_for_request = max( 0, (float) $stock - $already_in_cart - $pending );
 		if ( (float) $quantity > $available_for_request ) {
 			return new \WP_Error(

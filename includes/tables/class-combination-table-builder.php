@@ -89,7 +89,7 @@ final class Combination_Table_Builder {
 				);
 			}
 
-			$row = $this->prepare_row( $variation, $attribute_key, $secondary_separator );
+			$row                            = $this->prepare_row( $variation, $attribute_key, $secondary_separator );
 			$groups[ $group_key ]['rows'][] = $row;
 
 			if ( ! empty( $variation['requires_inquiry'] ) ) {
