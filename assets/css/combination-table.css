@@ -126,3 +126,25 @@
 .ttpct__final-order--standalone{border:0;padding-top:0;}
 .ttpct__actions{margin-top:1rem;padding-top:.75rem;border-top:1px solid rgba(0,0,0,.08);}
 @media(max-width:600px){.ttpct__final-order{justify-content:stretch}.ttpct__final-order .ttpct__add-to-cart{width:100%;}}
+/* Make the final-order action unmistakably visible across theme button styles. */
+.ttpct .ttpct__ordered-title{display:block;margin:0 0 1rem;font-size:1.2rem;line-height:1.4;font-weight:700;visibility:visible;}
+.ttpct .ttpct__final-order .ttpct__add-to-cart{
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	min-height:var(--ttpct-action-height,48px);
+	padding:.7rem 1.4rem;
+	background-color:var(--ttpct-button-bg,#2271b1) !important;
+	color:var(--ttpct-button-color,#ffffff) !important;
+	-webkit-text-fill-color:var(--ttpct-button-color,#ffffff);
+	font-size:var(--ttpct-action-font-size,16px);
+	font-weight:700;
+	line-height:1.4;
+	text-align:center;
+	text-indent:0;
+	white-space:normal;
+	visibility:visible;
+	opacity:1;
+	border:1px solid var(--ttpct-button-bg,#2271b1);
+}
+.ttpct .ttpct__final-order .ttpct__add-to-cart:empty::after{content:"Place final order and add to cart";}
