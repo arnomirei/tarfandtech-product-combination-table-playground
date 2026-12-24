@@ -158,10 +158,31 @@
 			data.append( 'request_id', requestId );
 		}
 		return fetch( config.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: data } )
-			.then(
-				function (response) {
-					return response.json(); }
-			);
+			.then( function (response) {
+				return response.text().then( function (body) {
+					var result;
+					try {
+						result = JSON.parse( body );
+					} catch (error) {
+						/* Some security layers return an HTML/browser-check page instead of
+						 * the JSON expected from admin-ajax.php. Keep the response readable
+						 * so the actual server-side problem can be identified. */
+						var excerpt = String( body || '' )
+							.replace( /<script[\\s\\S]*?<\\/script>/gi, ' ' )
+							.replace( /<style[\\s\\S]*?<\\/style>/gi, ' ' )
+							.replace( /<[^>]*>/g, ' ' )
+							.replace( /\\s+/g, ' ' )
+							.trim()
+							.slice( 0, 240 );
+						var contentType = response.headers.get( 'content-type' ) || 'unknown';
+						throw new Error(
+							'Invalid server response (HTTP ' + response.status + ', ' + contentType + '). ' +
+							( excerpt || 'The server returned an empty response.' )
+						);
+					}
+					return result;
+				} );
+			} );
 	}
 
 	function setStatus(wrapper, message, isError) {
