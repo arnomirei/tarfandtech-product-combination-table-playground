@@ -142,7 +142,7 @@ final class Combination_Table_Renderer {
 						<span><?php esc_html_e( 'Total quantity', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-total-quantity>0</strong></span>
 						<span><?php esc_html_e( 'Order total', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-grand-total><?php echo esc_html( trim( str_replace( get_woocommerce_currency_symbol(), '', wp_strip_all_tags( wc_price( 0 ) ) ) ) ); ?></strong></span>
 					</div>
-					<button type="button" class="button ttpct__confirm-values" data-ttpct-confirm><?php echo esc_html( $settings['confirm_values_text'] ); ?></button>
+					<button type="button" class="button ttpct__confirm-values" data-ttpct-confirm disabled aria-disabled="true"><?php echo esc_html( $settings['confirm_values_text'] ); ?></button>
 				</div>
 			<?php endforeach; ?>
 
