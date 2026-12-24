@@ -118,11 +118,11 @@ jobs:
       - name: Install PHPCS and WordPress Coding Standards
         run: |
           set -euo pipefail
+          composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
           composer global require --no-interaction --no-progress \
             squizlabs/php_codesniffer:^3.10 \
             wp-coding-standards/wpcs:^3.1
-          "$(composer global config bin-dir --absolute)/phpcs" --config-set installed_paths \
-            "$(composer global config home)/vendor/wp-coding-standards/wpcs"
+          "$(composer global config bin-dir --absolute)/phpcs" --config-show
 
       - name: Audit plugin PHP files (initial non-blocking pass)
         shell: bash
