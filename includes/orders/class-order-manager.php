@@ -35,6 +35,8 @@ final class Order_Manager {
 		add_action( 'wp_ajax_nopriv_ttpct_clear_quantities', array( $this, 'ajax_clear_quantities' ) );
 		add_action( 'wp_ajax_ttpct_add_to_cart', array( $this, 'ajax_add_to_cart' ) );
 		add_action( 'wp_ajax_nopriv_ttpct_add_to_cart', array( $this, 'ajax_add_to_cart' ) );
+		add_action( 'woocommerce_checkout_order_processed', array( $this, 'flag_backordered_order' ), 5, 3 );
+		add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'flag_backordered_order' ), 5, 2 );
 		add_action( 'woocommerce_checkout_order_processed', array( $this, 'clear_temporary_order_data' ) );
 		add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'clear_temporary_order_data' ) );
 	}
@@ -283,6 +285,84 @@ final class Order_Manager {
 				'cart_url' => wc_get_cart_url(),
 			)
 		);
+	}
+
+	/**
+	 * Put an order on the native WooCommerce on-hold status when allowed backorders
+	 * exceed the stock available at checkout order creation.
+	 *
+	 * This observes WooCommerce stock settings and never changes cart validation,
+	 * quantities, stock management, or payment gateway behavior.
+	 *
+	 * @param mixed $order_or_id Order object or order ID.
+	 * @return void
+	 */
+	public function flag_backordered_order( $order_or_id ) {
+		$order = $order_or_id instanceof \\WC_Order ? $order_or_id : wc_get_order( absint( $order_or_id ) );
+		if ( ! $order instanceof \\WC_Order || $order->get_meta( '_ttpct_backorder_notice_added' ) ) {
+			return;
+		}
+
+		$stock_groups = array();
+		foreach ( $order->get_items( 'line_item' ) as $item ) {
+			$product = $item->get_product();
+			if ( ! $product instanceof \\WC_Product || ! $product->managing_stock() || ! $product->backorders_allowed() ) {
+				continue;
+			}
+
+			$stock_id      = method_exists( $product, 'get_stock_managed_by_id' ) ? absint( $product->get_stock_managed_by_id() ) : $product->get_id();
+			$stock_product = $stock_id ? wc_get_product( $stock_id ) : $product;
+			if ( ! $stock_product instanceof \\WC_Product ) {
+				$stock_product = $product;
+				$stock_id      = $product->get_id();
+			}
+
+			$stock_quantity = $stock_product->get_stock_quantity();
+			if ( null === $stock_quantity || ! is_numeric( $stock_quantity ) ) {
+				continue;
+			}
+
+			if ( ! isset( $stock_groups[ $stock_id ] ) ) {
+				$stock_groups[ $stock_id ] = array(
+					'product'   => $stock_product,
+					'requested' => 0,
+					'items'     => array(),
+				);
+			}
+
+			$quantity = absint( $item->get_quantity() );
+			$stock_groups[ $stock_id ]['requested'] += $quantity;
+			$stock_groups[ $stock_id ]['items'][] = $item->get_name();
+		}
+
+		$shortages = array();
+		foreach ( $stock_groups as $group ) {
+			$available = (float) $group['product']->get_stock_quantity();
+			if ( $group['requested'] > $available ) {
+				$shortages[] = sprintf(
+					/* translators: 1: product names, 2: quantity requested, 3: quantity available. */
+					__( '%1$s — requested: %2$d, available at checkout: %3$s', 'tarfandtech-product-combination-table' ),
+					implode( ', ', array_unique( $group['items'] ) ),
+					$group['requested'],
+					wc_format_stock_quantity_for_display( $available, $group['product'] )
+				);
+			}
+		}
+
+		if ( empty( $shortages ) ) {
+			return;
+		}
+
+		$note = __( 'TTPCT stock notice: this order contains quantities that exceed the stock available when the order was placed. WooCommerce backorder settings allowed the order. Please review stock availability before fulfillment.', 'tarfandtech-product-combination-table' );
+		$note .= "\\n\\n" . implode( "\\n", $shortages );
+
+		$order->update_meta_data( '_ttpct_backorder_notice_added', 'yes' );
+		$order->add_order_note( $note, false );
+		if ( 'on-hold' !== $order->get_status() ) {
+			$order->update_status( 'on-hold', '', false );
+		} else {
+			$order->save();
+		}
 	}
 
 	/**
