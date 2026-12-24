@@ -148,3 +148,24 @@
 	border:1px solid var(--ttpct-button-bg,#2271b1);
 }
 .ttpct .ttpct__final-order .ttpct__add-to-cart:empty::after{content:"Place final order and add to cart";}
+
+
+/* Disabled action buttons must remain visibly disabled despite theme button rules. */
+.ttpct .ttpct__add-to-cart:disabled,
+.ttpct .ttpct__add-to-cart[disabled],
+.ttpct .ttpct__clear-quantities:disabled,
+.ttpct .ttpct__clear-quantities[disabled]{
+	background-color:#e5e7eb !important;
+	border-color:#d1d5db !important;
+	color:#6b7280 !important;
+	-webkit-text-fill-color:#6b7280 !important;
+	opacity:.55 !important;
+	filter:grayscale(1);
+	cursor:not-allowed !important;
+	box-shadow:none !important;
+}
+.ttpct .ttpct__add-to-cart:not(:disabled),
+.ttpct .ttpct__clear-quantities:not(:disabled){
+	filter:none;
+	cursor:pointer;
+}
