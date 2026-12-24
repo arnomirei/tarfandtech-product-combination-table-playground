@@ -14,13 +14,7 @@
 		var parts    = number.split( '.' );
 		parts[0]     = parts[0].replace( /\B(?=(\d{3})+(?!\d))/g, settings.thousandSeparator || ',' );
 		number       = parts.join( settings.decimalSeparator || '.' );
-		var symbol   = settings.currencySymbol || '';
-		switch (settings.currencyPosition) {
-			case 'right': return number + symbol;
-			case 'left_space': return symbol + ' ' + number;
-			case 'right_space': return number + ' ' + symbol;
-			default: return symbol + number;
-		}
+		return number;
 	}
 
 	function updatePanel(panel) {
@@ -208,12 +202,13 @@
 			var showPrimary = wrapper.getAttribute( 'data-show-primary' ) === '1';
 			var showImage = wrapper.getAttribute( 'data-show-image' ) === '1';
 			var showStock = wrapper.getAttribute( 'data-show-stock' ) === '1';
+			var currencyLabel = wrapper.getAttribute('data-currency-label') || '';
 			var labels = [wrapper.getAttribute('data-ordered-number-label') || 'No.', wrapper.getAttribute('data-ordered-combination-label') || 'Combination'];
 			if (showPrimary) { labels.push(wrapper.getAttribute('data-ordered-primary-label') || 'Primary value'); }
 			if (showImage) { labels.push(wrapper.getAttribute('data-ordered-image-label') || 'Image'); }
-			labels.push(wrapper.getAttribute('data-ordered-price-label') || 'Unit price');
+			labels.push((wrapper.getAttribute('data-ordered-price-label') || 'Unit price') + (currencyLabel ? ' (' + currencyLabel + ')' : ''));
 			if (showStock) { labels.push(wrapper.getAttribute('data-ordered-stock-label') || 'Availability'); }
-			labels.push(wrapper.getAttribute('data-ordered-quantity-label') || 'Quantity', wrapper.getAttribute('data-ordered-total-label') || 'Line total', wrapper.getAttribute('data-ordered-remove-label') || 'Remove');
+			labels.push(wrapper.getAttribute('data-ordered-quantity-label') || 'Quantity', (wrapper.getAttribute('data-ordered-total-label') || 'Line total') + (currencyLabel ? ' (' + currencyLabel + ')' : ''), wrapper.getAttribute('data-ordered-remove-label') || 'Remove');
 			var table = document.createElement('table');
 			table.className = 'shop_table ttpct__table ttpct__ordered-table';
 			var orderedWeights = [6, 22];
@@ -238,7 +233,7 @@
 				var row = item.row, cells = row.children, price = Number(row.getAttribute('data-price') || 0);
 				var tr = document.createElement('tr');
 				function addText(value) { var td = document.createElement('td'); td.textContent = value; tr.appendChild(td); return td; }
-				addText(String(index + 1));
+				var numberCell = addText(String(index + 1)); numberCell.className = 'ttpct__number-cell';
 				addText(row.getAttribute('data-name') || '');
 				var sourceIndex = 2;
 				if (showPrimary) { addText(cells[sourceIndex] ? cells[sourceIndex].textContent.trim() : ''); sourceIndex++; }
@@ -257,9 +252,11 @@
 				addText(formatPrice(item.quantity * price));
 				var actionCell = document.createElement('td'), removeButton = document.createElement('button');
 				removeButton.type = 'button'; removeButton.className = 'button ttpct__remove-ordered';
-				removeButton.textContent = (window.ttpctOrder && window.ttpctOrder.removeLabel) || 'Remove';
+				var removeLabel = (window.ttpctOrder && window.ttpctOrder.removeLabel) || 'Remove';
+				var removeText = document.createElement('span'); removeText.textContent = removeLabel; removeButton.appendChild(removeText);
 				removeButton.setAttribute('data-ttpct-remove-ordered', row.getAttribute('data-variation-id'));
-				removeButton.setAttribute('aria-label', removeButton.textContent + ': ' + (row.getAttribute('data-name') || ''));
+				removeButton.setAttribute('aria-label', removeLabel + ': ' + (row.getAttribute('data-name') || ''));
+				removeButton.setAttribute('title', removeLabel);
 				actionCell.appendChild(removeButton); tr.appendChild(actionCell); body.appendChild(tr);
 			});
 			table.appendChild(body); content.appendChild(table);
