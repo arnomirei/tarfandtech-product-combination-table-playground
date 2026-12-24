@@ -19,9 +19,9 @@ This checklist applies to the WordPress.org packaging candidate. It does not cha
 
 ## Required before submitting to WordPress.org
 
-- [ ] Run the official Plugin Check plugin against a clean WordPress + WooCommerce installation; resolve all errors and review warnings.
-- [ ] Generate and validate the POT file from the complete PHP and JavaScript source.
-- [ ] Add and validate the Persian `fa_IR` translation.
+- [x] Run the official Plugin Check action against a clean WordPress + WooCommerce environment; result: `Success: Checks complete. No errors found.` (workflow run #104, 2026-12-24). Review environment-level WooCommerce activation notices separately; they occurred during dependency setup, before the plugin check.
+- [x] Generate and validate the POT file from the complete PHP and JavaScript source with WP-CLI i18n tooling.
+- [x] Add and validate the Persian `fa_IR` translation with `msgfmt --check --check-format` and `msgcmp --use-fuzzy`.
 - [ ] Verify every user-facing string uses the plugin text domain and is properly internationalized.
 - [ ] Run WordPress Coding Standards (PHPCS) and resolve release-blocking findings.
 - [ ] Test activation, deactivation, uninstall behavior, and a clean ZIP installation.
@@ -33,8 +33,9 @@ This checklist applies to the WordPress.org packaging candidate. It does not cha
 
 ## Current evidence and limitations
 
-- GitHub Actions syntax workflow checks PHP syntax, JavaScript syntax, and Blueprint JSON validity.
+- GitHub Actions syntax workflow checks PHP syntax, JavaScript syntax, and Blueprint JSON validity; all passed in workflow run #104.
+- Official WordPress Plugin Check passed in workflow run #104 with no plugin-check errors.
 - Manual WordPress Playground testing has passed for the currently tested scenarios.
-- These checks are not a substitute for the official Plugin Check, PHPCS, a minimum-version compatibility matrix, or a clean ZIP installation test.
+- Plugin Check and i18n catalog validation now pass in CI. These checks are not a substitute for PHPCS, a minimum-version compatibility matrix, or a clean ZIP installation test.
 - The minimum versions currently declared in the plugin header are WordPress 6.2 and PHP 7.4. They must be verified before submission.
-- `Tested up to` is intentionally not declared until a specific WordPress version has been tested.
+- `Tested up to: 7.2` is currently declared in `readme.txt`; the release owner must verify that this version is genuinely covered by a compatibility test before submission.
