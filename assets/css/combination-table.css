@@ -69,3 +69,13 @@
 
 /* Advanced order summary follows the main table's responsive full-width layout. */
 .ttpct__ordered-view{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}.ttpct__ordered-table{width:100%;min-width:620px}.ttpct__ordered-table .ttpct__image{margin-inline:auto}
+
+
+/* Predictable proportional columns; optional columns are normalized by the renderer. */
+.ttpct .ttpct__table{table-layout:fixed;width:100%;}
+.ttpct .ttpct__table th,.ttpct .ttpct__table td{box-sizing:border-box;overflow-wrap:anywhere;}
+.ttpct .ttpct__table td .ttpct__quantity{width:100%;max-width:6rem;}
+.ttpct .ttpct__table td .ttpct__image{width:48px;height:48px;max-width:100%;margin-inline:auto;}
+.ttpct .ttpct__ordered-table{table-layout:fixed;width:100%;min-width:680px;}
+.ttpct .ttpct__ordered-table th,.ttpct .ttpct__ordered-table td{overflow-wrap:anywhere;}
+@media(max-width:600px){.ttpct__table-wrap{overflow-x:auto}.ttpct .ttpct__table{min-width:680px}.ttpct .ttpct__table th,.ttpct .ttpct__table td{white-space:normal}.ttpct .ttpct__table td .ttpct__quantity{min-width:4.5rem}}
