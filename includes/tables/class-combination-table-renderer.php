@@ -135,7 +135,7 @@ final class Combination_Table_Renderer {
 					<button type="button" class="ttpct__more" data-ttpct-more data-more="<?php echo esc_attr( $settings['show_more_text'] ); ?>" data-less="<?php echo esc_attr( $settings['show_less_text'] ); ?>" hidden><?php echo esc_html( $settings['show_more_text'] ); ?></button>
 					<div class="ttpct__summary" aria-live="polite">
 						<span><?php esc_html_e( 'Total quantity', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-total-quantity>0</strong></span>
-						<span><?php esc_html_e( 'Order total', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-grand-total><?php echo wp_kses_post( wc_price( 0 ) ); ?></strong></span>
+						<span><?php esc_html_e( 'Order total', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-grand-total><?php echo esc_html( trim( str_replace( get_woocommerce_currency_symbol(), '', wp_strip_all_tags( wc_price( 0 ) ) ) ) ); ?></strong></span>
 					</div>
 				</div>
 			<?php endforeach; ?>
@@ -151,7 +151,7 @@ final class Combination_Table_Renderer {
 					<div class="ttpct__summary">
 						<span><?php esc_html_e( 'Selected rows', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-all-rows>0</strong></span>
 						<span><?php esc_html_e( 'Complete order quantity', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-all-quantity>0</strong></span>
-						<span><?php esc_html_e( 'Complete order total', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-all-total><?php echo wp_kses_post( wc_price( 0 ) ); ?></strong></span>
+						<span><?php esc_html_e( 'Complete order total', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-all-total><?php echo esc_html( trim( str_replace( get_woocommerce_currency_symbol(), '', wp_strip_all_tags( wc_price( 0 ) ) ) ) ); ?></strong></span>
 					</div>
 				</div>
 			<?php endif; ?>
