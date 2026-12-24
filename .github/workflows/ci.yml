@@ -129,9 +129,18 @@ jobs:
         run: |
           set -uo pipefail
           PHPCS="$(composer global config bin-dir --absolute)/phpcs"
-          "$PHPCS" --standard=WordPress --extensions=php \
-            --ignore=.git/*,.playground/*,build/*,vendor/*,node_modules/* \
-            --report=full . || {
-              status=$?
-              echo "::warning::PHPCS reported coding-standard findings (exit $status); this initial audit is non-blocking so findings can be triaged."
-            }
+          mapfile -d '' PHP_FILES < <(find . -type f -name '*.php' \
+            -not -path './.git/*' \
+            -not -path './.playground/*' \
+            -not -path './build/*' \
+            -not -path './vendor/*' \
+            -not -path './node_modules/*' -print0)
+          if [ "${#PHP_FILES[@]}" -eq 0 ]; then
+            echo "::error::No PHP source files were found for PHPCS."
+            exit 1
+          fi
+          printf 'PHPCS will scan %s PHP files.\n' "${#PHP_FILES[@]}"
+          "$PHPCS" --standard=WordPress --report=full "${PHP_FILES[@]}" || {
+            status=$?
+            echo "::warning::PHPCS reported coding-standard findings (exit $status); this initial audit is non-blocking so findings can be triaged."
+          }
