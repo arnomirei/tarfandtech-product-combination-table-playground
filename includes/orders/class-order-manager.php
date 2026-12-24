@@ -298,21 +298,21 @@ final class Order_Manager {
 	 * @return void
 	 */
 	public function flag_backordered_order( $order_or_id ) {
-		$order = $order_or_id instanceof \\WC_Order ? $order_or_id : wc_get_order( absint( $order_or_id ) );
-		if ( ! $order instanceof \\WC_Order || $order->get_meta( '_ttpct_backorder_notice_added' ) ) {
+		$order = $order_or_id instanceof \WC_Order ? $order_or_id : wc_get_order( absint( $order_or_id ) );
+		if ( ! $order instanceof \WC_Order || $order->get_meta( '_ttpct_backorder_notice_added' ) ) {
 			return;
 		}
 
 		$stock_groups = array();
 		foreach ( $order->get_items( 'line_item' ) as $item ) {
 			$product = $item->get_product();
-			if ( ! $product instanceof \\WC_Product || ! $product->managing_stock() || ! $product->backorders_allowed() ) {
+			if ( ! $product instanceof \WC_Product || ! $product->managing_stock() || ! $product->backorders_allowed() ) {
 				continue;
 			}
 
 			$stock_id      = method_exists( $product, 'get_stock_managed_by_id' ) ? absint( $product->get_stock_managed_by_id() ) : $product->get_id();
 			$stock_product = $stock_id ? wc_get_product( $stock_id ) : $product;
-			if ( ! $stock_product instanceof \\WC_Product ) {
+			if ( ! $stock_product instanceof \WC_Product ) {
 				$stock_product = $product;
 				$stock_id      = $product->get_id();
 			}
@@ -354,7 +354,7 @@ final class Order_Manager {
 		}
 
 		$note = __( 'TTPCT stock notice: this order contains quantities that exceed the stock available when the order was placed. WooCommerce backorder settings allowed the order. Please review stock availability before fulfillment.', 'tarfandtech-product-combination-table' );
-		$note .= "\\n\\n" . implode( "\\n", $shortages );
+		$note .= "\n\n" . implode( "\n", $shortages );
 
 		$order->update_meta_data( '_ttpct_backorder_notice_added', 'yes' );
 		$order->add_order_note( $note, false );
