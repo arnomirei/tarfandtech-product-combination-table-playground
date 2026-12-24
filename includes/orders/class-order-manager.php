@@ -37,6 +37,7 @@ final class Order_Manager {
 		add_action( 'wp_ajax_nopriv_ttpct_add_to_cart', array( $this, 'ajax_add_to_cart' ) );
 		add_action( 'woocommerce_checkout_order_processed', array( $this, 'flag_backordered_order' ), 5, 3 );
 		add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'flag_backordered_order' ), 5, 2 );
+		add_action( 'woocommerce_payment_complete', array( $this, 'reapply_backorder_hold_after_payment' ), 99 );
 		add_action( 'woocommerce_checkout_order_processed', array( $this, 'clear_temporary_order_data' ) );
 		add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'clear_temporary_order_data' ) );
 	}
@@ -363,6 +364,25 @@ final class Order_Manager {
 		} else {
 			$order->save();
 		}
+	}
+
+	/**
+	 * Keep a backorder-flagged order on hold if a payment gateway changes its status.
+	 *
+	 * @param int $order_id Order ID.
+	 * @return void
+	 */
+	public function reapply_backorder_hold_after_payment( $order_id ) {
+		$order = wc_get_order( absint( $order_id ) );
+		if (
+			! $order instanceof \\WC_Order ||
+			! $order->get_meta( '_ttpct_backorder_notice_added' ) ||
+			'on-hold' === $order->get_status()
+		) {
+			return;
+		}
+
+		$order->update_status( 'on-hold', '', false );
 	}
 
 	/**
