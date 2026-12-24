@@ -375,7 +375,7 @@ final class Order_Manager {
 	public function reapply_backorder_hold_after_payment( $order_id ) {
 		$order = wc_get_order( absint( $order_id ) );
 		if (
-			! $order instanceof \\WC_Order ||
+			! $order instanceof \WC_Order ||
 			! $order->get_meta( '_ttpct_backorder_notice_added' ) ||
 			'on-hold' === $order->get_status()
 		) {
