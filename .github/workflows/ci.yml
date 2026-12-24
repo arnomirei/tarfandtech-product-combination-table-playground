@@ -38,6 +38,56 @@ jobs:
       - name: Validate Blueprint JSON
         run: php -r '$data = json_decode(file_get_contents(".playground/blueprint.json"), true, 512, JSON_THROW_ON_ERROR); if (!is_array($data) || empty($data["steps"])) { exit(1); } echo "Blueprint JSON is valid.\n";'
 
+
+  minimum-compatibility:
+    name: WordPress 6.2, WooCommerce 8.2.3 and PHP 7.4 smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Configure minimum supported environment
+        shell: bash
+        run: |
+          cat > .wp-env.minimum.json <<'JSON'
+          {
+            "core": "https://wordpress.org/wordpress-6.2.zip",
+            "phpVersion": "7.4",
+            "plugins": [
+              "https://downloads.wordpress.org/plugin/woocommerce.8.2.3.zip",
+              "."
+            ]
+          }
+          JSON
+          npm install --global @wordpress/env
+
+      - name: Start minimum supported WordPress environment
+        run: wp-env start --config=.wp-env.minimum.json
+
+      - name: Activate WooCommerce and TTPCT
+        shell: bash
+        run: |
+          set -euo pipefail
+          wp-env run cli wp plugin is-active woocommerce || wp-env run cli wp plugin activate woocommerce
+          wp-env run cli wp plugin is-active tarfandtech-product-combination-table || wp-env run cli wp plugin activate tarfandtech-product-combination-table
+
+      - name: Verify shortcode registration and lifecycle
+        shell: bash
+        run: |
+          set -euo pipefail
+          wp-env run cli wp eval 'if ( ! shortcode_exists( "ttpct_table" ) ) { fwrite( STDERR, "TTPCT shortcode was not registered.\n" ); exit( 1 ); } echo "TTPCT shortcode registered successfully.\n";'
+          wp-env run cli wp plugin deactivate tarfandtech-product-combination-table
+          wp-env run cli wp plugin activate tarfandtech-product-combination-table
+
+      - name: Stop minimum supported environment
+        if: always()
+        run: wp-env stop --config=.wp-env.minimum.json
+
   i18n:
     name: WordPress i18n catalog validation
     runs-on: ubuntu-latest
