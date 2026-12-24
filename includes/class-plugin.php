@@ -39,12 +39,6 @@ final class Plugin {
 	 * @return void
 	 */
 	public function init() {
-		load_plugin_textdomain(
-			'tarfandtech-product-combination-table',
-			false,
-			dirname( plugin_basename( TTPCT_FILE ) ) . '/languages'
-		);
-
 		if ( ! class_exists( 'WooCommerce' ) ) {
 			add_action( 'admin_notices', array( $this, 'woocommerce_missing_notice' ) );
 			return;
