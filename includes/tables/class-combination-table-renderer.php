@@ -85,7 +85,7 @@ final class Combination_Table_Renderer {
 			$custom_style .= sprintf( '--ttpct-border:%1$s;--ttpct-button-bg:%2$s;--ttpct-button-color:%3$s;--ttpct-radius:%4$dpx;', esc_attr( $settings['custom_table_color'] ), esc_attr( $settings['custom_button_background'] ), esc_attr( $settings['custom_button_text_color'] ), absint( $settings['custom_border_radius'] ) );
 		}
 		?>
-		<section class="ttpct" data-ttpct data-product-id="<?php echo esc_attr( $table_data['product_id'] ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'ttpct_order_' . absint( $table_data['product_id'] ) ) ); ?>" data-initial-rows="<?php echo esc_attr( absint( $settings['rows_per_group'] ) ); ?>" data-inquiry-initial-rows="<?php echo esc_attr( absint( $settings['inquiry_rows_per_group'] ) ); ?>" data-clear-confirm="<?php echo esc_attr( $settings['clear_confirm_text'] ); ?>" data-no-ordered-values="<?php echo esc_attr( $settings['no_ordered_values_text'] ); ?>" data-hide-ordered-values="<?php echo esc_attr( $settings['hide_ordered_values_text'] ); ?>" data-ordered-primary-label="<?php esc_attr_e( 'Primary value', 'tarfandtech-product-combination-table' ); ?>" data-ordered-combination-label="<?php esc_attr_e( 'Combination', 'tarfandtech-product-combination-table' ); ?>" data-ordered-price-label="<?php esc_attr_e( 'Unit price', 'tarfandtech-product-combination-table' ); ?>" data-ordered-quantity-label="<?php esc_attr_e( 'Quantity', 'tarfandtech-product-combination-table' ); ?>" data-ordered-total-label="<?php esc_attr_e( 'Line total', 'tarfandtech-product-combination-table' ); ?>" data-ordered-number-label="<?php esc_attr_e( 'No.', 'tarfandtech-product-combination-table' ); ?>" data-ordered-image-label="<?php esc_attr_e( 'Image', 'tarfandtech-product-combination-table' ); ?>" data-ordered-stock-label="<?php esc_attr_e( 'Availability', 'tarfandtech-product-combination-table' ); ?>" data-ordered-remove-label="<?php esc_attr_e( 'Remove', 'tarfandtech-product-combination-table' ); ?>" data-currency-label="<?php echo esc_attr( get_woocommerce_currency_symbol() ); ?>" data-show-primary="<?php echo ! empty( $settings['show_primary_attribute'] ) ? '1' : '0'; ?>" data-show-image="<?php echo ! empty( $settings['show_image'] ) ? '1' : '0'; ?>" data-show-stock="<?php echo ! empty( $settings['show_stock'] ) ? '1' : '0'; ?>" data-ordered-rows-label="<?php esc_attr_e( 'Selected rows', 'tarfandtech-product-combination-table' ); ?>" style="<?php echo esc_attr( $custom_style ); ?>">
+		<section class="ttpct" data-ttpct data-product-id="<?php echo esc_attr( $table_data['product_id'] ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'ttpct_order_' . absint( $table_data['product_id'] ) ) ); ?>" data-initial-rows="<?php echo esc_attr( absint( $settings['rows_per_group'] ) ); ?>" data-inquiry-initial-rows="<?php echo esc_attr( absint( $settings['inquiry_rows_per_group'] ) ); ?>" data-clear-confirm="<?php echo esc_attr( $settings['clear_confirm_text'] ); ?>" data-quantity-min-message="<?php echo esc_attr__( 'Minimum order quantity is %s.', 'tarfandtech-product-combination-table' ); ?>" data-quantity-max-message="<?php echo esc_attr__( 'Maximum order quantity is %s.', 'tarfandtech-product-combination-table' ); ?>" data-quantity-step-message="<?php echo esc_attr__( 'Quantity must follow increments of %s.', 'tarfandtech-product-combination-table' ); ?>" data-quantity-whole-message="<?php echo esc_attr__( 'Please enter a whole number.', 'tarfandtech-product-combination-table' ); ?>" data-no-ordered-values="<?php echo esc_attr( $settings['no_ordered_values_text'] ); ?>" data-hide-ordered-values="<?php echo esc_attr( $settings['hide_ordered_values_text'] ); ?>" data-ordered-primary-label="<?php esc_attr_e( 'Primary value', 'tarfandtech-product-combination-table' ); ?>" data-ordered-combination-label="<?php esc_attr_e( 'Combination', 'tarfandtech-product-combination-table' ); ?>" data-ordered-price-label="<?php esc_attr_e( 'Unit price', 'tarfandtech-product-combination-table' ); ?>" data-ordered-quantity-label="<?php esc_attr_e( 'Quantity', 'tarfandtech-product-combination-table' ); ?>" data-ordered-total-label="<?php esc_attr_e( 'Line total', 'tarfandtech-product-combination-table' ); ?>" data-ordered-number-label="<?php esc_attr_e( 'No.', 'tarfandtech-product-combination-table' ); ?>" data-ordered-image-label="<?php esc_attr_e( 'Image', 'tarfandtech-product-combination-table' ); ?>" data-ordered-stock-label="<?php esc_attr_e( 'Availability', 'tarfandtech-product-combination-table' ); ?>" data-ordered-remove-label="<?php esc_attr_e( 'Remove', 'tarfandtech-product-combination-table' ); ?>" data-currency-label="<?php echo esc_attr( get_woocommerce_currency_symbol() ); ?>" data-show-primary="<?php echo ! empty( $settings['show_primary_attribute'] ) ? '1' : '0'; ?>" data-show-image="<?php echo ! empty( $settings['show_image'] ) ? '1' : '0'; ?>" data-show-stock="<?php echo ! empty( $settings['show_stock'] ) ? '1' : '0'; ?>" data-ordered-rows-label="<?php esc_attr_e( 'Selected rows', 'tarfandtech-product-combination-table' ); ?>" style="<?php echo esc_attr( $custom_style ); ?>">
 			<h2 class="ttpct__heading"><?php echo esc_html( $settings['table_title'] ); ?></h2>
 
 
@@ -235,7 +235,7 @@ final class Combination_Table_Renderer {
 					<?php
 					if ( ! empty( $settings['show_stock'] ) ) :
 						?>
-						<th><?php esc_html_e( 'Availability', 'tarfandtech-product-combination-table' ); ?></th><?php endif; ?>
+						<th><?php esc_html_e( 'Stock quantity', 'tarfandtech-product-combination-table' ); ?></th><?php endif; ?>
 					<th><?php esc_html_e( 'Quantity', 'tarfandtech-product-combination-table' ); ?></th>
 					<th><?php echo esc_html( sprintf( '%1$s (%2$s)', __( 'Line total', 'tarfandtech-product-combination-table' ), get_woocommerce_currency_symbol() ) ); ?></th>
 				</tr></thead>
@@ -260,13 +260,15 @@ final class Combination_Table_Renderer {
 	 */
 	private function render_row( $row, $number, $saved_quantities, $settings = array() ) {
 		$stock_label = __( 'Out of stock', 'tarfandtech-product-combination-table' );
-		if ( ! empty( $row['is_in_stock'] ) ) {
-			$stock_label = __( 'In stock', 'tarfandtech-product-combination-table' );
-			if ( ! empty( $row['stock_managed'] ) && null !== $row['stock_quantity'] ) {
-				$stock_label = (string) $row['stock_quantity'];
+		if ( ! empty( $row['stock_managed'] ) && null !== $row['stock_quantity'] ) {
+			$stock_label = (string) max( 0, (int) $row['stock_quantity'] );
+			if ( (int) $row['stock_quantity'] <= 0 && ! empty( $row['backorders'] ) ) {
+				$stock_label .= ' (' . __( 'Backorders allowed', 'tarfandtech-product-combination-table' ) . ')';
 			}
+		} elseif ( ! empty( $row['is_in_stock'] ) ) {
+			$stock_label = __( 'In stock', 'tarfandtech-product-combination-table' );
 		} elseif ( ! empty( $row['backorders'] ) ) {
-			$stock_label = __( 'Available on backorder', 'tarfandtech-product-combination-table' );
+			$stock_label = __( 'Backorders allowed', 'tarfandtech-product-combination-table' );
 		}
 
 		$can_order = ! empty( $row['can_order'] );
@@ -275,7 +277,7 @@ final class Combination_Table_Renderer {
 		$is_inquiry = ! empty( $row['requires_inquiry'] );
 		$kind       = $is_inquiry ? 'inquiry' : ( empty( $row['is_in_stock'] ) && empty( $row['backorders'] ) ? 'outofstock' : 'instock' );
 		?>
-		<tr class="<?php echo $is_inquiry ? 'ttpct__row--inquiry' : ''; ?>" data-ttpct-row data-order="<?php echo esc_attr( $number ); ?>" data-kind="<?php echo esc_attr( $kind ); ?>" data-name="<?php echo esc_attr( $row['combination_title'] ); ?>" data-product-id="<?php echo esc_attr( $row['product_id'] ); ?>" data-variation-id="<?php echo esc_attr( $row['variation_id'] ); ?>" data-price="<?php echo esc_attr( $can_order ? (string) $row['display_price'] : '0' ); ?>">
+		<tr class="<?php echo $is_inquiry ? 'ttpct__row--inquiry' : ''; ?>" data-ttpct-row data-order="<?php echo esc_attr( $number ); ?>" data-kind="<?php echo esc_attr( $kind ); ?>" data-name="<?php echo esc_attr( $row['combination_title'] ); ?>" data-product-id="<?php echo esc_attr( $row['product_id'] ); ?>" data-variation-id="<?php echo esc_attr( $row['variation_id'] ); ?>" data-price="<?php echo esc_attr( $can_order ? (string) $row['display_price'] : '0' ); ?>" data-min-purchase="<?php echo esc_attr( isset( $row['min_purchase_quantity'] ) ? $row['min_purchase_quantity'] : 1 ); ?>" data-max-purchase="<?php echo esc_attr( isset( $row['max_purchase_quantity'] ) ? $row['max_purchase_quantity'] : -1 ); ?>" data-quantity-step="<?php echo esc_attr( isset( $row['quantity_step'] ) ? $row['quantity_step'] : 1 ); ?>">
 			<td class="ttpct__number-cell"><?php echo esc_html( (string) $number ); ?></td>
 			<td><?php echo esc_html( $row['combination_title'] ? $row['combination_title'] : '—' ); ?></td>
 			<?php
@@ -311,7 +313,7 @@ final class Combination_Table_Renderer {
 			<td>
 				<?php if ( $can_order ) : ?>
 					<label class="screen-reader-text" for="ttpct-qty-<?php echo esc_attr( $row['variation_id'] ); ?>"><?php esc_html_e( 'Quantity', 'tarfandtech-product-combination-table' ); ?></label>
-					<input id="ttpct-qty-<?php echo esc_attr( $row['variation_id'] ); ?>" class="ttpct__quantity" data-ttpct-quantity type="number" inputmode="numeric" min="0" step="1" value="<?php echo esc_attr( $quantity ); ?>" />
+					<input id="ttpct-qty-<?php echo esc_attr( $row['variation_id'] ); ?>" class="ttpct__quantity" data-ttpct-quantity type="number" inputmode="numeric" min="0" <?php echo isset( $row['max_purchase_quantity'] ) && (float) $row['max_purchase_quantity'] > 0 ? 'max="' . esc_attr( $row['max_purchase_quantity'] ) . '"' : ''; ?> step="<?php echo esc_attr( isset( $row['quantity_step'] ) ? $row['quantity_step'] : 1 ); ?>" data-min-purchase="<?php echo esc_attr( isset( $row['min_purchase_quantity'] ) ? $row['min_purchase_quantity'] : 1 ); ?>" data-max-purchase="<?php echo esc_attr( isset( $row['max_purchase_quantity'] ) ? $row['max_purchase_quantity'] : -1 ); ?>" data-quantity-step="<?php echo esc_attr( isset( $row['quantity_step'] ) ? $row['quantity_step'] : 1 ); ?>" value="<?php echo esc_attr( $quantity ); ?>" aria-describedby="ttpct-qty-error-<?php echo esc_attr( $row['variation_id'] ); ?>" /><span id="ttpct-qty-error-<?php echo esc_attr( $row['variation_id'] ); ?>" class="ttpct__quantity-error" data-ttpct-quantity-error hidden></span>
 				<?php else : ?>
 					<span aria-label="<?php esc_attr_e( 'Not available for ordering', 'tarfandtech-product-combination-table' ); ?>">—</span>
 				<?php endif; ?>
