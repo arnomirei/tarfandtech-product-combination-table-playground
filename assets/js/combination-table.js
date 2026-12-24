@@ -347,6 +347,7 @@
 	}
 
 	var saveTimers = new WeakMap();
+	var pendingCartRequestIds = new WeakMap();
 	document.addEventListener(
 		'click',
 		function (event) {
@@ -478,7 +479,8 @@
 				return; }
 			addButton.disabled = true;
 			var config = window.ttpctOrder || {};
-			var requestId = createRequestId();
+			var requestId = pendingCartRequestIds.get( orderWrapper ) || createRequestId();
+			pendingCartRequestIds.set( orderWrapper, requestId );
 			if ( typeof addButton.dataset.originalText === 'undefined' ) {
 				addButton.dataset.originalText = addButton.textContent;
 			}
@@ -498,7 +500,8 @@
 					}
 					/* Clear server-side temporary quantities only after the cart accepted the order.
 					 * The request ID keeps a retry safe if the response is interrupted. */
-					return request( 'ttpct_clear_quantities', orderWrapper ).then( function(clearResult) {
+					pendingCartRequestIds.delete( orderWrapper );
+					return request( 'ttpct_clear_quantities', orderWrapper ).then( function(clearResult) { return clearResult; }, function() { return null; } ).then( function(clearResult) {
 						resetOrderForm( orderWrapper );
 						addButton.textContent = addButton.dataset.originalText;
 						setStatus( orderWrapper, result.data.message + ( clearResult && clearResult.success ? '' : ' Your cart was updated, but temporary quantities could not be cleared on the server.' ), ! clearResult || ! clearResult.success );
