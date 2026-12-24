@@ -79,3 +79,8 @@
 .ttpct .ttpct__ordered-table{table-layout:fixed;width:100%;min-width:680px;}
 .ttpct .ttpct__ordered-table th,.ttpct .ttpct__ordered-table td{overflow-wrap:anywhere;}
 @media(max-width:600px){.ttpct__table-wrap{overflow-x:auto}.ttpct .ttpct__table{min-width:680px}.ttpct .ttpct__table th,.ttpct .ttpct__table td{white-space:normal}.ttpct .ttpct__table td .ttpct__quantity{min-width:4.5rem}}
+
+/* Compact accessible removal control and centered row numbering. */
+.ttpct .ttpct__number-cell{text-align:center;vertical-align:middle;}
+.ttpct .ttpct__ordered-table .ttpct__remove-ordered{min-width:2.25rem;min-height:2.25rem;}
+@media(max-width:600px){.ttpct .ttpct__ordered-table .ttpct__remove-ordered{font-size:0;line-height:1;padding:.35rem;min-width:2rem;min-height:2rem;}.ttpct .ttpct__ordered-table .ttpct__remove-ordered span{display:none;}.ttpct .ttpct__ordered-table .ttpct__remove-ordered::before{content:"×";display:inline-block;font-size:1.5rem;font-weight:600;line-height:1;}}
