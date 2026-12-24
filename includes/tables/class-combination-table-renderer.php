@@ -167,7 +167,7 @@ final class Combination_Table_Renderer {
 			</div>
 
 			<div class="ttpct__actions">
-				<button type="button" class="button ttpct__clear-quantities" data-ttpct-clear><?php echo esc_html( $settings['clear_quantities_text'] ); ?></button>
+				<button type="button" class="button ttpct__clear-quantities" data-ttpct-clear disabled aria-disabled="true"><?php echo esc_html( $settings['clear_quantities_text'] ); ?></button>
 				<span class="ttpct__status" data-ttpct-status role="status" aria-live="polite"></span>
 			</div>
 		</section>
