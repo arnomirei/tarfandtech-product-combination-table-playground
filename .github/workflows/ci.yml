@@ -144,3 +144,22 @@ jobs:
             status=$?
             echo "::warning::PHPCS reported coding-standard findings (exit $status); this initial audit is non-blocking so findings can be triaged."
           }
+
+      - name: Generate automatic formatting patch for review
+        if: always()
+        shell: bash
+        run: |
+          set -uo pipefail
+          PHPCBF="$(composer global config bin-dir --absolute)/phpcbf"
+          "$PHPCBF" --standard=WordPress "${PHP_FILES[@]}" || true
+          git diff --binary > /tmp/ttpct-phpcbf.patch
+          echo "Automatic formatting patch summary:"
+          git diff --stat
+
+      - name: Upload automatic formatting patch
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ttpct-phpcbf-patch
+          path: /tmp/ttpct-phpcbf.patch
+          if-no-files-found: error
