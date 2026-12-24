@@ -64,9 +64,17 @@ jobs:
             --domain=tarfandtech-product-combination-table \
             --exclude=.git,.github,.playground,docs,vendor,node_modules
 
-      - name: Validate Persian catalog syntax and source coverage
+      - name: Diagnose catalog drift and validate Persian catalog
         run: |
           set -euo pipefail
+          msgmerge --update --backup=none --no-fuzzy-matching \
+            languages/tarfandtech-product-combination-table-fa_IR.po \
+            /tmp/ttpct-generated.pot
+          echo "Catalog changes required by the official extractor:"
+          git diff -- languages/tarfandtech-product-combination-table-fa_IR.po || true
+          echo "Untranslated entries after merge:"
+          msgattrib --untranslated --no-obsolete \
+            languages/tarfandtech-product-combination-table-fa_IR.po
           msgfmt --check --check-format \
             -o /tmp/tarfandtech-product-combination-table-fa_IR.mo \
             languages/tarfandtech-product-combination-table-fa_IR.po
