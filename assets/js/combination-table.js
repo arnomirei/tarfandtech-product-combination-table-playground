@@ -17,6 +17,39 @@
 		return number;
 	}
 
+	function quantityValidationMessage(input) {
+		var wrapper = input.closest('[data-ttpct]');
+		var value = input.value.trim();
+		if ('' === value) { return ''; }
+		var quantity = Number(value);
+		if ( ! Number.isFinite(quantity) || quantity < 0 ) { return (wrapper && wrapper.getAttribute('data-quantity-whole-message')) || 'Please enter a valid quantity.'; }
+		if ( 0 === quantity ) { return ''; }
+		if ( ! Number.isInteger(quantity) ) { return (wrapper && wrapper.getAttribute('data-quantity-whole-message')) || 'Please enter a whole number.'; }
+		var minimum = Number(input.getAttribute('data-min-purchase') || 1);
+		var maximum = Number(input.getAttribute('data-max-purchase') || -1);
+		var step = Number(input.getAttribute('data-quantity-step') || 1);
+		if ( quantity < minimum ) { return ((wrapper && wrapper.getAttribute('data-quantity-min-message')) || 'Minimum order quantity is %s.').replace('%s', String(minimum)); }
+		if ( maximum > 0 && quantity > maximum ) { return ((wrapper && wrapper.getAttribute('data-quantity-max-message')) || 'Maximum order quantity is %s.').replace('%s', String(maximum)); }
+		if ( step > 0 && Math.abs(((quantity - minimum) / step) - Math.round((quantity - minimum) / step)) > 0.000001 ) { return ((wrapper && wrapper.getAttribute('data-quantity-step-message')) || 'Quantity must follow increments of %s.').replace('%s', String(step)); }
+		return '';
+	}
+	function validateQuantityInput(input) {
+		var message = quantityValidationMessage(input);
+		input.setCustomValidity(message);
+		input.setAttribute('aria-invalid', message ? 'true' : 'false');
+		var row = input.closest('[data-ttpct-row]');
+		var error = row ? row.querySelector('[data-ttpct-quantity-error]') : input.parentNode.querySelector('[data-ttpct-quantity-error]');
+		if (error) { error.textContent = message; error.hidden = ! message; }
+		return ! message;
+	}
+	function hasInvalidQuantityInputs(wrapper) {
+		if ( ! wrapper ) { return false; }
+		var invalid = false;
+		wrapper.querySelectorAll('[data-ttpct-quantity], [data-ttpct-advanced-quantity]').forEach(function(input) {
+			if ( ! validateQuantityInput(input) ) { invalid = true; }
+		});
+		return invalid;
+	}
 	function updatePanel(panel) {
 		var totalQuantity = 0;
 		var grandTotal    = 0;
@@ -25,9 +58,8 @@
 				var input = row.querySelector( '[data-ttpct-quantity]' );
 				if ( ! input) {
 					return; }
-				var quantity = Math.max( 0, Math.floor( Number( input.value ) || 0 ) );
-				if (String( quantity ) !== input.value) {
-					input.value = quantity; }
+				var quantity = Number( input.value );
+				if ( ! Number.isFinite(quantity) || quantity < 0 ) { quantity = 0; }
 				var lineTotal  = quantity * Number( row.getAttribute( 'data-price' ) || 0 );
 				totalQuantity += quantity;
 				grandTotal    += lineTotal;
@@ -207,6 +239,7 @@
 	}
 
 	function save(wrapper, quantities) {
+		if ( hasInvalidQuantityInputs(wrapper) ) { return Promise.reject(new Error('Please correct the highlighted quantities before continuing.')); }
 		var config = window.ttpctOrder || {};
 		setStatus( wrapper, config.saving || 'Saving…', false );
 		return request( 'ttpct_save_quantities', wrapper, null, quantities ).then(
@@ -281,13 +314,14 @@
 		var addButton = wrapper.querySelector( '[data-ttpct-add-to-cart]' );
 		var clearButton = wrapper.querySelector( '[data-ttpct-clear]' );
 		var confirmationUnchanged = sameQuantities( draft, confirmed );
+		var hasInvalidQuantities = hasInvalidQuantityInputs(wrapper);
 		confirmButtons.forEach( function (confirmButton) {
-			confirmButton.disabled = confirmationUnchanged;
-			confirmButton.classList.toggle( 'is-disabled', confirmationUnchanged );
-			confirmButton.setAttribute( 'aria-disabled', confirmationUnchanged ? 'true' : 'false' );
+			confirmButton.disabled = hasInvalidQuantities || confirmationUnchanged;
+			confirmButton.classList.toggle( 'is-disabled', confirmButton.disabled );
+			confirmButton.setAttribute( 'aria-disabled', confirmButton.disabled ? 'true' : 'false' );
 		} );
 		if ( addButton ) {
-			addButton.disabled = ! hasDraftQuantity && ! hasOrderedRows;
+			addButton.disabled = hasInvalidQuantities || ( ! hasDraftQuantity && ! hasOrderedRows );
 			addButton.classList.toggle( 'is-disabled', addButton.disabled );
 			addButton.setAttribute( 'aria-disabled', addButton.disabled ? 'true' : 'false' );
 		}
@@ -361,10 +395,21 @@
 				addText(cells[sourceIndex] ? cells[sourceIndex].textContent.trim() : formatPrice(price)); sourceIndex++;
 				if (showStock) { addText(cells[sourceIndex] ? cells[sourceIndex].textContent.trim() : ''); sourceIndex++; }
 				var quantityCell = document.createElement('td'), quantityInput = document.createElement('input');
-				quantityInput.type = 'number'; quantityInput.min = '0'; quantityInput.step = '1'; quantityInput.inputMode = 'numeric';
+				quantityInput.type = 'number'; quantityInput.min = '0'; quantityInput.step = row.getAttribute('data-quantity-step') || '1'; quantityInput.inputMode = 'numeric';
+				var rowMaximum = Number(row.getAttribute('data-max-purchase') || -1);
+				if ( rowMaximum > 0 ) { quantityInput.max = String(rowMaximum); }
 				quantityInput.className = 'ttpct__quantity'; quantityInput.value = String(item.quantity);
+				quantityInput.setAttribute('data-min-purchase', row.getAttribute('data-min-purchase') || '1');
+				quantityInput.setAttribute('data-max-purchase', row.getAttribute('data-max-purchase') || '-1');
+				quantityInput.setAttribute('data-quantity-step', row.getAttribute('data-quantity-step') || '1');
 				quantityInput.setAttribute('data-ttpct-advanced-quantity', row.getAttribute('data-variation-id'));
-				quantityCell.appendChild(quantityInput); tr.appendChild(quantityCell);
+				quantityCell.appendChild(quantityInput);
+				var quantityError = document.createElement('span');
+				quantityError.className = 'ttpct__quantity-error';
+				quantityError.setAttribute('data-ttpct-quantity-error', '');
+				quantityError.hidden = true;
+				quantityCell.appendChild(quantityError);
+				tr.appendChild(quantityCell);
 				addText(formatPrice(item.quantity * price));
 				var actionCell = document.createElement('td'), removeButton = document.createElement('button');
 				removeButton.type = 'button'; removeButton.className = 'button ttpct__remove-ordered';
@@ -534,6 +579,7 @@
 			var orderWrapper = addButton.closest( '[data-ttpct]' );
 			if ( ! orderWrapper || addButton.disabled) {
 				return; }
+			if ( hasInvalidQuantityInputs(orderWrapper) ) { setStatus(orderWrapper, 'Please correct the highlighted quantities before continuing.', true); return; }
 			addButton.disabled = true;
 			var config = window.ttpctOrder || {};
 			var requestId = pendingCartRequestIds.get( orderWrapper ) || createRequestId();
@@ -599,28 +645,20 @@
 					sourceInput   = sourceRow ? sourceRow.querySelector( '[data-ttpct-quantity]' ) : null;
 				}
 				if ( sourceInput ) {
-					sourceInput.value = String( Math.max( 0, Math.floor( Number( event.target.value ) || 0 ) ) );
-					var sourcePanel   = sourceInput.closest( '.ttpct__panel' );
-					if ( sourcePanel ) {
-						updatePanel( sourcePanel );
-					}
-					setConfirmedQuantities( advancedWrapper, getQuantities( advancedWrapper ) );
-					refreshAdvancedView( advancedWrapper );
-					refreshOrderControls( advancedWrapper );
-					clearTimeout( saveTimers.get( advancedWrapper ) );
-					saveTimers.set(
-						advancedWrapper,
-						setTimeout(
-							function () {
-								save( advancedWrapper, getConfirmedQuantities( advancedWrapper ) ).catch(
-									function (error) {
-										setStatus( advancedWrapper, error.message, true );
-									}
-								);
-							},
-							600
-						)
-					);
+					sourceInput.value = event.target.value;
+					validateQuantityInput(event.target);
+					validateQuantityInput(sourceInput);
+					var sourcePanel = sourceInput.closest('.ttpct__panel');
+					if ( sourcePanel ) { updatePanel(sourcePanel); }
+					refreshOrderControls(advancedWrapper);
+					if ( hasInvalidQuantityInputs(advancedWrapper) ) { return; }
+					setConfirmedQuantities(advancedWrapper, getQuantities(advancedWrapper));
+					refreshAdvancedView(advancedWrapper);
+					refreshOrderControls(advancedWrapper);
+					clearTimeout(saveTimers.get(advancedWrapper));
+					saveTimers.set(advancedWrapper, setTimeout(function() {
+						save(advancedWrapper, getConfirmedQuantities(advancedWrapper)).catch(function(error) { setStatus(advancedWrapper, error.message, true); });
+					}, 600));
 				}
 				return;
 			}
@@ -628,8 +666,8 @@
 				return; }
 			var panel   = event.target.closest( '.ttpct__panel' );
 			var wrapper = event.target.closest( '[data-ttpct]' );
-			if (panel) {
-				updatePanel( panel ); }
+			validateQuantityInput(event.target);
+			if (panel) { updatePanel( panel ); }
 			refreshOrderControls( wrapper );
 			/* Main-table quantities remain drafts until the confirmation button is used. */
 		}
@@ -664,7 +702,7 @@
 			if ( ! event.target.matches( '[data-ttpct-quantity]' )) {
 				return; }
 			var input   = event.target;
-			input.value = Math.max( 0, Math.floor( Number( input.value ) || 0 ) );
+			validateQuantityInput(input);
 			var panel   = input.closest( '.ttpct__panel' );
 			if (panel) {
 				updatePanel( panel ); }
