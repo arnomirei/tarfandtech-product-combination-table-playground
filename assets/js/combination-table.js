@@ -225,14 +225,15 @@
 		var confirmed = getConfirmedQuantities( wrapper );
 		var hasDraftQuantity = hasPositiveQuantity( draft );
 		var hasOrderedRows = hasFinalOrderRows( wrapper );
-		var confirmButton = wrapper.querySelector( '[data-ttpct-confirm]' );
+		var confirmButtons = wrapper.querySelectorAll( '[data-ttpct-confirm]' );
 		var addButton = wrapper.querySelector( '[data-ttpct-add-to-cart]' );
 		var clearButton = wrapper.querySelector( '[data-ttpct-clear]' );
-		if ( confirmButton ) {
-			confirmButton.disabled = sameQuantities( draft, confirmed );
-			confirmButton.classList.toggle( 'is-disabled', confirmButton.disabled );
-			confirmButton.setAttribute( 'aria-disabled', confirmButton.disabled ? 'true' : 'false' );
-		}
+		var confirmationUnchanged = sameQuantities( draft, confirmed );
+		confirmButtons.forEach( function (confirmButton) {
+			confirmButton.disabled = confirmationUnchanged;
+			confirmButton.classList.toggle( 'is-disabled', confirmationUnchanged );
+			confirmButton.setAttribute( 'aria-disabled', confirmationUnchanged ? 'true' : 'false' );
+		} );
 		if ( addButton ) {
 			addButton.disabled = ! hasDraftQuantity && ! hasOrderedRows;
 			addButton.classList.toggle( 'is-disabled', addButton.disabled );
@@ -389,6 +390,9 @@
 						panel.hidden = panel.id !== tab.getAttribute( 'aria-controls' );
 					}
 				);
+				/* Keep the confirmation controls in every primary-value panel
+				 * synchronized with the product-wide draft and confirmed maps. */
+				refreshOrderControls( wrapper );
 				return;
 			}
 
