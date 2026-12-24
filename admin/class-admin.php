@@ -40,6 +40,9 @@ final class Admin {
 			'advanced_option_text'     => __( 'Advanced ordering', 'tarfandtech-product-combination-table' ),
 			'show_ordered_values_text' => __( 'Show ordered values', 'tarfandtech-product-combination-table' ),
 			'hide_ordered_values_text' => __( 'Hide ordered values', 'tarfandtech-product-combination-table' ),
+			'confirm_values_text'      => __( 'Confirm selected quantities', 'tarfandtech-product-combination-table' ),
+			'action_button_height'     => 44,
+			'action_button_font_size'  => 15,
 			'no_ordered_values_text'   => __( 'No combinations have been selected yet.', 'tarfandtech-product-combination-table' ),
 			'clear_quantities_text'    => __( 'Clear all quantities', 'tarfandtech-product-combination-table' ),
 			'clear_confirm_text'       => __( 'Are you sure you want to clear all quantities entered for this product?', 'tarfandtech-product-combination-table' ),
@@ -150,13 +153,15 @@ final class Admin {
 		foreach ( $boolean_keys as $key ) {
 			$out[ $key ] = ! empty( $input[ $key ] ) ? 1 : 0;
 		}
-		$text_keys = array( 'table_title', 'add_button_text', 'inquiry_text', 'advanced_option_text', 'show_ordered_values_text', 'hide_ordered_values_text', 'no_ordered_values_text', 'clear_quantities_text', 'clear_confirm_text', 'show_more_text', 'show_less_text', 'search_placeholder', 'filter_label', 'sort_label', 'status_saved_text', 'status_saving_text', 'status_cart_text', 'status_cart_error_text', 'cart_link_text' );
+		$text_keys = array( 'table_title', 'add_button_text', 'inquiry_text', 'advanced_option_text', 'show_ordered_values_text', 'hide_ordered_values_text', 'confirm_values_text', 'no_ordered_values_text', 'clear_quantities_text', 'clear_confirm_text', 'show_more_text', 'show_less_text', 'search_placeholder', 'filter_label', 'sort_label', 'status_saved_text', 'status_saving_text', 'status_cart_text', 'status_cart_error_text', 'cart_link_text' );
 		foreach ( $text_keys as $key ) {
 			$value       = isset( $input[ $key ] ) ? sanitize_text_field( wp_unslash( $input[ $key ] ) ) : '';
 			$out[ $key ] = '' !== $value ? $value : self::defaults()[ $key ];
 		}
 		$separator                  = isset( $input['secondary_separator'] ) ? sanitize_text_field( wp_unslash( $input['secondary_separator'] ) ) : '';
 		$out['secondary_separator'] = '' !== $separator ? $separator : self::defaults()['secondary_separator'];
+		$out['action_button_height']    = isset( $input['action_button_height'] ) ? min( 72, max( 32, absint( $input['action_button_height'] ) ) ) : self::defaults()['action_button_height'];
+		$out['action_button_font_size'] = isset( $input['action_button_font_size'] ) ? min( 24, max( 12, absint( $input['action_button_font_size'] ) ) ) : self::defaults()['action_button_font_size'];
 		$out['rows_per_group']      = isset( $input['rows_per_group'] ) ? min( 100, max( 1, absint( $input['rows_per_group'] ) ) ) : 10;
 		$out['search_min_rows']     = isset( $input['search_min_rows'] ) ? min( 100, max( 1, absint( $input['search_min_rows'] ) ) ) : 10;
 		$out['appearance_mode']     = isset( $input['appearance_mode'] ) && 'custom' === $input['appearance_mode'] ? 'custom' : 'theme';
@@ -208,6 +213,10 @@ final class Admin {
 			echo '</select>';
 		} elseif ( 'number' === $type ) {
 			echo '<input type="number" min="1" max="100" class="small-text" id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" />';
+		} elseif ( 'button_height' === $type ) {
+			echo '<input type="number" min="32" max="72" step="1" class="small-text" id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" />';
+		} elseif ( 'button_font_size' === $type ) {
+			echo '<input type="number" min="12" max="24" step="1" class="small-text" id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" />';
 		} elseif ( 'color' === $type ) {
 			echo '<input type="text" class="ttpct-color-field" id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" data-default-color="' . esc_attr( self::defaults()[ $key ] ) . '" />';
 		} elseif ( 'select_inquiry_action' === $type ) {
@@ -281,6 +290,9 @@ final class Admin {
 									$this->field( 'advanced_option_text', __( 'Customer-facing advanced ordering label', 'tarfandtech-product-combination-table' ) );
 									$this->field( 'show_ordered_values_text', __( 'Show ordered values label', 'tarfandtech-product-combination-table' ) );
 									$this->field( 'hide_ordered_values_text', __( 'Hide ordered values label', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'confirm_values_text', __( 'Confirm selected quantities button text', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'action_button_height', __( 'Action button height (px)', 'tarfandtech-product-combination-table' ), 'button_height' );
+									$this->field( 'action_button_font_size', __( 'Action button font size (px)', 'tarfandtech-product-combination-table' ), 'button_font_size' );
 									$this->field( 'no_ordered_values_text', __( 'Empty advanced-order message', 'tarfandtech-product-combination-table' ) );
 									$this->field( 'clear_quantities_text', __( 'Clear quantities button text', 'tarfandtech-product-combination-table' ) );
 									$this->field( 'clear_confirm_text', __( 'Clear quantities confirmation', 'tarfandtech-product-combination-table' ) );
