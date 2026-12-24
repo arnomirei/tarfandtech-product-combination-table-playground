@@ -208,7 +208,7 @@ final class Combination_Table_Renderer {
 			<table class="shop_table ttpct__table">
 				<colgroup>
 					<?php foreach ( $active_columns as $column_key ) : ?>
-						<col style="width:<?php echo esc_attr( number_format_i18n( 100 * $column_weights[ $column_key ] / $active_weight, 4 ) ); ?>%" />
+						<col style="width:<?php echo esc_attr( number_format( 100 * $column_weights[ $column_key ] / $active_weight, 4, '.', '' ) ); ?>%" />
 					<?php endforeach; ?>
 				</colgroup>
 				<thead><tr>
