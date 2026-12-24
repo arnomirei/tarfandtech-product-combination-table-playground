@@ -195,6 +195,33 @@
 		return confirmedQuantities.get( wrapper );
 	}
 
+	function hasPositiveQuantity(quantities) {
+		return Object.keys( quantities || {} ).some( function (id) {
+			return Number( quantities[id] ) > 0;
+		} );
+	}
+
+	function sameQuantities(left, right) {
+		var ids = Object.keys( Object.assign( {}, left || {}, right || {} ) );
+		return ids.every( function (id) {
+			return Number( (left || {})[id] || 0 ) === Number( (right || {})[id] || 0 );
+		} );
+	}
+
+	function refreshOrderControls(wrapper) {
+		if ( ! wrapper ) { return; }
+		var draft = getQuantities( wrapper );
+		var confirmed = getConfirmedQuantities( wrapper );
+		var confirmButton = wrapper.querySelector( '[data-ttpct-confirm]' );
+		var addButton = wrapper.querySelector( '[data-ttpct-add-to-cart]' );
+		if ( confirmButton ) {
+			confirmButton.disabled = sameQuantities( draft, confirmed );
+		}
+		if ( addButton ) {
+			addButton.disabled = ! hasPositiveQuantity( draft ) && ! hasPositiveQuantity( confirmed );
+		}
+	}
+
 	function refreshAdvancedView(wrapper) {
 		var content = wrapper.querySelector( '[data-ttpct-ordered-content]' );
 		if ( ! content ) { return; }
@@ -366,7 +393,7 @@
 				} ).catch( function (error) {
 					setStatus( confirmWrapper, error.message, true );
 				} ).finally( function () {
-					confirmButton.disabled = false;
+					refreshOrderControls( confirmWrapper );
 				} );
 				return;
 			}
@@ -389,6 +416,7 @@
 						clearWrapper.querySelectorAll( '.ttpct__panel' ).forEach( updatePanel );
 						setConfirmedQuantities( clearWrapper, {} );
 						refreshAdvancedView( clearWrapper );
+						refreshOrderControls( clearWrapper );
 						setStatus( clearWrapper, result.data.message || 'Quantities cleared.', false );
 					}
 				).catch(
@@ -411,7 +439,9 @@
 			var requestId      = createRequestId();
 			setStatus( orderWrapper, config.adding || 'Adding to cart…', false );
 			clearTimeout( saveTimers.get( orderWrapper ) );
-			save( orderWrapper, getConfirmedQuantities( orderWrapper ) ).then(
+			var draftQuantities = getQuantities( orderWrapper );
+			var orderQuantities = hasPositiveQuantity( draftQuantities ) ? draftQuantities : getConfirmedQuantities( orderWrapper );
+			save( orderWrapper, orderQuantities ).then(
 				function () {
 					return request( 'ttpct_add_to_cart', orderWrapper, requestId );
 				}
@@ -462,6 +492,7 @@
 					}
 					setConfirmedQuantities( advancedWrapper, getQuantities( advancedWrapper ) );
 					refreshAdvancedView( advancedWrapper );
+					refreshOrderControls( advancedWrapper );
 					clearTimeout( saveTimers.get( advancedWrapper ) );
 					saveTimers.set(
 						advancedWrapper,
@@ -485,6 +516,7 @@
 			var wrapper = event.target.closest( '[data-ttpct]' );
 			if (panel) {
 				updatePanel( panel ); }
+			refreshOrderControls( wrapper );
 			/* Main-table quantities remain drafts until the confirmation button is used. */
 		}
 	);
@@ -522,6 +554,7 @@
 			var panel   = input.closest( '.ttpct__panel' );
 			if (panel) {
 				updatePanel( panel ); }
+			refreshOrderControls( input.closest( '[data-ttpct]' ) );
 		}
 	);
 
@@ -531,6 +564,7 @@
 			document.querySelectorAll( '[data-ttpct]' ).forEach( function(wrapper) {
 				setConfirmedQuantities( wrapper, getQuantities( wrapper ) );
 				refreshAdvancedView( wrapper );
+				refreshOrderControls( wrapper );
 			});
 			document.querySelectorAll( '.ttpct__panel' ).forEach(
 				function (panel) {
