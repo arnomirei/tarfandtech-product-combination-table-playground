@@ -214,7 +214,7 @@
 			table.className = 'shop_table ttpct__table ttpct__ordered-table';
 			var head        = document.createElement( 'thead' );
 			var headRow     = document.createElement( 'tr' );
-			[ wrapper.getAttribute( 'data-ordered-primary-label' ), wrapper.getAttribute( 'data-ordered-combination-label' ), wrapper.getAttribute( 'data-ordered-price-label' ), wrapper.getAttribute( 'data-ordered-quantity-label' ), wrapper.getAttribute( 'data-ordered-total-label' ) ].forEach(
+			[ wrapper.getAttribute( 'data-ordered-primary-label' ), wrapper.getAttribute( 'data-ordered-combination-label' ), wrapper.getAttribute( 'data-ordered-price-label' ), wrapper.getAttribute( 'data-ordered-quantity-label' ), wrapper.getAttribute( 'data-ordered-total-label' ), (window.ttpctOrder && window.ttpctOrder.removeLabel) || 'Action' ].forEach(
 				function (label) {
 					var th         = document.createElement( 'th' );
 					th.textContent = label;
@@ -256,6 +256,15 @@
 					var totalCell         = document.createElement( 'td' );
 					totalCell.textContent = formatPrice( item.quantity * price );
 					tr.appendChild( totalCell );
+					var actionCell = document.createElement( 'td' );
+					var removeButton = document.createElement( 'button' );
+					removeButton.type = 'button';
+					removeButton.className = 'button ttpct__remove-ordered';
+					removeButton.textContent = (window.ttpctOrder && window.ttpctOrder.removeLabel) || 'Remove';
+					removeButton.setAttribute( 'data-ttpct-remove-ordered', row.getAttribute( 'data-variation-id' ) );
+					removeButton.setAttribute( 'aria-label', ((window.ttpctOrder && window.ttpctOrder.removeLabel) || 'Remove') + ': ' + (row.getAttribute( 'data-name' ) || '') );
+					actionCell.appendChild( removeButton );
+					tr.appendChild( actionCell );
 					body.appendChild( tr );
 				}
 			);
@@ -274,6 +283,23 @@
 	document.addEventListener(
 		'click',
 		function (event) {
+			var removeOrderedButton = event.target.closest( '[data-ttpct-remove-ordered]' );
+			if ( removeOrderedButton ) {
+				var removeWrapper = removeOrderedButton.closest( '[data-ttpct]' );
+				var removeId = removeOrderedButton.getAttribute( 'data-ttpct-remove-ordered' );
+				var removeSource = removeWrapper ? removeWrapper.querySelector( '[data-variation-id="' + removeId + '"] [data-ttpct-quantity]' ) : null;
+				if ( removeSource ) {
+					removeSource.value = '0';
+					var removePanel = removeSource.closest( '.ttpct__panel' );
+					if ( removePanel ) { updatePanel( removePanel ); }
+					refreshAdvancedView( removeWrapper );
+					clearTimeout( saveTimers.get( removeWrapper ) );
+					saveTimers.set( removeWrapper, setTimeout( function () {
+						save( removeWrapper ).catch( function (error) { setStatus( removeWrapper, error.message, true ); } );
+					}, 300 ) );
+				}
+				return;
+			}
 			var orderedButton = event.target.closest( '[data-ttpct-show-ordered]' );
 			if ( orderedButton ) {
 				var orderedWrapper = orderedButton.closest( '[data-ttpct]' );
