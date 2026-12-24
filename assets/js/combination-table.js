@@ -334,6 +334,18 @@
 		refreshOrderControls( wrapper );
 	}
 
+	function resetOrderForm(wrapper) {
+		if ( ! wrapper ) { return; }
+		clearTimeout( saveTimers.get( wrapper ) );
+		wrapper.querySelectorAll( '[data-ttpct-quantity]' ).forEach( function(input) {
+			input.value = '0';
+		});
+		wrapper.querySelectorAll( '.ttpct__panel' ).forEach( updatePanel );
+		setConfirmedQuantities( wrapper, {} );
+		refreshAdvancedView( wrapper );
+		refreshOrderControls( wrapper );
+	}
+
 	var saveTimers = new WeakMap();
 	document.addEventListener(
 		'click',
@@ -465,8 +477,12 @@
 			if ( ! orderWrapper || addButton.disabled) {
 				return; }
 			addButton.disabled = true;
-			var config         = window.ttpctOrder || {};
-			var requestId      = createRequestId();
+			var config = window.ttpctOrder || {};
+			var requestId = createRequestId();
+			if ( typeof addButton.dataset.originalText === 'undefined' ) {
+				addButton.dataset.originalText = addButton.textContent;
+			}
+			addButton.textContent = config.submitting || config.adding || 'Submitting order…';
 			setStatus( orderWrapper, config.adding || 'Adding to cart…', false );
 			clearTimeout( saveTimers.get( orderWrapper ) );
 			var draftQuantities = getQuantities( orderWrapper );
@@ -480,17 +496,24 @@
 					if ( ! result || ! result.success) {
 						throw new Error( result && result.data && result.data.message ? result.data.message : config.cartError || 'Could not add items.' );
 					}
-					setStatus( orderWrapper, result.data.message, false );
-					if (result.data.cart_url) {
-						var link         = document.createElement( 'a' );
-						link.href        = result.data.cart_url;
-						link.textContent = ' ' + (config.cartLabel || 'View cart');
-						link.className   = 'ttpct__cart-link';
-						orderWrapper.querySelector( '[data-ttpct-status]' ).appendChild( link );
-					}
+					/* Clear server-side temporary quantities only after the cart accepted the order.
+					 * The request ID keeps a retry safe if the response is interrupted. */
+					return request( 'ttpct_clear_quantities', orderWrapper ).then( function(clearResult) {
+						resetOrderForm( orderWrapper );
+						addButton.textContent = addButton.dataset.originalText;
+						setStatus( orderWrapper, result.data.message + ( clearResult && clearResult.success ? '' : ' Your cart was updated, but temporary quantities could not be cleared on the server.' ), ! clearResult || ! clearResult.success );
+						if ( result.data.cart_url ) {
+							var link = document.createElement( 'a' );
+							link.href = result.data.cart_url;
+							link.textContent = ' ' + (config.cartLabel || 'View cart');
+							link.className = 'ttpct__cart-link';
+							orderWrapper.querySelector( '[data-ttpct-status]' ).appendChild( link );
+						}
+					});
 				}
 			).catch(
 				function (error) {
+					addButton.textContent = addButton.dataset.originalText || addButton.textContent;
 					setStatus( orderWrapper, error.message, true );
 				}
 			).finally(
