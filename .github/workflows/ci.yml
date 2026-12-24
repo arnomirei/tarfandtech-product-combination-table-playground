@@ -1,7 +1,7 @@
 name: Plugin checks
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
@@ -36,8 +36,7 @@ jobs:
         run: node --check assets/js/combination-table.js
 
       - name: Validate Blueprint JSON
-        run: php -r '$data = json_decode(file_get_contents(".playground/blueprint.json"), true, 512, JSON_THROW_ON_ERROR); if (!is_array($data) || empty($data["steps"])) { exit(1); } echo "Blueprint JSON is valid.\n";'
-
+        run: php -r '$data = json_decode(file_get_contents(".playground/blueprint.json"), true, 512, JSON_THROW_ON_ERROR); if (!is_array($data) || empty($data["steps"])) { exit(1); } echo "Blueprint JSON is valid.\\n";'
 
   minimum-compatibility:
     name: WordPress 6.2, WooCommerce 8.2.3 and PHP 7.4 smoke test
@@ -49,188 +48,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
-
-      - name: Build clean distribution package
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p build/tarfandtech-product-combination-table
-          rsync -a --exclude-from=.distignore --exclude='/build/' ./ build/tarfandtech-product-combination-table/
-          test -f build/tarfandtech-product-combination-table/tarfandtech-product-combination-table.php
-          cd build
-          zip -qr tarfandtech-product-combination-table-0.1.1.zip tarfandtech-product-combination-table
-          unzip -t tarfandtech-product-combination-table-0.1.1.zip
-          unzip -Z1 tarfandtech-product-combination-table-0.1.1.zip | grep -q '^tarfandtech-product-combination-table/tarfandtech-product-combination-table.php
-
-      - name: Start minimum supported WordPress environment
-        run: wp-env start --config=.wp-env.minimum.json
-
-      - name: Activate WooCommerce and TTPCT
-        shell: bash
-        run: |
-          set -euo pipefail
-          wp-env --config=.wp-env.minimum.json run cli wp plugin is-active woocommerce || wp-env --config=.wp-env.minimum.json run cli wp plugin activate woocommerce
-          wp-env --config=.wp-env.minimum.json run cli wp plugin is-active tarfandtech-product-combination-table || wp-env --config=.wp-env.minimum.json run cli wp plugin activate tarfandtech-product-combination-table
-
-      - name: Verify shortcode registration and lifecycle
-        shell: bash
-        run: |
-          set -euo pipefail
-          wp-env --config=.wp-env.minimum.json run cli wp eval 'if ( ! shortcode_exists( "ttpct_table" ) ) { fwrite( STDERR, "TTPCT shortcode was not registered.\n" ); exit( 1 ); } echo "TTPCT shortcode registered successfully.\n";'
-          wp-env --config=.wp-env.minimum.json run cli wp plugin deactivate tarfandtech-product-combination-table
-          wp-env --config=.wp-env.minimum.json run cli wp plugin activate tarfandtech-product-combination-table
-
-      - name: Stop minimum supported environment
-        if: always()
-        run: wp-env stop --config=.wp-env.minimum.json
-
-  i18n:
-    name: WordPress i18n catalog validation
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.2'
-          coverage: none
-
-      - name: Install WordPress i18n tooling and gettext
-        run: |
-          set -euo pipefail
-          curl -sSLo wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
-          php wp-cli.phar --info
-          sudo apt-get update
-          sudo apt-get install -y gettext
-
-      - name: Generate POT from the complete plugin source
-        run: |
-          set -euo pipefail
-          php wp-cli.phar i18n make-pot . /tmp/ttpct-generated.pot \
-            --slug=tarfandtech-product-combination-table \
-            --domain=tarfandtech-product-combination-table \
-            --exclude=.git,.github,.playground,docs,vendor,node_modules
-
-      - name: Diagnose catalog drift and validate Persian catalog
-        run: |
-          set -euo pipefail
-          msgmerge --update --backup=none --no-fuzzy-matching \
-            languages/tarfandtech-product-combination-table-fa_IR.po \
-            /tmp/ttpct-generated.pot
-          echo "Catalog changes required by the official extractor:"
-          git diff -- languages/tarfandtech-product-combination-table-fa_IR.po || true
-          echo "Untranslated entries after merge:"
-          msgattrib --untranslated --no-obsolete \
-            languages/tarfandtech-product-combination-table-fa_IR.po
-          msgfmt --check --check-format \
-            -o /tmp/tarfandtech-product-combination-table-fa_IR.mo \
-            languages/tarfandtech-product-combination-table-fa_IR.po
-          msgcmp --use-fuzzy \
-            languages/tarfandtech-product-combination-table-fa_IR.po \
-            /tmp/ttpct-generated.pot
-
-  plugin-check:
-    name: WordPress.org Plugin Check
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Prepare clean plugin build directory
-        run: |
-          set -euo pipefail
-          mkdir -p build/tarfandtech-product-combination-table
-          rsync -a --exclude='.git/' --exclude='.github/' --exclude='.playground/' --exclude='docs/' --exclude='.circleci/' --exclude='build/' --exclude='.distignore' --exclude='.gitignore' --exclude='README.md' ./ build/tarfandtech-product-combination-table/
-
-      - name: Run official WordPress Plugin Check
-        uses: wordpress/plugin-check-action@v1
-        with:
-          build-dir: ./build/tarfandtech-product-combination-table
-          slug: tarfandtech-product-combination-table
-
-  phpcs-audit:
-    name: WordPress Coding Standards audit
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out release branch for owner-maintained PR
-        if: github.actor == 'arnomirei'
-        uses: actions/checkout@v4
-        with:
-          ref: release-preparation
-
-      - name: Set up PHP and Composer
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.2'
-          tools: composer
-          coverage: none
-
-      - name: Install PHPCS and WordPress Coding Standards
-        if: github.actor == 'arnomirei'
-        run: |
-          set -euo pipefail
-          composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
-          composer global require --no-interaction --no-progress \
-            squizlabs/php_codesniffer:^3.10 \
-            wp-coding-standards/wpcs:^3.1
-
-      - name: Apply automatic WordPress Coding Standards fixes
-        id: phpcbf
-        if: github.actor == 'arnomirei'
-        shell: bash
-        run: |
-          set -euo pipefail
-          PHPCBF="$(composer global config bin-dir --absolute)/phpcbf"
-          mapfile -d '' PHP_FILES < <(find . -type f -name '*.php' \
-            -not -path './.git/*' \
-            -not -path './.playground/*' \
-            -not -path './build/*' \
-            -not -path './vendor/*' \
-            -not -path './node_modules/*' -print0)
-          if [ "${#PHP_FILES[@]}" -eq 0 ]; then
-            echo "::error::No PHP source files were found for PHPCBF."
-            exit 1
-          fi
-          echo "Applying PHPCBF to ${#PHP_FILES[@]} PHP files."
-          "$PHPCBF" --standard=WordPress "${PHP_FILES[@]}" || true
-          git diff --check
-
-      - name: Enforce WordPress Coding Standards
-        if: github.actor == 'arnomirei'
-        shell: bash
-        run: |
-          set -euo pipefail
-          PHPCS="$(composer global config bin-dir --absolute)/phpcs"
-          mapfile -d '' PHP_FILES < <(find . -type f -name '*.php' \
-            -not -path './.git/*' \
-            -not -path './.playground/*' \
-            -not -path './build/*' \
-            -not -path './vendor/*' \
-            -not -path './node_modules/*' -print0)
-          "$PHPCS" --standard=WordPress --report=full "${PHP_FILES[@]}"
-
-      - name: Commit automatic style corrections
-        if: always() && github.actor == 'arnomirei' && steps.phpcbf.outcome == 'success'
-        shell: bash
-        run: |
-          set -euo pipefail
-          if git diff --quiet; then
-            echo "No automatic PHPCS changes to commit."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- '*.php'
-          git commit -m "Apply WordPress Coding Standards formatting"
-          git push origin HEAD:refs/heads/release-preparation
-
-          if unzip -Z1 tarfandtech-product-combination-table-0.1.1.zip | grep -E '(^|/)(\.git|\.github|\.playground|docs|build)(/|$)'; then
-            echo "::error::Development-only files leaked into the distribution ZIP."
-            exit 1
-          fi
+          node-version: '20'
 
       - name: Configure minimum supported environment
         shell: bash
@@ -248,6 +66,22 @@ jobs:
           JSON
           npm install --global @wordpress/env
 
+      - name: Build and verify clean distribution ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/tarfandtech-product-combination-table
+          rsync -a --exclude-from=.distignore --exclude='/build/' ./ build/tarfandtech-product-combination-table/
+          test -f build/tarfandtech-product-combination-table/tarfandtech-product-combination-table.php
+          cd build
+          zip -qr tarfandtech-product-combination-table-0.1.1.zip tarfandtech-product-combination-table
+          unzip -t tarfandtech-product-combination-table-0.1.1.zip
+          unzip -Z1 tarfandtech-product-combination-table-0.1.1.zip | grep -q '^tarfandtech-product-combination-table/tarfandtech-product-combination-table.php$'
+          if unzip -Z1 tarfandtech-product-combination-table-0.1.1.zip | grep -E '(^|/)(\.git|\.github|\.playground|docs|build)(/|$)'; then
+            echo "::error::Development-only files leaked into the distribution ZIP."
+            exit 1
+          fi
+
       - name: Start minimum supported WordPress environment
         run: wp-env start --config=.wp-env.minimum.json
 
@@ -258,11 +92,11 @@ jobs:
           wp-env --config=.wp-env.minimum.json run cli wp plugin is-active woocommerce || wp-env --config=.wp-env.minimum.json run cli wp plugin activate woocommerce
           wp-env --config=.wp-env.minimum.json run cli wp plugin is-active tarfandtech-product-combination-table || wp-env --config=.wp-env.minimum.json run cli wp plugin activate tarfandtech-product-combination-table
 
-      - name: Verify shortcode registration and lifecycle
+      - name: Verify shortcode registration and plugin lifecycle
         shell: bash
         run: |
           set -euo pipefail
-          wp-env --config=.wp-env.minimum.json run cli wp eval 'if ( ! shortcode_exists( "ttpct_table" ) ) { fwrite( STDERR, "TTPCT shortcode was not registered.\n" ); exit( 1 ); } echo "TTPCT shortcode registered successfully.\n";'
+          wp-env --config=.wp-env.minimum.json run cli wp eval 'if ( ! shortcode_exists( "ttpct_table" ) ) { fwrite( STDERR, "TTPCT shortcode was not registered.\\n" ); exit( 1 ); } echo "TTPCT shortcode registered successfully.\\n";'
           wp-env --config=.wp-env.minimum.json run cli wp plugin deactivate tarfandtech-product-combination-table
           wp-env --config=.wp-env.minimum.json run cli wp plugin activate tarfandtech-product-combination-table
 
@@ -299,23 +133,13 @@ jobs:
             --domain=tarfandtech-product-combination-table \
             --exclude=.git,.github,.playground,docs,vendor,node_modules
 
-      - name: Diagnose catalog drift and validate Persian catalog
+      - name: Validate Persian translation catalog
         run: |
           set -euo pipefail
-          msgmerge --update --backup=none --no-fuzzy-matching \
-            languages/tarfandtech-product-combination-table-fa_IR.po \
-            /tmp/ttpct-generated.pot
-          echo "Catalog changes required by the official extractor:"
-          git diff -- languages/tarfandtech-product-combination-table-fa_IR.po || true
-          echo "Untranslated entries after merge:"
-          msgattrib --untranslated --no-obsolete \
-            languages/tarfandtech-product-combination-table-fa_IR.po
-          msgfmt --check --check-format \
-            -o /tmp/tarfandtech-product-combination-table-fa_IR.mo \
-            languages/tarfandtech-product-combination-table-fa_IR.po
-          msgcmp --use-fuzzy \
-            languages/tarfandtech-product-combination-table-fa_IR.po \
-            /tmp/ttpct-generated.pot
+          cp languages/tarfandtech-product-combination-table-fa_IR.po /tmp/ttpct-fa_IR.po
+          msgmerge --update --backup=none --no-fuzzy-matching /tmp/ttpct-fa_IR.po /tmp/ttpct-generated.pot
+          msgfmt --check --check-format -o /tmp/tarfandtech-product-combination-table-fa_IR.mo /tmp/ttpct-fa_IR.po
+          msgcmp --use-fuzzy /tmp/ttpct-fa_IR.po /tmp/ttpct-generated.pot
 
   plugin-check:
     name: WordPress.org Plugin Check
@@ -325,10 +149,11 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Prepare clean plugin build directory
+        shell: bash
         run: |
           set -euo pipefail
           mkdir -p build/tarfandtech-product-combination-table
-          rsync -a --exclude='.git/' --exclude='.github/' --exclude='.playground/' --exclude='docs/' --exclude='.circleci/' --exclude='build/' --exclude='.distignore' --exclude='.gitignore' --exclude='README.md' ./ build/tarfandtech-product-combination-table/
+          rsync -a --exclude-from=.distignore --exclude='/build/' ./ build/tarfandtech-product-combination-table/
 
       - name: Run official WordPress Plugin Check
         uses: wordpress/plugin-check-action@v1
@@ -340,11 +165,8 @@ jobs:
     name: WordPress Coding Standards audit
     runs-on: ubuntu-latest
     steps:
-      - name: Check out release branch for owner-maintained PR
-        if: github.actor == 'arnomirei'
+      - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          ref: release-preparation
 
       - name: Set up PHP and Composer
         uses: shivammathur/setup-php@v2
@@ -354,7 +176,6 @@ jobs:
           coverage: none
 
       - name: Install PHPCS and WordPress Coding Standards
-        if: github.actor == 'arnomirei'
         run: |
           set -euo pipefail
           composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
@@ -362,29 +183,7 @@ jobs:
             squizlabs/php_codesniffer:^3.10 \
             wp-coding-standards/wpcs:^3.1
 
-      - name: Apply automatic WordPress Coding Standards fixes
-        id: phpcbf
-        if: github.actor == 'arnomirei'
-        shell: bash
-        run: |
-          set -euo pipefail
-          PHPCBF="$(composer global config bin-dir --absolute)/phpcbf"
-          mapfile -d '' PHP_FILES < <(find . -type f -name '*.php' \
-            -not -path './.git/*' \
-            -not -path './.playground/*' \
-            -not -path './build/*' \
-            -not -path './vendor/*' \
-            -not -path './node_modules/*' -print0)
-          if [ "${#PHP_FILES[@]}" -eq 0 ]; then
-            echo "::error::No PHP source files were found for PHPCBF."
-            exit 1
-          fi
-          echo "Applying PHPCBF to ${#PHP_FILES[@]} PHP files."
-          "$PHPCBF" --standard=WordPress "${PHP_FILES[@]}" || true
-          git diff --check
-
       - name: Enforce WordPress Coding Standards
-        if: github.actor == 'arnomirei'
         shell: bash
         run: |
           set -euo pipefail
@@ -395,19 +194,8 @@ jobs:
             -not -path './build/*' \
             -not -path './vendor/*' \
             -not -path './node_modules/*' -print0)
-          "$PHPCS" --standard=WordPress --report=full "${PHP_FILES[@]}"
-
-      - name: Commit automatic style corrections
-        if: always() && github.actor == 'arnomirei' && steps.phpcbf.outcome == 'success'
-        shell: bash
-        run: |
-          set -euo pipefail
-          if git diff --quiet; then
-            echo "No automatic PHPCS changes to commit."
-            exit 0
+          if [ "${#PHP_FILES[@]}" -eq 0 ]; then
+            echo "::error::No PHP source files were found for PHPCS."
+            exit 1
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- '*.php'
-          git commit -m "Apply WordPress Coding Standards formatting"
-          git push origin HEAD:refs/heads/release-preparation
+          "$PHPCS" --standard=WordPress --report=full "${PHP_FILES[@]}"
