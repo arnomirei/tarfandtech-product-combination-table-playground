@@ -190,93 +190,72 @@
 
 	function refreshAdvancedView(wrapper) {
 		var content = wrapper.querySelector( '[data-ttpct-ordered-content]' );
-		if ( ! content ) {
-			return; }
+		if ( ! content ) { return; }
 		content.textContent = '';
-		var selected        = [];
-		var totalQuantity   = 0;
-		var grandTotal      = 0;
-		wrapper.querySelectorAll( '[data-ttpct-row]' ).forEach(
-			function (row) {
-				var input    = row.querySelector( '[data-ttpct-quantity]' );
-				var quantity = input ? Math.max( 0, Math.floor( Number( input.value ) || 0 ) ) : 0;
-				if ( quantity > 0 ) {
-					selected.push( { row: row, quantity: quantity } );
-					totalQuantity += quantity;
-					grandTotal    += quantity * Number( row.getAttribute( 'data-price' ) || 0 );
-				}
+		var selected = [], totalQuantity = 0, grandTotal = 0;
+		wrapper.querySelectorAll( '[data-ttpct-row]' ).forEach(function(row) {
+			var input = row.querySelector( '[data-ttpct-quantity]' );
+			var quantity = input ? Math.max( 0, Math.floor( Number( input.value ) || 0 ) ) : 0;
+			if ( quantity > 0 ) {
+				selected.push({ row: row, quantity: quantity });
+				totalQuantity += quantity;
+				grandTotal += quantity * Number( row.getAttribute( 'data-price' ) || 0 );
 			}
-		);
+		});
 		if ( ! selected.length ) {
 			content.textContent = wrapper.getAttribute( 'data-no-ordered-values' ) || 'No combinations have been selected yet.';
 		} else {
-			var table       = document.createElement( 'table' );
+			var showPrimary = wrapper.getAttribute( 'data-show-primary' ) === '1';
+			var showImage = wrapper.getAttribute( 'data-show-image' ) === '1';
+			var showStock = wrapper.getAttribute( 'data-show-stock' ) === '1';
+			var labels = [wrapper.getAttribute('data-ordered-number-label') || 'No.', wrapper.getAttribute('data-ordered-combination-label') || 'Combination'];
+			if (showPrimary) { labels.push(wrapper.getAttribute('data-ordered-primary-label') || 'Primary value'); }
+			if (showImage) { labels.push(wrapper.getAttribute('data-ordered-image-label') || 'Image'); }
+			labels.push(wrapper.getAttribute('data-ordered-price-label') || 'Unit price');
+			if (showStock) { labels.push(wrapper.getAttribute('data-ordered-stock-label') || 'Availability'); }
+			labels.push(wrapper.getAttribute('data-ordered-quantity-label') || 'Quantity', wrapper.getAttribute('data-ordered-total-label') || 'Line total', wrapper.getAttribute('data-ordered-remove-label') || 'Remove');
+			var table = document.createElement('table');
 			table.className = 'shop_table ttpct__table ttpct__ordered-table';
-			var head        = document.createElement( 'thead' );
-			var headRow     = document.createElement( 'tr' );
-			[ wrapper.getAttribute( 'data-ordered-primary-label' ), wrapper.getAttribute( 'data-ordered-combination-label' ), wrapper.getAttribute( 'data-ordered-price-label' ), wrapper.getAttribute( 'data-ordered-quantity-label' ), wrapper.getAttribute( 'data-ordered-total-label' ), (window.ttpctOrder && window.ttpctOrder.removeLabel) || 'Action' ].forEach(
-				function (label) {
-					var th         = document.createElement( 'th' );
-					th.textContent = label;
-					headRow.appendChild( th );
+			var head = document.createElement('thead'), headRow = document.createElement('tr');
+			labels.forEach(function(label) { var th = document.createElement('th'); th.textContent = label; headRow.appendChild(th); });
+			head.appendChild(headRow); table.appendChild(head);
+			var body = document.createElement('tbody');
+			selected.forEach(function(item, index) {
+				var row = item.row, cells = row.children, price = Number(row.getAttribute('data-price') || 0);
+				var tr = document.createElement('tr');
+				function addText(value) { var td = document.createElement('td'); td.textContent = value; tr.appendChild(td); return td; }
+				addText(String(index + 1));
+				addText(row.getAttribute('data-name') || '');
+				var sourceIndex = 2;
+				if (showPrimary) { addText(cells[sourceIndex] ? cells[sourceIndex].textContent.trim() : ''); sourceIndex++; }
+				if (showImage) {
+					var imageCell = document.createElement('td'), sourceImage = row.querySelector('.ttpct__image');
+					if (sourceImage) { imageCell.appendChild(sourceImage.cloneNode(true)); }
+					tr.appendChild(imageCell); sourceIndex++;
 				}
-			);
-			head.appendChild( headRow );
-			table.appendChild( head );
-			var body = document.createElement( 'tbody' );
-			selected.forEach(
-				function (item) {
-					var row    = item.row;
-					var price  = Number( row.getAttribute( 'data-price' ) || 0 );
-					var panel  = row.closest( '.ttpct__panel' );
-					var values = [
-						panel ? panel.getAttribute( 'data-primary-value' ) || '' : '',
-						row.getAttribute( 'data-name' ) || '',
-						formatPrice( price )
-					];
-					var tr     = document.createElement( 'tr' );
-					values.forEach(
-						function (value) {
-							var td         = document.createElement( 'td' );
-							td.textContent = value;
-							tr.appendChild( td );
-						}
-					);
-					var quantityCell        = document.createElement( 'td' );
-					var quantityInput       = document.createElement( 'input' );
-					quantityInput.type      = 'number';
-					quantityInput.min       = '0';
-					quantityInput.step      = '1';
-					quantityInput.inputMode = 'numeric';
-					quantityInput.className = 'ttpct__quantity';
-					quantityInput.value     = String( item.quantity );
-					quantityInput.setAttribute( 'data-ttpct-advanced-quantity', row.getAttribute( 'data-variation-id' ) );
-					quantityCell.appendChild( quantityInput );
-					tr.appendChild( quantityCell );
-					var totalCell         = document.createElement( 'td' );
-					totalCell.textContent = formatPrice( item.quantity * price );
-					tr.appendChild( totalCell );
-					var actionCell = document.createElement( 'td' );
-					var removeButton = document.createElement( 'button' );
-					removeButton.type = 'button';
-					removeButton.className = 'button ttpct__remove-ordered';
-					removeButton.textContent = (window.ttpctOrder && window.ttpctOrder.removeLabel) || 'Remove';
-					removeButton.setAttribute( 'data-ttpct-remove-ordered', row.getAttribute( 'data-variation-id' ) );
-					removeButton.setAttribute( 'aria-label', ((window.ttpctOrder && window.ttpctOrder.removeLabel) || 'Remove') + ': ' + (row.getAttribute( 'data-name' ) || '') );
-					actionCell.appendChild( removeButton );
-					tr.appendChild( actionCell );
-					body.appendChild( tr );
-				}
-			);
-			table.appendChild( body );
-			content.appendChild( table );
+				addText(cells[sourceIndex] ? cells[sourceIndex].textContent.trim() : formatPrice(price)); sourceIndex++;
+				if (showStock) { addText(cells[sourceIndex] ? cells[sourceIndex].textContent.trim() : ''); sourceIndex++; }
+				var quantityCell = document.createElement('td'), quantityInput = document.createElement('input');
+				quantityInput.type = 'number'; quantityInput.min = '0'; quantityInput.step = '1'; quantityInput.inputMode = 'numeric';
+				quantityInput.className = 'ttpct__quantity'; quantityInput.value = String(item.quantity);
+				quantityInput.setAttribute('data-ttpct-advanced-quantity', row.getAttribute('data-variation-id'));
+				quantityCell.appendChild(quantityInput); tr.appendChild(quantityCell);
+				addText(formatPrice(item.quantity * price));
+				var actionCell = document.createElement('td'), removeButton = document.createElement('button');
+				removeButton.type = 'button'; removeButton.className = 'button ttpct__remove-ordered';
+				removeButton.textContent = (window.ttpctOrder && window.ttpctOrder.removeLabel) || 'Remove';
+				removeButton.setAttribute('data-ttpct-remove-ordered', row.getAttribute('data-variation-id'));
+				removeButton.setAttribute('aria-label', removeButton.textContent + ': ' + (row.getAttribute('data-name') || ''));
+				actionCell.appendChild(removeButton); tr.appendChild(actionCell); body.appendChild(tr);
+			});
+			table.appendChild(body); content.appendChild(table);
 		}
-		var quantityOutput = wrapper.querySelector( '[data-ttpct-all-quantity]' );
-		var totalOutput    = wrapper.querySelector( '[data-ttpct-all-total]' );
-		if ( quantityOutput ) {
-			quantityOutput.textContent = String( totalQuantity ); }
-		if ( totalOutput ) {
-			totalOutput.textContent = formatPrice( grandTotal ); }
+		var rowsOutput = wrapper.querySelector('[data-ttpct-all-rows]');
+		var quantityOutput = wrapper.querySelector('[data-ttpct-all-quantity]');
+		var totalOutput = wrapper.querySelector('[data-ttpct-all-total]');
+		if (rowsOutput) { rowsOutput.textContent = String(selected.length); }
+		if (quantityOutput) { quantityOutput.textContent = String(totalQuantity); }
+		if (totalOutput) { totalOutput.textContent = formatPrice(grandTotal); }
 	}
 
 	var saveTimers = new WeakMap();
