@@ -261,8 +261,14 @@ final class Order_Manager {
 			$validated_quantities[ $variation_id ] = $quantity;
 		}
 
-		$added    = 0;
-		$rejected = 0;
+		/*
+		 * Keep a snapshot so a late WooCommerce validation failure cannot leave
+		 * only part of a multi-row order in the cart while the UI treats it as
+		 * a complete success. Existing cart quantities are restored as well.
+		 */
+		$cart_before = WC()->cart->get_cart();
+		$added       = 0;
+		$rejected    = 0;
 		foreach ( $validated_quantities as $variation_id => $quantity ) {
 			$variation = wc_get_product( $variation_id );
 			$cart_item_key = WC()->cart->add_to_cart(
@@ -280,11 +286,14 @@ final class Order_Manager {
 			}
 		}
 
-		if ( $added < 1 ) {
+		if ( $rejected > 0 || $added < 1 ) {
+			if ( $added > 0 ) {
+				$this->restore_cart_after_failed_add( $cart_before );
+			}
 			$this->release_request_lock( $request_lock );
 			wp_send_json_error(
 				array(
-					'message'  => __( 'No combinations could be added. Stock or purchase availability may have changed.', 'tarfandtech-product-combination-table' ),
+					'message'  => __( 'The order could not be added completely. No items from this submission were kept in the cart. Stock or purchase availability may have changed; please review the quantities and try again.', 'tarfandtech-product-combination-table' ),
 					'rejected' => $rejected,
 				),
 				400
@@ -309,6 +318,33 @@ final class Order_Manager {
 				'cart_url' => wc_get_cart_url(),
 			)
 		);
+	}
+
+	/**
+	 * Restore the cart to its pre-request state after a partial add-to-cart failure.
+	 *
+	 * @param array $cart_before Cart contents captured before this request.
+	 * @return void
+	 */
+	private function restore_cart_after_failed_add( $cart_before ) {
+		if ( ! function_exists( 'WC' ) || ! WC()->cart || ! is_array( $cart_before ) ) {
+			return;
+		}
+
+		$current_cart = WC()->cart->get_cart();
+		foreach ( $current_cart as $cart_item_key => $cart_item ) {
+			if ( isset( $cart_before[ $cart_item_key ] ) ) {
+				$previous_quantity = absint( $cart_before[ $cart_item_key ]['quantity'] ?? 0 );
+				$current_quantity  = absint( $cart_item['quantity'] ?? 0 );
+				if ( $previous_quantity !== $current_quantity ) {
+					WC()->cart->set_quantity( $cart_item_key, $previous_quantity, false );
+				}
+			} else {
+				WC()->cart->remove_cart_item( $cart_item_key );
+			}
+		}
+
+		WC()->cart->calculate_totals();
 	}
 
 	/**
