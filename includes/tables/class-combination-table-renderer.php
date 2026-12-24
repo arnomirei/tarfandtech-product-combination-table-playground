@@ -82,20 +82,7 @@ final class Combination_Table_Renderer {
 		?>
 		<section class="ttpct" data-ttpct data-product-id="<?php echo esc_attr( $table_data['product_id'] ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'ttpct_order_' . absint( $table_data['product_id'] ) ) ); ?>" data-initial-rows="<?php echo esc_attr( absint( $settings['rows_per_group'] ) ); ?>" data-inquiry-initial-rows="<?php echo esc_attr( absint( $settings['inquiry_rows_per_group'] ) ); ?>" data-clear-confirm="<?php echo esc_attr( $settings['clear_confirm_text'] ); ?>" data-no-ordered-values="<?php echo esc_attr( $settings['no_ordered_values_text'] ); ?>" data-hide-ordered-values="<?php echo esc_attr( $settings['hide_ordered_values_text'] ); ?>" data-ordered-primary-label="<?php esc_attr_e( 'Primary value', 'tarfandtech-product-combination-table' ); ?>" data-ordered-combination-label="<?php esc_attr_e( 'Combination', 'tarfandtech-product-combination-table' ); ?>" data-ordered-price-label="<?php esc_attr_e( 'Unit price', 'tarfandtech-product-combination-table' ); ?>" data-ordered-quantity-label="<?php esc_attr_e( 'Quantity', 'tarfandtech-product-combination-table' ); ?>" data-ordered-total-label="<?php esc_attr_e( 'Line total', 'tarfandtech-product-combination-table' ); ?>" style="<?php echo esc_attr( $custom_style ); ?>">
 			<h2 class="ttpct__heading"><?php echo esc_html( $settings['table_title'] ); ?></h2>
-			<?php if ( ! empty( $settings['advanced_enabled'] ) ) : ?>
-				<div class="ttpct__advanced-controls">
-					<label><input type="checkbox" data-ttpct-advanced-toggle /> <?php echo esc_html( $settings['advanced_option_text'] ); ?></label>
-					<button type="button" data-ttpct-show-ordered data-show-text="<?php echo esc_attr( $settings['show_ordered_values_text'] ); ?>" data-hide-text="<?php echo esc_attr( $settings['hide_ordered_values_text'] ); ?>" hidden><?php echo esc_html( $settings['show_ordered_values_text'] ); ?></button>
-				</div>
-				<div class="ttpct__ordered-view" data-ttpct-ordered-view hidden aria-live="polite">
-					<h3><?php esc_html_e( 'Ordered values', 'tarfandtech-product-combination-table' ); ?></h3>
-					<div data-ttpct-ordered-content></div>
-					<div class="ttpct__summary">
-						<span><?php esc_html_e( 'Complete order quantity', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-all-quantity>0</strong></span>
-						<span><?php esc_html_e( 'Complete order total', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-all-total><?php echo wp_kses_post( wc_price( 0 ) ); ?></strong></span>
-					</div>
-				</div>
-			<?php endif; ?>
+
 
 			<div class="ttpct__tabs" role="tablist" aria-label="<?php esc_attr_e( 'Primary attribute values', 'tarfandtech-product-combination-table' ); ?>">
 				<?php foreach ( $table_data['groups'] as $index => $group ) : ?>
@@ -152,6 +139,21 @@ final class Combination_Table_Renderer {
 					</div>
 				</div>
 			<?php endforeach; ?>
+
+			<?php if ( ! empty( $settings['advanced_enabled'] ) ) : ?>
+				<div class="ttpct__advanced-controls">
+					<label><input type="checkbox" data-ttpct-advanced-toggle /> <?php echo esc_html( $settings['advanced_option_text'] ); ?></label>
+					<button type="button" data-ttpct-show-ordered data-show-text="<?php echo esc_attr( $settings['show_ordered_values_text'] ); ?>" data-hide-text="<?php echo esc_attr( $settings['hide_ordered_values_text'] ); ?>" hidden><?php echo esc_html( $settings['show_ordered_values_text'] ); ?></button>
+				</div>
+				<div class="ttpct__ordered-view" data-ttpct-ordered-view hidden aria-live="polite">
+					<h3><?php esc_html_e( 'Ordered values', 'tarfandtech-product-combination-table' ); ?></h3>
+					<div data-ttpct-ordered-content></div>
+					<div class="ttpct__summary">
+						<span><?php esc_html_e( 'Complete order quantity', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-all-quantity>0</strong></span>
+						<span><?php esc_html_e( 'Complete order total', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-all-total><?php echo wp_kses_post( wc_price( 0 ) ); ?></strong></span>
+					</div>
+				</div>
+			<?php endif; ?>
 
 			<div class="ttpct__actions">
 				<button type="button" class="button ttpct__clear-quantities" data-ttpct-clear><?php echo esc_html( $settings['clear_quantities_text'] ); ?></button>
