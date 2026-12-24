@@ -8,9 +8,6 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Domain: tarfandtech-product-combination-table\n"
 "\n"
-msgid ""
-msgstr ""
-
 msgid "— Select an attribute —"
 msgstr "— یک ویژگی انتخاب کنید —"
 
@@ -444,7 +441,7 @@ msgid "Table title"
 msgstr "عنوان جدول"
 
 msgid "TarfandTech Product Combination Table"
-msgstr ""
+msgstr "جدول ترکیب محصولات TarfandTech"
 
 msgid "TarfandTech Product Combination Table requires WooCommerce to be installed and active."
 msgstr "برای استفاده از جدول ترکیب محصولات TarfandTech، نصب و فعال بودن ووکامرس الزامی است."
