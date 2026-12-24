@@ -63,3 +63,6 @@
 .ttpct .ttpct__table tbody tr.ttpct__row--inquiry td,
 .ttpct .ttpct__table tbody tr.ttpct__row--inquiry:nth-child(odd) td,
 .ttpct .ttpct__table tbody tr.ttpct__row--inquiry:nth-child(even) td{background:var(--ttpct-inquiry-bg,#fff4e5)}
+
+/* Remove an individual line from the advanced ordered-values summary. */
+.ttpct__ordered-table th:last-child,.ttpct__ordered-table td:last-child{text-align:center;white-space:nowrap}.ttpct__remove-ordered{padding:.35rem .65rem;line-height:1.3}
