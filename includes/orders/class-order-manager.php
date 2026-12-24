@@ -266,17 +266,23 @@ final class Order_Manager {
 		 * only part of a multi-row order in the cart while the UI treats it as
 		 * a complete success. Existing cart quantities are restored as well.
 		 */
-		$cart_before = WC()->cart->get_cart();
-		$added       = 0;
-		$rejected    = 0;
+		$cart_before              = WC()->cart->get_cart();
+		$plugin_variations_before = WC()->session->get( self::CART_VARIATIONS_SESSION_KEY, array() );
+		$added                    = 0;
+		$rejected                 = 0;
 		foreach ( $validated_quantities as $variation_id => $quantity ) {
 			$variation = wc_get_product( $variation_id );
-			$cart_item_key = WC()->cart->add_to_cart(
-				$product_id,
-				$quantity,
-				(int) $variation_id,
-				$variation->get_variation_attributes()
-			);
+			try {
+				$cart_item_key = WC()->cart->add_to_cart(
+					$product_id,
+					$quantity,
+					(int) $variation_id,
+					$variation->get_variation_attributes()
+				);
+			} catch ( \\Throwable $exception ) {
+				++$rejected;
+				break;
+			}
 
 			if ( $cart_item_key ) {
 				$this->remember_plugin_cart_variation( (int) $variation_id );
@@ -287,9 +293,8 @@ final class Order_Manager {
 		}
 
 		if ( $rejected > 0 || $added < 1 ) {
-			if ( $added > 0 ) {
-				$this->restore_cart_after_failed_add( $cart_before );
-			}
+			$this->restore_cart_after_failed_add( $cart_before );
+			WC()->session->set( self::CART_VARIATIONS_SESSION_KEY, is_array( $plugin_variations_before ) ? $plugin_variations_before : array() );
 			$this->release_request_lock( $request_lock );
 			wp_send_json_error(
 				array(
