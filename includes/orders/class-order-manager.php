@@ -101,6 +101,11 @@ final class Order_Manager {
 			$quantity     = filter_var( $raw_quantity, FILTER_VALIDATE_INT );
 
 			if ( ! $variation_id || false === $quantity || $quantity < 0 || $quantity > 999999 ) {
+				wp_send_json_error( array( 'message' => __( 'Invalid quantity value. Please correct the selected quantities.', 'tarfandtech-product-combination-table' ) ), 400 );
+			}
+
+			// A zero quantity clears a row, even if stock availability changed after the page was loaded.
+			if ( 0 === $quantity ) {
 				continue;
 			}
 
@@ -112,9 +117,7 @@ final class Order_Manager {
 			if ( is_wp_error( $quantity_error ) ) {
 				wp_send_json_error( array( 'message' => $quantity_error->get_error_message() ), 400 );
 			}
-			if ( $quantity > 0 ) {
-				$saved[ $variation_id ] = $quantity;
-			}
+			$saved[ $variation_id ] = $quantity;
 		}
 
 		$all = WC()->session->get( self::SESSION_KEY, array() );
