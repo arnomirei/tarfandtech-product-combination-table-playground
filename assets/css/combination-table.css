@@ -169,3 +169,6 @@
 	filter:none;
 	cursor:pointer;
 }
+
+/* Inline WooCommerce quantity-rule feedback. */
+.ttpct__quantity-error{display:block;margin:.25rem auto 0;max-width:9rem;color:#b32d2e;font-size:.78rem;line-height:1.35;white-space:normal;text-align:center}.ttpct [aria-invalid="true"]{border-color:#b32d2e!important;outline-color:#b32d2e}
