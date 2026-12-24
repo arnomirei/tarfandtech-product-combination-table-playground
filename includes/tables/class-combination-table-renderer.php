@@ -27,7 +27,7 @@ final class Combination_Table_Renderer {
 			$settings,
 			array(
 				'table_title'              => __( 'Order combinations', 'tarfandtech-product-combination-table' ),
-				'add_button_text'          => __( 'Add selected combinations to cart', 'tarfandtech-product-combination-table' ),
+				'add_button_text'          => __( 'Place final order and add to cart', 'tarfandtech-product-combination-table' ),
 				'inquiry_text'             => __( 'Contact us', 'tarfandtech-product-combination-table' ),
 				'rows_per_group'           => 10,
 				'inquiry_rows_per_group'   => 2,
@@ -77,6 +77,7 @@ final class Combination_Table_Renderer {
 			return;
 		}
 
+		$add_button_text = ! empty( $settings['add_button_text'] ) ? $settings['add_button_text'] : __( 'Place final order and add to cart', 'tarfandtech-product-combination-table' );
 		$instance_id  = 'ttpct-table-' . absint( $table_data['product_id'] ) . '-' . wp_rand( 1000, 9999 );
 		$custom_style = sprintf( '--ttpct-header-bg:%1$s;--ttpct-header-color:%2$s;--ttpct-row-odd:%3$s;--ttpct-row-even:%4$s;--ttpct-row-hover:%5$s;--ttpct-inquiry-bg:%6$s;--ttpct-inquiry-color:%7$s;--ttpct-action-height:%8$dpx;--ttpct-action-font-size:%9$dpx;', esc_attr( $settings['custom_header_background'] ), esc_attr( $settings['table_header_text_color'] ), esc_attr( $settings['table_row_odd_background'] ), esc_attr( $settings['table_row_even_background'] ), esc_attr( $settings['table_row_hover_background'] ), esc_attr( $settings['inquiry_row_background'] ), esc_attr( $settings['inquiry_text_color'] ), min( 72, max( 32, absint( $settings['action_button_height'] ) ) ), min( 24, max( 12, absint( $settings['action_button_font_size'] ) ) ) );
 		if ( 'custom' === $settings['appearance_mode'] ) {
@@ -150,7 +151,7 @@ final class Combination_Table_Renderer {
 					<button type="button" data-ttpct-show-ordered data-show-text="<?php echo esc_attr( $settings['show_ordered_values_text'] ); ?>" data-hide-text="<?php echo esc_attr( $settings['hide_ordered_values_text'] ); ?>" hidden><?php echo esc_html( $settings['show_ordered_values_text'] ); ?></button>
 				</div>
 				<div class="ttpct__ordered-view" data-ttpct-ordered-view hidden aria-live="polite">
-					<h3><?php esc_html_e( 'Ordered values', 'tarfandtech-product-combination-table' ); ?></h3>
+					<h3 class="ttpct__ordered-title"><?php esc_html_e( 'Final order', 'tarfandtech-product-combination-table' ); ?></h3>
 					<div data-ttpct-ordered-content></div>
 					<div class="ttpct__summary">
 						<span><?php esc_html_e( 'Selected rows', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-all-rows>0</strong></span>
