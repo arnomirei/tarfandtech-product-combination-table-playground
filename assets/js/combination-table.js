@@ -123,12 +123,16 @@
 
 	function getQuantities(wrapper) {
 		var quantities = {};
-		wrapper.querySelectorAll( '[data-ttpct-quantity]' ).forEach(
-			function (input) {
-				var row = input.closest( '[data-ttpct-row]' );
-				if (row) {
-					quantities[row.getAttribute( 'data-variation-id' )] = Math.max( 0, Math.floor( Number( input.value ) || 0 ) );
-				}
+		if ( ! wrapper ) { return quantities; }
+		/* Read only the editable quantities in the source combination tables.
+		 * Search, sorting, tabs and the generated final-order table must never
+		 * be treated as changes to the draft order. */
+		wrapper.querySelectorAll( '.ttpct__panel [data-ttpct-row]' ).forEach(
+			function (row) {
+				var input = row.querySelector( '[data-ttpct-quantity]' );
+				var id = row.getAttribute( 'data-variation-id' );
+				if ( ! input || ! id ) { return; }
+				quantities[id] = Math.max( 0, Math.floor( Number( input.value ) || 0 ) );
 			}
 		);
 		return quantities;
@@ -204,7 +208,9 @@
 	function sameQuantities(left, right) {
 		var ids = Object.keys( Object.assign( {}, left || {}, right || {} ) );
 		return ids.every( function (id) {
-			return Number( (left || {})[id] || 0 ) === Number( (right || {})[id] || 0 );
+			var leftValue = Math.max( 0, Math.floor( Number( (left || {})[id] ) || 0 ) );
+			var rightValue = Math.max( 0, Math.floor( Number( (right || {})[id] ) || 0 ) );
+			return leftValue === rightValue;
 		} );
 	}
 
@@ -224,6 +230,8 @@
 		var clearButton = wrapper.querySelector( '[data-ttpct-clear]' );
 		if ( confirmButton ) {
 			confirmButton.disabled = sameQuantities( draft, confirmed );
+			confirmButton.classList.toggle( 'is-disabled', confirmButton.disabled );
+			confirmButton.setAttribute( 'aria-disabled', confirmButton.disabled ? 'true' : 'false' );
 		}
 		if ( addButton ) {
 			addButton.disabled = ! hasDraftQuantity && ! hasOrderedRows;
