@@ -17,6 +17,13 @@ final class Order_Manager {
 	const SESSION_KEY = 'ttpct_order_quantities';
 
 	/**
+	 * Session key containing variation IDs added through the TTPCT table.
+	 *
+	 * @var string
+	 */
+	const CART_VARIATIONS_SESSION_KEY = 'ttpct_cart_variation_ids';
+
+	/**
 	 * Session key for recently processed add-to-cart request IDs.
 	 *
 	 * @var string
@@ -251,6 +258,7 @@ final class Order_Manager {
 			);
 
 			if ( $cart_item_key ) {
+				$this->remember_plugin_cart_variation( (int) $variation_id );
 				++$added;
 			} else {
 				++$rejected;
@@ -304,9 +312,20 @@ final class Order_Manager {
 			return;
 		}
 
-		$stock_groups = array();
+		$plugin_variations = function_exists( 'WC' ) && WC()->session
+			? WC()->session->get( self::CART_VARIATIONS_SESSION_KEY, array() )
+			: array();
+		if ( ! is_array( $plugin_variations ) || empty( $plugin_variations ) ) {
+			return;
+		}
+
+		$plugin_variations = array_fill_keys( array_map( 'absint', $plugin_variations ), true );
+		$stock_groups      = array();
 		foreach ( $order->get_items( 'line_item' ) as $item ) {
 			$product = $item->get_product();
+			if ( ! $product instanceof \WC_Product_Variation || ! isset( $plugin_variations[ $product->get_id() ] ) ) {
+				continue;
+			}
 			if ( ! $product instanceof \WC_Product || ! $product->managing_stock() || ! $product->backorders_allowed() ) {
 				continue;
 			}
@@ -386,6 +405,26 @@ final class Order_Manager {
 	}
 
 	/**
+	 * Remember that a variation was added through the TTPCT table.
+	 *
+	 * This session marker scopes order notes to orders containing TTPCT-added
+	 * variations without adding custom data to WooCommerce cart items.
+	 *
+	 * @param int $variation_id Variation ID.
+	 * @return void
+	 */
+	private function remember_plugin_cart_variation( $variation_id ) {
+		if ( ! function_exists( 'WC' ) || ! WC()->session ) {
+			return;
+		}
+
+		$variation_ids   = WC()->session->get( self::CART_VARIATIONS_SESSION_KEY, array() );
+		$variation_ids   = is_array( $variation_ids ) ? $variation_ids : array();
+		$variation_ids[] = absint( $variation_id );
+		WC()->session->set( self::CART_VARIATIONS_SESSION_KEY, array_values( array_unique( array_filter( $variation_ids ) ) ) );
+	}
+
+	/**
 	 * Clear plugin-owned temporary order data after an order is created.
 	 *
 	 * Supports classic checkout and the WooCommerce Store API checkout flow.
@@ -396,6 +435,7 @@ final class Order_Manager {
 		if ( function_exists( 'WC' ) && WC()->session ) {
 			WC()->session->set( self::SESSION_KEY, array() );
 			WC()->session->set( self::PROCESSED_REQUESTS_KEY, array() );
+			WC()->session->set( self::CART_VARIATIONS_SESSION_KEY, array() );
 		}
 	}
 
