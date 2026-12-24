@@ -37,6 +37,9 @@ final class Combination_Table_Renderer {
 				'advanced_option_text'     => __( 'Advanced ordering', 'tarfandtech-product-combination-table' ),
 				'show_ordered_values_text' => __( 'Show ordered values', 'tarfandtech-product-combination-table' ),
 				'hide_ordered_values_text' => __( 'Hide ordered values', 'tarfandtech-product-combination-table' ),
+				'confirm_values_text'      => __( 'Confirm selected quantities', 'tarfandtech-product-combination-table' ),
+				'action_button_height'     => 44,
+				'action_button_font_size'  => 15,
 				'no_ordered_values_text'   => __( 'No combinations have been selected yet.', 'tarfandtech-product-combination-table' ),
 				'search_enabled'           => 1,
 				'search_min_rows'          => 10,
@@ -75,7 +78,7 @@ final class Combination_Table_Renderer {
 		}
 
 		$instance_id  = 'ttpct-table-' . absint( $table_data['product_id'] ) . '-' . wp_rand( 1000, 9999 );
-		$custom_style = sprintf( '--ttpct-header-bg:%1$s;--ttpct-header-color:%2$s;--ttpct-row-odd:%3$s;--ttpct-row-even:%4$s;--ttpct-row-hover:%5$s;--ttpct-inquiry-bg:%6$s;--ttpct-inquiry-color:%7$s;', esc_attr( $settings['custom_header_background'] ), esc_attr( $settings['table_header_text_color'] ), esc_attr( $settings['table_row_odd_background'] ), esc_attr( $settings['table_row_even_background'] ), esc_attr( $settings['table_row_hover_background'] ), esc_attr( $settings['inquiry_row_background'] ), esc_attr( $settings['inquiry_text_color'] ) );
+		$custom_style = sprintf( '--ttpct-header-bg:%1$s;--ttpct-header-color:%2$s;--ttpct-row-odd:%3$s;--ttpct-row-even:%4$s;--ttpct-row-hover:%5$s;--ttpct-inquiry-bg:%6$s;--ttpct-inquiry-color:%7$s;--ttpct-action-height:%8$dpx;--ttpct-action-font-size:%9$dpx;', esc_attr( $settings['custom_header_background'] ), esc_attr( $settings['table_header_text_color'] ), esc_attr( $settings['table_row_odd_background'] ), esc_attr( $settings['table_row_even_background'] ), esc_attr( $settings['table_row_hover_background'] ), esc_attr( $settings['inquiry_row_background'] ), esc_attr( $settings['inquiry_text_color'] ), min( 72, max( 32, absint( $settings['action_button_height'] ) ) ), min( 24, max( 12, absint( $settings['action_button_font_size'] ) ) ) );
 		if ( 'custom' === $settings['appearance_mode'] ) {
 			$custom_style .= sprintf( '--ttpct-border:%1$s;--ttpct-button-bg:%2$s;--ttpct-button-color:%3$s;--ttpct-radius:%4$dpx;', esc_attr( $settings['custom_table_color'] ), esc_attr( $settings['custom_button_background'] ), esc_attr( $settings['custom_button_text_color'] ), absint( $settings['custom_border_radius'] ) );
 		}
@@ -137,7 +140,7 @@ final class Combination_Table_Renderer {
 						<span><?php esc_html_e( 'Total quantity', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-total-quantity>0</strong></span>
 						<span><?php esc_html_e( 'Order total', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-grand-total><?php echo esc_html( trim( str_replace( get_woocommerce_currency_symbol(), '', wp_strip_all_tags( wc_price( 0 ) ) ) ) ); ?></strong></span>
 					</div>
-					<button type="button" class="button ttpct__confirm-values" data-ttpct-confirm><?php esc_html_e( 'Confirm selected quantities', 'tarfandtech-product-combination-table' ); ?></button>
+					<button type="button" class="button ttpct__confirm-values" data-ttpct-confirm><?php echo esc_html( $settings['confirm_values_text'] ); ?></button>
 				</div>
 			<?php endforeach; ?>
 
@@ -154,12 +157,18 @@ final class Combination_Table_Renderer {
 						<span><?php esc_html_e( 'Complete order quantity', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-all-quantity>0</strong></span>
 						<span><?php esc_html_e( 'Complete order total', 'tarfandtech-product-combination-table' ); ?>: <strong data-ttpct-all-total><?php echo esc_html( trim( str_replace( get_woocommerce_currency_symbol(), '', wp_strip_all_tags( wc_price( 0 ) ) ) ) ); ?></strong></span>
 					</div>
+					<div class="ttpct__final-order">
+						<button type="button" class="button alt ttpct__add-to-cart" data-ttpct-add-to-cart><?php echo esc_html( ! empty( $settings['add_button_text'] ) ? $settings['add_button_text'] : __( 'Add selected combinations to cart', 'tarfandtech-product-combination-table' ) ); ?></button>
+					</div>
+				</div>
+			<?php else : ?>
+				<div class="ttpct__final-order ttpct__final-order--standalone">
+					<button type="button" class="button alt ttpct__add-to-cart" data-ttpct-add-to-cart><?php echo esc_html( ! empty( $settings['add_button_text'] ) ? $settings['add_button_text'] : __( 'Add selected combinations to cart', 'tarfandtech-product-combination-table' ) ); ?></button>
 				</div>
 			<?php endif; ?>
 
 			<div class="ttpct__actions">
 				<button type="button" class="button ttpct__clear-quantities" data-ttpct-clear><?php echo esc_html( $settings['clear_quantities_text'] ); ?></button>
-				<button type="button" class="button alt ttpct__add-to-cart" data-ttpct-add-to-cart><?php echo esc_html( ! empty( $settings['add_button_text'] ) ? $settings['add_button_text'] : __( 'Add selected combinations to cart', 'tarfandtech-product-combination-table' ) ); ?></button>
 				<span class="ttpct__status" data-ttpct-status role="status" aria-live="polite"></span>
 			</div>
 		</section>
