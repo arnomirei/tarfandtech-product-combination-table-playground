@@ -93,16 +93,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/tarfandtech-product-combination-table
-          rsync -a ./ build/tarfandtech-product-combination-table/ \\
-            --exclude='.git/' \\
-            --exclude='.github/' \\
-            --exclude='.playground/' \\
-            --exclude='docs/' \\
-            --exclude='.circleci/' \\
-            --exclude='build/' \\
-            --exclude='.distignore' \\
-            --exclude='.gitignore' \\
-            --exclude='README.md'
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='.playground/' --exclude='docs/' --exclude='.circleci/' --exclude='build/' --exclude='.distignore' --exclude='.gitignore' --exclude='README.md' ./ build/tarfandtech-product-combination-table/
 
       - name: Run official WordPress Plugin Check
         uses: wordpress/plugin-check-action@v1
