@@ -168,10 +168,10 @@
 						 * the JSON expected from admin-ajax.php. Keep the response readable
 						 * so the actual server-side problem can be identified. */
 						var excerpt = String( body || '' )
-							.replace( /<script[\\s\\S]*?<\\/script>/gi, ' ' )
-							.replace( /<style[\\s\\S]*?<\\/style>/gi, ' ' )
+							.replace( /<script[\s\S]*?<\/script>/gi, ' ' )
+							.replace( /<style[\s\S]*?<\/style>/gi, ' ' )
 							.replace( /<[^>]*>/g, ' ' )
-							.replace( /\\s+/g, ' ' )
+							.replace( /\s+/g, ' ' )
 							.trim()
 							.slice( 0, 240 );
 						var contentType = response.headers.get( 'content-type' ) || 'unknown';
