@@ -151,6 +151,12 @@ jobs:
         run: |
           set -uo pipefail
           PHPCBF="$(composer global config bin-dir --absolute)/phpcbf"
+          mapfile -d '' PHP_FILES < <(find . -type f -name '*.php' \
+            -not -path './.git/*' \
+            -not -path './.playground/*' \
+            -not -path './build/*' \
+            -not -path './vendor/*' \
+            -not -path './node_modules/*' -print0)
           "$PHPCBF" --standard=WordPress "${PHP_FILES[@]}" || true
           git diff --binary > /tmp/ttpct-phpcbf.patch
           echo "Automatic formatting patch summary:"
