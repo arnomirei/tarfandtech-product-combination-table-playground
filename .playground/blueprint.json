@@ -41,5 +41,8 @@
       "step": "runPHP",
       "code": "<?php\nrequire_once '/wordpress/wp-load.php';\nrequire_once ABSPATH . 'wp-admin/includes/media.php';\nrequire_once ABSPATH . 'wp-admin/includes/file.php';\nrequire_once ABSPATH . 'wp-admin/includes/image.php';\n$product_id = wc_get_product_id_by_sku( 'TTPCT-PLAYGROUND-001' );\nif ( ! $product_id ) { throw new Exception( 'TTPCT sample product not found for image assignment.' ); }\n$image_url = 'https://raw.githubusercontent.com/arnomirei/tarfandtech-product-combination-table-playground/release-preparation/assets/playground/ttpct-playground-product-red-blue.jpg';\n$existing = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'meta_key' => '_ttpct_playground_fixture_source', 'meta_value' => $image_url, 'posts_per_page' => 1, 'fields' => 'ids' ) );\n$attachment_id = ! empty( $existing ) ? (int) $existing[0] : 0;\nif ( ! $attachment_id ) {\n  $attachment_id = media_sideload_image( $image_url, $product_id, 'Playground Test – Red and Blue Product', 'id' );\n  if ( is_wp_error( $attachment_id ) ) { throw new Exception( 'Could not import product image: ' . $attachment_id->get_error_message() ); }\n  update_post_meta( $attachment_id, '_ttpct_playground_fixture_source', $image_url );\n}\n$product = wc_get_product( $product_id );\n$product->set_image_id( $attachment_id );\n$product->save();\nforeach ( $product->get_children() as $variation_id ) {\n  $variation = wc_get_product( $variation_id );\n  if ( $variation instanceof WC_Product_Variation ) { $variation->set_image_id( $attachment_id ); $variation->save(); }\n}\nwc_delete_product_transients( $product_id );\necho \"\\nTTPCT_PRODUCT_IMAGE_SETUP: PASS — featured image and variation images assigned.\\n\";\n"
     }
-  ]
+  ],
+  "features": {
+    "networking": true
+  }
 }
