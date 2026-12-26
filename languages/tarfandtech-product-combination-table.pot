@@ -1,0 +1,506 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: TarfandTech Product Combination Table 0.1.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/tarfandtech-product-combination-table/\n"
+"POT-Creation-Date: 2026-12-24 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: tarfandtech-product-combination-table\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"\n"
+msgid "— Select an attribute —"
+msgstr ""
+
+msgid "%1$d combination(s) added to your cart. %2$d row(s) could not be added."
+msgstr ""
+
+msgid "%1$s — requested: %2$d, available at checkout: %3$s"
+msgstr ""
+
+msgid "A selected combination is no longer valid. Please review the quantities and try again."
+msgstr ""
+
+msgid "Action button font size (px)"
+msgstr ""
+
+msgid "Action button height (px)"
+msgstr ""
+
+msgid "Action when inquiry text is clicked"
+msgstr ""
+
+msgid "Add selected combinations to cart"
+msgstr ""
+
+msgid "Adding combinations to cart…"
+msgstr ""
+
+msgid "Adding to cart…"
+msgstr ""
+
+msgid "Advanced ordering"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "Allow in-stock filter"
+msgstr ""
+
+msgid "Allow inquiry filter"
+msgstr ""
+
+msgid "Allow out-of-stock filter"
+msgstr ""
+
+msgid "Any value"
+msgstr ""
+
+msgid "Appearance"
+msgstr ""
+
+msgid "Appearance mode"
+msgstr ""
+
+msgid "Are you sure you want to clear all quantities entered for this product?"
+msgstr ""
+
+msgid "Automatically display on product pages"
+msgstr ""
+
+msgid "Availability"
+msgstr ""
+
+msgid "Backorders allowed"
+msgstr ""
+
+msgid "Border radius (px)"
+msgstr ""
+
+msgid "Button background"
+msgstr ""
+
+msgid "Button text color"
+msgstr ""
+
+msgid "Call a phone number"
+msgstr ""
+
+msgid "Clear all quantities"
+msgstr ""
+
+msgid "Clear quantities button text"
+msgstr ""
+
+msgid "Clear quantities confirmation"
+msgstr ""
+
+msgid "Clear quantities for this product?"
+msgstr ""
+
+msgid "Combination"
+msgstr ""
+
+msgid "Combination name"
+msgstr ""
+
+msgid "Combination Table"
+msgstr ""
+
+msgid "Complete order quantity"
+msgstr ""
+
+msgid "Complete order total"
+msgstr ""
+
+msgid "Confirm selected quantities"
+msgstr ""
+
+msgid "Confirm selected quantities button text"
+msgstr ""
+
+msgid "Confirming quantities…"
+msgstr ""
+
+msgid "Contact us"
+msgstr ""
+
+msgid "Could not add items."
+msgstr ""
+
+msgid "Could not add the selected combinations."
+msgstr ""
+
+msgid "Could not clear quantities."
+msgstr ""
+
+msgid "Could not save quantities."
+msgstr ""
+
+msgid "Custom appearance"
+msgstr ""
+
+msgid "Customer-facing advanced ordering label"
+msgstr ""
+
+msgid "Data source"
+msgstr ""
+
+msgid "Default order"
+msgstr ""
+
+msgid "Display & behavior"
+msgstr ""
+
+msgid "Displays the current variable product table in product context."
+msgstr ""
+
+msgid "Displays the table for the specified published variable product."
+msgstr ""
+
+msgid "Empty advanced-order message"
+msgstr ""
+
+msgid "Enable advanced ordering system"
+msgstr ""
+
+msgid "Enable combination table"
+msgstr ""
+
+msgid "Enable filters"
+msgstr ""
+
+msgid "Enable shortcode"
+msgstr ""
+
+msgid "Enable sorting"
+msgstr ""
+
+msgid "Enable table search"
+msgstr ""
+
+msgid "Enter a quantity for at least one available combination."
+msgstr ""
+
+msgid "Even row background"
+msgstr ""
+
+msgid "Filter"
+msgstr ""
+
+msgid "Filter label"
+msgstr ""
+
+msgid "Final order"
+msgstr ""
+
+msgid "Final order button text"
+msgstr ""
+
+msgid "Final order section title"
+msgstr ""
+
+msgid "General"
+msgstr ""
+
+msgid "Help & information"
+msgstr ""
+
+msgid "Hide ordered values"
+msgstr ""
+
+msgid "Hide ordered values label"
+msgstr ""
+
+msgid "Image"
+msgstr ""
+
+msgid "In stock"
+msgstr ""
+
+msgid "Initial inquiry rows per group (0 to disable)"
+msgstr ""
+
+msgid "Initial rows per group"
+msgstr ""
+
+msgid "Inquiry page URL"
+msgstr ""
+
+msgid "Inquiry phone number"
+msgstr ""
+
+msgid "Inquiry row background"
+msgstr ""
+
+msgid "Inquiry text color"
+msgstr ""
+
+msgid "Inquiry text for zero-price or unavailable variations"
+msgstr ""
+
+msgid "Invalid cart request identifier."
+msgstr ""
+
+msgid "Invalid quantity data."
+msgstr ""
+
+msgid "Invalid quantity value. Please correct the selected quantities."
+msgstr ""
+
+msgid "Line total"
+msgstr ""
+
+msgid "Match active theme"
+msgstr ""
+
+msgid "Maximum order quantity is %s."
+msgstr ""
+
+msgid "Minimum order quantity is %s."
+msgstr ""
+
+msgid "Minimum rows before search is shown"
+msgstr ""
+
+msgid "No combinations have been selected yet."
+msgstr ""
+
+msgid "No."
+msgstr ""
+
+msgid "Not available for ordering"
+msgstr ""
+
+msgid "Odd row background"
+msgstr ""
+
+msgid "One global WooCommerce attribute groups variation rows across the store. Persian attribute slugs are supported."
+msgstr ""
+
+msgid "One of the selected combinations is no longer available for ordering. Please refresh the table."
+msgstr ""
+
+msgid "Only %1$s unit(s) remain available for this combination after accounting for quantities already in your cart; %2$s requested."
+msgstr ""
+
+msgid "Open a page"
+msgstr ""
+
+msgid "Order combinations"
+msgstr ""
+
+msgid "Order total"
+msgstr ""
+
+msgid "Out of stock"
+msgstr ""
+
+msgid "Place final order and add to cart"
+msgstr ""
+
+msgid "Please correct the highlighted quantities before continuing."
+msgstr ""
+
+msgid "Please enter a valid quantity."
+msgstr ""
+
+msgid "Please enter a whole number."
+msgstr ""
+
+msgid "Price: high to low"
+msgstr ""
+
+msgid "Price: low to high"
+msgstr ""
+
+msgid "Primary attribute"
+msgstr ""
+
+msgid "Primary attribute values"
+msgstr ""
+
+msgid "Primary global attribute"
+msgstr ""
+
+msgid "Primary value"
+msgstr ""
+
+msgid "Product Combination Table"
+msgstr ""
+
+msgid "Products, variations, prices, stock and cart operations are managed by WooCommerce. Temporary quantities are stored in the WooCommerce session."
+msgstr ""
+
+msgid "Quantities cleared."
+msgstr ""
+
+msgid "Quantities for this product have been cleared."
+msgstr ""
+
+msgid "Quantities saved."
+msgstr ""
+
+msgid "Quantity"
+msgstr ""
+
+msgid "Quantity must follow increments of %s."
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Row hover background"
+msgstr ""
+
+msgid "Save settings"
+msgstr ""
+
+msgid "Saving quantities…"
+msgstr ""
+
+msgid "Search combinations…"
+msgstr ""
+
+msgid "Search placeholder text"
+msgstr ""
+
+msgid "Secondary attribute separator"
+msgstr ""
+
+msgid "Selected quantities confirmed."
+msgstr ""
+
+msgid "Selected rows"
+msgstr ""
+
+msgid "Settings sections"
+msgstr ""
+
+msgid "Shortcode"
+msgstr ""
+
+msgid "Show less"
+msgstr ""
+
+msgid "Show less text"
+msgstr ""
+
+msgid "Show more"
+msgstr ""
+
+msgid "Show more text"
+msgstr ""
+
+msgid "Show ordered values"
+msgstr ""
+
+msgid "Show ordered values label"
+msgstr ""
+
+msgid "Show primary attribute column"
+msgstr ""
+
+msgid "Show row counter"
+msgstr ""
+
+msgid "Show stock quantity column"
+msgstr ""
+
+msgid "Show variation image"
+msgstr ""
+
+msgid "Shows the current WooCommerce stock quantity for stock-managed variations; otherwise shows stock status."
+msgstr ""
+
+msgid "Sort by"
+msgstr ""
+
+msgid "Sort label"
+msgstr ""
+
+msgid "Stock quantity"
+msgstr ""
+
+msgid "Submitting order…"
+msgstr ""
+
+msgid "Support"
+msgstr ""
+
+msgid "Table border color"
+msgstr ""
+
+msgid "Table header background"
+msgstr ""
+
+msgid "Table header text color"
+msgstr ""
+
+msgid "Table title"
+msgstr ""
+
+msgid "TarfandTech Product Combination Table"
+msgstr ""
+
+msgid "TarfandTech Product Combination Table requires WooCommerce to be installed and active."
+msgstr ""
+
+msgid "Text only (no link)"
+msgstr ""
+
+msgid "The maximum order quantity for this combination is %s."
+msgstr ""
+
+msgid "The minimum order quantity for this combination is %s."
+msgstr ""
+
+msgid "The order could not be added completely. No items from this submission were kept in the cart. Stock or purchase availability may have changed; please review the quantities and try again."
+msgstr ""
+
+msgid "The quantity for this combination must follow increments of %s."
+msgstr ""
+
+msgid "The server returned an empty response."
+msgstr ""
+
+msgid "The shopping cart is not available. Please try again."
+msgstr ""
+
+msgid "This cart request has already been processed."
+msgstr ""
+
+msgid "This cart request is already being processed. Please wait and try again."
+msgstr ""
+
+msgid "This product is not available for ordering."
+msgstr ""
+
+msgid "Total quantity"
+msgstr ""
+
+msgid "TTPCT stock notice: this order contains quantities that exceed the stock available when the order was placed. WooCommerce backorder settings allowed the order. Please review stock availability before fulfillment."
+msgstr ""
+
+msgid "Unit price"
+msgstr ""
+
+msgid "Used when the action above is Call a phone number. Include country/area code where needed."
+msgstr ""
+
+msgid "Used when the action above is Open a page."
+msgstr ""
+
+msgid "Version 1.0 settings are global. Only one primary global attribute can be selected for the store."
+msgstr ""
+
+msgid "View cart"
+msgstr ""
+
+msgid "Your quantities have been saved."
+msgstr ""
+
+msgid "Your session has expired. Please refresh the page."
+msgstr ""
+

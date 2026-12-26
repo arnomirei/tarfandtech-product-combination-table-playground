@@ -23,63 +23,63 @@ final class Admin {
 	 */
 	public static function defaults() {
 		return array(
-			'enabled'                  => 1,
-			'primary_attribute'        => '',
-			'table_title'              => __( 'Order combinations', 'tarfandtech-product-combination-table' ),
-			'ordered_table_title'      => __( 'Final order', 'tarfandtech-product-combination-table' ),
-			'add_button_text'          => __( 'Place final order and add to cart', 'tarfandtech-product-combination-table' ),
-			'inquiry_text'             => __( 'Contact us', 'tarfandtech-product-combination-table' ),
-			'secondary_separator'      => ' - ',
-			'automatic_display'        => 1,
-			'shortcode_enabled'        => 1,
-			'show_image'               => 1,
-			'show_stock'               => 1,
-			'show_primary_attribute'   => 0,
-			'rows_per_group'           => 10,
-			'inquiry_rows_per_group'   => 2,
-			'advanced_enabled'         => 0,
-			'advanced_option_text'     => __( 'Advanced ordering', 'tarfandtech-product-combination-table' ),
-			'show_ordered_values_text' => __( 'Show ordered values', 'tarfandtech-product-combination-table' ),
-			'hide_ordered_values_text' => __( 'Hide ordered values', 'tarfandtech-product-combination-table' ),
-			'confirm_values_text'      => __( 'Confirm selected quantities', 'tarfandtech-product-combination-table' ),
-			'action_button_height'     => 44,
-			'action_button_font_size'  => 15,
-			'no_ordered_values_text'   => __( 'No combinations have been selected yet.', 'tarfandtech-product-combination-table' ),
-			'clear_quantities_text'    => __( 'Clear all quantities', 'tarfandtech-product-combination-table' ),
-			'clear_confirm_text'       => __( 'Are you sure you want to clear all quantities entered for this product?', 'tarfandtech-product-combination-table' ),
-			'search_enabled'           => 1,
-			'search_min_rows'          => 10,
-			'filters_enabled'          => 1,
-			'filter_in_stock'          => 1,
-			'filter_out_of_stock'      => 1,
-			'filter_inquiry'           => 1,
-			'sorting_enabled'          => 1,
-			'counter_enabled'          => 1,
-			'show_more_text'           => __( 'Show more', 'tarfandtech-product-combination-table' ),
-			'show_less_text'           => __( 'Show less', 'tarfandtech-product-combination-table' ),
-			'search_placeholder'       => __( 'Search combinations…', 'tarfandtech-product-combination-table' ),
-			'filter_label'             => __( 'Filter', 'tarfandtech-product-combination-table' ),
-			'sort_label'               => __( 'Sort by', 'tarfandtech-product-combination-table' ),
-			'status_saved_text'        => __( 'Quantities saved.', 'tarfandtech-product-combination-table' ),
-			'status_saving_text'       => __( 'Saving quantities…', 'tarfandtech-product-combination-table' ),
-			'status_cart_text'         => __( 'Adding combinations to cart…', 'tarfandtech-product-combination-table' ),
-			'status_cart_error_text'   => __( 'Could not add the selected combinations.', 'tarfandtech-product-combination-table' ),
-			'cart_link_text'           => __( 'View cart', 'tarfandtech-product-combination-table' ),
-			'appearance_mode'          => 'theme',
-			'custom_table_color'       => '#dddddd',
-			'custom_header_background' => '#f5f5f5',
-			'custom_button_background' => '#333333',
-			'custom_button_text_color' => '#ffffff',
-			'table_header_text_color'  => '#222222',
-			'table_row_odd_background' => '#ffffff',
-			'table_row_even_background'=> '#f6f8fa',
+			'enabled'                    => 1,
+			'primary_attribute'          => '',
+			'table_title'                => __( 'Order combinations', 'tarfandtech-product-combination-table' ),
+			'ordered_table_title'        => __( 'Final order', 'tarfandtech-product-combination-table' ),
+			'add_button_text'            => __( 'Place final order and add to cart', 'tarfandtech-product-combination-table' ),
+			'inquiry_text'               => __( 'Contact us', 'tarfandtech-product-combination-table' ),
+			'secondary_separator'        => ' - ',
+			'automatic_display'          => 1,
+			'shortcode_enabled'          => 1,
+			'show_image'                 => 1,
+			'show_stock'                 => 1,
+			'show_primary_attribute'     => 0,
+			'rows_per_group'             => 10,
+			'inquiry_rows_per_group'     => 2,
+			'advanced_enabled'           => 0,
+			'advanced_option_text'       => __( 'Advanced ordering', 'tarfandtech-product-combination-table' ),
+			'show_ordered_values_text'   => __( 'Show ordered values', 'tarfandtech-product-combination-table' ),
+			'hide_ordered_values_text'   => __( 'Hide ordered values', 'tarfandtech-product-combination-table' ),
+			'confirm_values_text'        => __( 'Confirm selected quantities', 'tarfandtech-product-combination-table' ),
+			'action_button_height'       => 44,
+			'action_button_font_size'    => 15,
+			'no_ordered_values_text'     => __( 'No combinations have been selected yet.', 'tarfandtech-product-combination-table' ),
+			'clear_quantities_text'      => __( 'Clear all quantities', 'tarfandtech-product-combination-table' ),
+			'clear_confirm_text'         => __( 'Are you sure you want to clear all quantities entered for this product?', 'tarfandtech-product-combination-table' ),
+			'search_enabled'             => 1,
+			'search_min_rows'            => 10,
+			'filters_enabled'            => 1,
+			'filter_in_stock'            => 1,
+			'filter_out_of_stock'        => 1,
+			'filter_inquiry'             => 1,
+			'sorting_enabled'            => 1,
+			'counter_enabled'            => 1,
+			'show_more_text'             => __( 'Show more', 'tarfandtech-product-combination-table' ),
+			'show_less_text'             => __( 'Show less', 'tarfandtech-product-combination-table' ),
+			'search_placeholder'         => __( 'Search combinations…', 'tarfandtech-product-combination-table' ),
+			'filter_label'               => __( 'Filter', 'tarfandtech-product-combination-table' ),
+			'sort_label'                 => __( 'Sort by', 'tarfandtech-product-combination-table' ),
+			'status_saved_text'          => __( 'Quantities saved.', 'tarfandtech-product-combination-table' ),
+			'status_saving_text'         => __( 'Saving quantities…', 'tarfandtech-product-combination-table' ),
+			'status_cart_text'           => __( 'Adding combinations to cart…', 'tarfandtech-product-combination-table' ),
+			'status_cart_error_text'     => __( 'Could not add the selected combinations.', 'tarfandtech-product-combination-table' ),
+			'cart_link_text'             => __( 'View cart', 'tarfandtech-product-combination-table' ),
+			'appearance_mode'            => 'theme',
+			'custom_table_color'         => '#dddddd',
+			'custom_header_background'   => '#f5f5f5',
+			'custom_button_background'   => '#333333',
+			'custom_button_text_color'   => '#ffffff',
+			'table_header_text_color'    => '#222222',
+			'table_row_odd_background'   => '#ffffff',
+			'table_row_even_background'  => '#f6f8fa',
 			'table_row_hover_background' => '#edf4fa',
-			'inquiry_row_background'   => '#fff4e5',
-			'inquiry_text_color'       => '#8a4b08',
-			'inquiry_action'           => 'none',
-			'inquiry_url'              => '',
-			'inquiry_phone'            => '',
-			'custom_border_radius'     => 4,
+			'inquiry_row_background'     => '#fff4e5',
+			'inquiry_text_color'         => '#8a4b08',
+			'inquiry_action'             => 'none',
+			'inquiry_url'                => '',
+			'inquiry_phone'              => '',
+			'custom_border_radius'       => 4,
 		);
 	}
 
@@ -159,22 +159,22 @@ final class Admin {
 			$value       = isset( $input[ $key ] ) ? sanitize_text_field( wp_unslash( $input[ $key ] ) ) : '';
 			$out[ $key ] = '' !== $value ? $value : self::defaults()[ $key ];
 		}
-		$separator                  = isset( $input['secondary_separator'] ) ? sanitize_text_field( wp_unslash( $input['secondary_separator'] ) ) : '';
-		$out['secondary_separator'] = '' !== $separator ? $separator : self::defaults()['secondary_separator'];
+		$separator                      = isset( $input['secondary_separator'] ) ? sanitize_text_field( wp_unslash( $input['secondary_separator'] ) ) : '';
+		$out['secondary_separator']     = '' !== $separator ? $separator : self::defaults()['secondary_separator'];
 		$out['action_button_height']    = isset( $input['action_button_height'] ) ? min( 72, max( 32, absint( $input['action_button_height'] ) ) ) : self::defaults()['action_button_height'];
 		$out['action_button_font_size'] = isset( $input['action_button_font_size'] ) ? min( 24, max( 12, absint( $input['action_button_font_size'] ) ) ) : self::defaults()['action_button_font_size'];
-		$out['rows_per_group']      = isset( $input['rows_per_group'] ) ? min( 100, max( 1, absint( $input['rows_per_group'] ) ) ) : 10;
-		$out['inquiry_rows_per_group'] = isset( $input['inquiry_rows_per_group'] ) ? min( 100, max( 0, absint( $input['inquiry_rows_per_group'] ) ) ) : 2;
-		$out['search_min_rows']     = isset( $input['search_min_rows'] ) ? min( 100, max( 1, absint( $input['search_min_rows'] ) ) ) : 10;
-		$out['appearance_mode']     = isset( $input['appearance_mode'] ) && 'custom' === $input['appearance_mode'] ? 'custom' : 'theme';
+		$out['rows_per_group']          = isset( $input['rows_per_group'] ) ? min( 100, max( 1, absint( $input['rows_per_group'] ) ) ) : 10;
+		$out['inquiry_rows_per_group']  = isset( $input['inquiry_rows_per_group'] ) ? min( 100, max( 0, absint( $input['inquiry_rows_per_group'] ) ) ) : 2;
+		$out['search_min_rows']         = isset( $input['search_min_rows'] ) ? min( 100, max( 1, absint( $input['search_min_rows'] ) ) ) : 10;
+		$out['appearance_mode']         = isset( $input['appearance_mode'] ) && 'custom' === $input['appearance_mode'] ? 'custom' : 'theme';
 		foreach ( array( 'custom_table_color', 'custom_header_background', 'custom_button_background', 'custom_button_text_color', 'table_header_text_color', 'table_row_odd_background', 'table_row_even_background', 'table_row_hover_background', 'inquiry_row_background', 'inquiry_text_color' ) as $key ) {
 			$out[ $key ] = isset( $input[ $key ] ) ? sanitize_hex_color( $input[ $key ] ) : self::defaults()[ $key ];
 			if ( ! $out[ $key ] ) {
 				$out[ $key ] = self::defaults()[ $key ]; }
 		}
-		$out['inquiry_action'] = isset( $input['inquiry_action'] ) && in_array( $input['inquiry_action'], array( 'none', 'page', 'phone' ), true ) ? $input['inquiry_action'] : 'none';
-		$out['inquiry_url'] = isset( $input['inquiry_url'] ) ? esc_url_raw( wp_unslash( $input['inquiry_url'] ) ) : '';
-		$out['inquiry_phone'] = isset( $input['inquiry_phone'] ) ? sanitize_text_field( wp_unslash( $input['inquiry_phone'] ) ) : '';
+		$out['inquiry_action']       = isset( $input['inquiry_action'] ) && in_array( $input['inquiry_action'], array( 'none', 'page', 'phone' ), true ) ? $input['inquiry_action'] : 'none';
+		$out['inquiry_url']          = isset( $input['inquiry_url'] ) ? esc_url_raw( wp_unslash( $input['inquiry_url'] ) ) : '';
+		$out['inquiry_phone']        = isset( $input['inquiry_phone'] ) ? sanitize_text_field( wp_unslash( $input['inquiry_phone'] ) ) : '';
 		$out['custom_border_radius'] = isset( $input['custom_border_radius'] ) ? min( 24, absint( $input['custom_border_radius'] ) ) : 4;
 		return $out;
 	}
@@ -225,7 +225,11 @@ final class Admin {
 			echo '<input type="text" class="ttpct-color-field" id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" data-default-color="' . esc_attr( self::defaults()[ $key ] ) . '" />';
 		} elseif ( 'select_inquiry_action' === $type ) {
 			echo '<select id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '">';
-			$options = array( 'none' => __( 'Text only (no link)', 'tarfandtech-product-combination-table' ), 'page' => __( 'Open a page', 'tarfandtech-product-combination-table' ), 'phone' => __( 'Call a phone number', 'tarfandtech-product-combination-table' ) );
+			$options = array(
+				'none'  => __( 'Text only (no link)', 'tarfandtech-product-combination-table' ),
+				'page'  => __( 'Open a page', 'tarfandtech-product-combination-table' ),
+				'phone' => __( 'Call a phone number', 'tarfandtech-product-combination-table' ),
+			);
 			foreach ( $options as $option => $label ) {
 				echo '<option value="' . esc_attr( $option ) . '" ' . selected( $value, $option, false ) . '>' . esc_html( $label ) . '</option>';
 			}

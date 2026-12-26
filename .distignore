@@ -1,0 +1,9 @@
+.git
+.github
+.playground
+docs
+README.md
+.circleci
+.gitignore
+.distignore
+build
