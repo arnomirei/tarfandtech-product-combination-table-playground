@@ -1,6 +1,6 @@
 {
   "$schema": "https://playground.wordpress.net/blueprint-schema.json",
-  "landingPage": "/ttpct-playground-test/",
+  "landingPage": "/ttpct-image-diagnostics/",
   "preferredVersions": {
     "php": "8.2",
     "wp": "latest"
