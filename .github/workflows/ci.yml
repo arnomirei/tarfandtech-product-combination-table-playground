@@ -100,6 +100,14 @@ jobs:
           wp-env --config=.wp-env.minimum.json run cli wp plugin deactivate tarfandtech-product-combination-table
           wp-env --config=.wp-env.minimum.json run cli wp plugin activate tarfandtech-product-combination-table
 
+      - name: Upload verified release ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: ttpct-0.1.1-release-candidate
+          path: build/tarfandtech-product-combination-table-0.1.1.zip
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Stop minimum supported environment
         if: always()
         run: wp-env stop --config=.wp-env.minimum.json
