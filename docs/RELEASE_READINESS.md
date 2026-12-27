@@ -27,7 +27,7 @@ This checklist applies to the WordPress.org packaging candidate. It does not cha
 - [ ] Install the generated ZIP through the WordPress Plugins uploader and verify activation/deactivation/uninstall behavior. CI currently builds and validates the ZIP, then smoke-tests the staged plugin directory.
 - [x] Run the minimum-version smoke test on WordPress 6.2, WooCommerce 8.2.3 and PHP 7.4 (CI workflow run #148).
 - [x] Run the official Plugin Check environment on current WordPress 7.2 with the current WooCommerce dependency installed and TTPCT activated (CI workflow run #148). This is a Plugin Check/activation test, not a full manual functional matrix.
-- [x] Exclude `assets/playground` in `.distignore` and add a ZIP guard that fails if Playground assets are included. Recheck the built archive after the latest CI run.
+- [x] Exclude `assets/playground` and `.wp-env.minimum.json` in `.distignore`; the ZIP guard checks both. The latest CI artifact (run #152) was extracted and verified: 25 plugin files, valid ZIP integrity, correct slug folder, and no Playground/test files.
 - [x] Confirm the package folder name and plugin header match `tarfandtech-product-combination-table`.
 - [ ] Create the WordPress.org SVN `trunk` and version tag only after the above checks pass.
 
@@ -38,7 +38,7 @@ This checklist applies to the WordPress.org packaging candidate. It does not cha
 - Manual WordPress Playground testing has passed for the currently tested scenarios.
 - Plugin Check, i18n catalog validation, PHP/JavaScript/Blueprint syntax, and the blocking PHPCS audit have passed in CI. Minimum-version compatibility and a clean ZIP installation test remain outstanding.
 - The minimum versions currently declared in the plugin header are WordPress 6.2 and PHP 7.4. They must be verified before submission.
-- `Tested up to: 7.2` is backed by the current WordPress 7.2 Plugin Check environment, where WooCommerce and TTPCT were installed/activated and the plugin check was executed. The minimum-version smoke test separately covers WordPress 6.2 and PHP 7.4.
+- `Tested up to: 7.2` is backed by the current WordPress 7.2 Plugin Check environment, where WooCommerce and TTPCT were installed/activated and the plugin check was executed. The minimum-version smoke test separately covers WordPress 6.2, WooCommerce 8.2.3 and PHP 7.4 (latest full CI run #152 passed).
 
 
 ## WordPress.org screenshots
