@@ -25,7 +25,7 @@
       "pluginData": {
         "resource": "git:directory",
         "url": "https://github.com/arnomirei/tarfandtech-product-combination-table-playground",
-        "ref": "main",
+        "ref": "release-preparation",
         "refType": "branch"
       },
       "options": {
