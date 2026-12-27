@@ -96,7 +96,7 @@ final class Product_Repository {
 		$min_purchase_quantity = isset( $quantity_args['min_value'] ) ? (float) $quantity_args['min_value'] : (float) $variation->get_min_purchase_quantity();
 		$max_purchase_quantity = isset( $quantity_args['max_value'] ) ? (float) $quantity_args['max_value'] : (float) $variation->get_max_purchase_quantity();
 		$quantity_step         = isset( $quantity_args['step'] ) && (float) $quantity_args['step'] > 0 ? (float) $quantity_args['step'] : 1;
-		$image_id = $variation->get_image_id();
+		$image_id              = $variation->get_image_id();
 
 		if ( ! $image_id ) {
 			$image_id = $parent_product->get_image_id();
