@@ -77,7 +77,7 @@ jobs:
           zip -qr tarfandtech-product-combination-table-0.1.1.zip tarfandtech-product-combination-table
           unzip -t tarfandtech-product-combination-table-0.1.1.zip
           unzip -Z1 tarfandtech-product-combination-table-0.1.1.zip | grep -q '^tarfandtech-product-combination-table/tarfandtech-product-combination-table.php$'
-          if unzip -Z1 tarfandtech-product-combination-table-0.1.1.zip | grep -E '(^|/)(\.git|\.github|\.playground|docs|build|assets/playground)(/|$)'; then
+          if unzip -Z1 tarfandtech-product-combination-table-0.1.1.zip | grep -E '(^|/)(\.git|\.github|\.playground|docs|build|assets/playground)(/|$)|(^|/)\.wp-env\.minimum\.json$'; then
             echo "::error::Development-only files leaked into the distribution ZIP."
             exit 1
           fi
