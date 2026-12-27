@@ -103,6 +103,12 @@ final class Product_Repository {
 		}
 
 		$image_url     = $image_id ? wp_get_attachment_image_url( $image_id, 'woocommerce_thumbnail' ) : false;
+
+		// A variation image may not have a generated WooCommerce thumbnail yet.
+		// Fall back to the original attachment URL instead of rendering a blank cell.
+		if ( $image_id && ! $image_url ) {
+			$image_url = wp_get_attachment_url( $image_id );
+		}
 		$display_price = $has_valid_price
 			? (float) wc_get_price_to_display( $variation, array( 'price' => (float) $raw_price ) )
 			: 0;
