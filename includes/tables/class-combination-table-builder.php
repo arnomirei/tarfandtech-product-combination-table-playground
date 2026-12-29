@@ -41,12 +41,12 @@ final class Combination_Table_Builder {
 	 * Groups and rows retain WooCommerce's original variation order.
 	 *
 	 * @param int    $product_id           Variable product ID.
-	 * @param string $primary_attribute    Selected attribute taxonomy/name.
+	 * @param int    $primary_attribute_id Selected WooCommerce global attribute ID.
 	 * @param string $secondary_separator Separator used between secondary attributes.
 	 * @return array<string, mixed>
 	 */
-	public function build( $product_id, $primary_attribute, $secondary_separator = ' - ' ) {
-		$attribute_key = $this->normalize_attribute_key( $primary_attribute );
+	public function build( $product_id, $primary_attribute_id, $secondary_separator = ' - ' ) {
+		$attribute_key = $this->normalize_attribute_key( $primary_attribute_id );
 
 		if ( '' === $attribute_key ) {
 			return $this->empty_result();
@@ -161,30 +161,23 @@ final class Combination_Table_Builder {
 	/**
 	 * Normalize a WooCommerce variation attribute key.
 	 *
-	 * @param string $attribute Attribute name or variation attribute key.
+	 * @param int $attribute_id WooCommerce global attribute ID.
 	 * @return string
 	 */
-	private function normalize_attribute_key( $attribute ) {
-		// Preserve Unicode taxonomy names (including Persian slugs); taxonomy identifiers are validated at settings save time.
-		if ( is_numeric( $attribute ) && absint( $attribute ) > 0 && function_exists( 'wc_get_attribute_taxonomies' ) ) {
-			$attribute_id = absint( $attribute );
-			foreach ( wc_get_attribute_taxonomies() as $taxonomy_object ) {
-				if ( $attribute_id === absint( $taxonomy_object->attribute_id ) ) {
-					$attribute = wc_attribute_taxonomy_name( $taxonomy_object->attribute_name );
-					break;
-				}
-			}
-		}
-
-		$attribute = trim( sanitize_text_field( (string) $attribute ) );
-
-		if ( '' === $attribute ) {
+	private function normalize_attribute_key( $attribute_id ) {
+		$attribute_id = absint( $attribute_id );
+		if ( ! $attribute_id || ! function_exists( 'wc_get_attribute_taxonomies' ) ) {
 			return '';
 		}
 
-		return 0 === strpos( $attribute, 'attribute_' ) ? $attribute : 'attribute_' . $attribute;
-	}
+		foreach ( wc_get_attribute_taxonomies() as $taxonomy_object ) {
+			if ( $attribute_id === absint( $taxonomy_object->attribute_id ) ) {
+				return 'attribute_' . wc_attribute_taxonomy_name( $taxonomy_object->attribute_name );
+			}
+		}
 
+		return '';
+	}
 	/**
 	 * Get a human-readable attribute label.
 	 *
