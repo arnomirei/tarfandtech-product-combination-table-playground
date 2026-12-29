@@ -24,7 +24,8 @@ final class Admin {
 	public static function defaults() {
 		return array(
 			'enabled'                    => 1,
-			'primary_attribute'          => '',
+			'primary_attribute_id'       => 0,
+			'primary_attribute'          => '', // Legacy compatibility for existing installations.
 			'table_title'                => __( 'Order combinations', 'tarfandtech-product-combination-table' ),
 			'ordered_table_title'        => __( 'Final order', 'tarfandtech-product-combination-table' ),
 			'add_button_text'            => __( 'Place final order and add to cart', 'tarfandtech-product-combination-table' ),
@@ -142,13 +143,34 @@ final class Admin {
 		$valid_attributes = array();
 		if ( function_exists( 'wc_get_attribute_taxonomies' ) ) {
 			foreach ( wc_get_attribute_taxonomies() as $attribute ) {
-				$valid_attributes[] = wc_attribute_taxonomy_name( $attribute->attribute_name );
+				$valid_attributes[ absint( $attribute->attribute_id ) ] = wc_attribute_taxonomy_name( $attribute->attribute_name );
 			}
 		}
-		$attribute                = isset( $input['primary_attribute'] ) ? trim( sanitize_text_field( wp_unslash( $input['primary_attribute'] ) ) ) : '';
-		$previous_attribute       = isset( $old['primary_attribute'] ) ? $old['primary_attribute'] : '';
-		$valid_previous_attribute = in_array( $previous_attribute, $valid_attributes, true ) ? $previous_attribute : '';
-		$out['primary_attribute'] = ( '' === $attribute || in_array( $attribute, $valid_attributes, true ) ) ? $attribute : $valid_previous_attribute;
+		$submitted_id = isset( $input['primary_attribute_id'] ) ? absint( $input['primary_attribute_id'] ) : 0;
+		$legacy_name  = isset( $input['primary_attribute'] ) ? trim( sanitize_text_field( wp_unslash( $input['primary_attribute'] ) ) ) : '';
+		$previous_id  = isset( $old['primary_attribute_id'] ) ? absint( $old['primary_attribute_id'] ) : 0;
+
+		// Migrate the former taxonomy-string setting to WooCommerce's stable attribute ID.
+		if ( ! $submitted_id && '' !== $legacy_name ) {
+			foreach ( $valid_attributes as $attribute_id => $taxonomy_name ) {
+				if ( $taxonomy_name === $legacy_name ) {
+					$submitted_id = $attribute_id;
+					break;
+				}
+			}
+		}
+		if ( ! $submitted_id && ! empty( $old['primary_attribute'] ) ) {
+			foreach ( $valid_attributes as $attribute_id => $taxonomy_name ) {
+				if ( $taxonomy_name === $old['primary_attribute'] ) {
+					$previous_id = $attribute_id;
+					break;
+				}
+			}
+		}
+		$out['primary_attribute_id'] = isset( $valid_attributes[ $submitted_id ] )
+			? $submitted_id
+			: ( isset( $valid_attributes[ $previous_id ] ) ? $previous_id : 0 );
+		$out['primary_attribute']    = '';
 
 		$boolean_keys = array( 'enabled', 'automatic_display', 'shortcode_enabled', 'show_image', 'show_stock', 'show_primary_attribute', 'advanced_enabled', 'search_enabled', 'filters_enabled', 'filter_in_stock', 'filter_out_of_stock', 'filter_inquiry', 'sorting_enabled', 'counter_enabled' );
 		foreach ( $boolean_keys as $key ) {
@@ -204,12 +226,11 @@ final class Admin {
 		echo '<tr data-ttpct-field-row="' . esc_attr( $key ) . '"><th scope="row"><label for="ttpct-' . esc_attr( $key ) . '">' . esc_html( $label ) . '</label></th><td>';
 		if ( 'checkbox' === $type ) {
 			echo '<input type="checkbox" id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="1" ' . checked( 1, (int) $value, false ) . ' />';
-		} elseif ( 'attribute' === $type ) {
-			echo '<select id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '"><option value="">' . esc_html__( '— Select an attribute —', 'tarfandtech-product-combination-table' ) . '</option>';
+		} elseif ( 'attribute_id' === $type ) {
+			echo '<select id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '"><option value="0">' . esc_html__( '— Select an attribute —', 'tarfandtech-product-combination-table' ) . '</option>';
 			if ( function_exists( 'wc_get_attribute_taxonomies' ) ) {
 				foreach ( wc_get_attribute_taxonomies() as $attribute ) {
-					$taxonomy = wc_attribute_taxonomy_name( $attribute->attribute_name );
-					echo '<option value="' . esc_attr( $taxonomy ) . '" ' . selected( $value, $taxonomy, false ) . '>' . esc_html( $attribute->attribute_label ) . '</option>';
+					echo '<option value="' . esc_attr( $attribute->attribute_id ) . '" ' . selected( (int) $value, (int) $attribute->attribute_id, false ) . '>' . esc_html( $attribute->attribute_label ) . ' (#' . absint( $attribute->attribute_id ) . ')</option>';
 				}
 			}
 			echo '</select>';
@@ -345,7 +366,7 @@ final class Admin {
 									break;
 								default:
 											$this->field( 'enabled', __( 'Enable combination table', 'tarfandtech-product-combination-table' ), 'checkbox' );
-											$this->field( 'primary_attribute', __( 'Primary global attribute', 'tarfandtech-product-combination-table' ), 'attribute', __( 'One global WooCommerce attribute groups variation rows across the store. Persian attribute slugs are supported.', 'tarfandtech-product-combination-table' ) );
+											$this->field( 'primary_attribute_id', __( 'Primary global attribute', 'tarfandtech-product-combination-table' ), 'attribute_id', __( 'One global WooCommerce attribute groups variation rows across the store. Persian attribute slugs are supported.', 'tarfandtech-product-combination-table' ) );
 											$this->field( 'table_title', __( 'Table title', 'tarfandtech-product-combination-table' ) );
 											$this->field( 'inquiry_text', __( 'Inquiry text for zero-price or unavailable variations', 'tarfandtech-product-combination-table' ) );
 										$this->field( 'inquiry_action', __( 'Action when inquiry text is clicked', 'tarfandtech-product-combination-table' ), 'select_inquiry_action' );
