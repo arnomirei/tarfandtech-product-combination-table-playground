@@ -144,8 +144,8 @@ final class Admin {
 				$valid_attributes[ absint( $attribute->attribute_id ) ] = wc_attribute_taxonomy_name( $attribute->attribute_name );
 			}
 		}
-		$submitted_id                 = isset( $input['primary_attribute_id'] ) ? absint( $input['primary_attribute_id'] ) : 0;
-		$out['primary_attribute_id']   = isset( $valid_attributes[ $submitted_id ] ) ? $submitted_id : 0;
+		$submitted_id                = isset( $input['primary_attribute_id'] ) ? absint( $input['primary_attribute_id'] ) : 0;
+		$out['primary_attribute_id'] = isset( $valid_attributes[ $submitted_id ] ) ? $submitted_id : 0;
 
 		$boolean_keys = array( 'enabled', 'automatic_display', 'shortcode_enabled', 'show_image', 'show_stock', 'show_primary_attribute', 'advanced_enabled', 'search_enabled', 'filters_enabled', 'filter_in_stock', 'filter_out_of_stock', 'filter_inquiry', 'sorting_enabled', 'counter_enabled' );
 		foreach ( $boolean_keys as $key ) {
