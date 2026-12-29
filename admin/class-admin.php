@@ -130,14 +130,13 @@ final class Admin {
 	}
 
 	/**
-	 * Sanitize values while preserving canonical Unicode WooCommerce taxonomy names.
+	 * Sanitize settings and validate the selected WooCommerce attribute ID.
 	 *
 	 * @param mixed $input Submitted settings.
 	 * @return array
 	 */
 	public function sanitize_settings( $input ) {
 		$input            = is_array( $input ) ? $input : array();
-		$old              = wp_parse_args( get_option( self::OPTION, array() ), self::defaults() );
 		$out              = self::defaults();
 		$valid_attributes = array();
 		if ( function_exists( 'wc_get_attribute_taxonomies' ) ) {
