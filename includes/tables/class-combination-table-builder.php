@@ -171,7 +171,7 @@ final class Combination_Table_Builder {
 		}
 
 		foreach ( wc_get_attribute_taxonomies() as $taxonomy_object ) {
-			if ( $attribute_id === absint( $taxonomy_object->attribute_id ) ) {
+			if ( absint( $taxonomy_object->attribute_id ) === $attribute_id ) {
 				return 'attribute_' . wc_attribute_taxonomy_name( $taxonomy_object->attribute_name );
 			}
 		}
