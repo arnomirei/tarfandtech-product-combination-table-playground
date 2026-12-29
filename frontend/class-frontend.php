@@ -171,9 +171,7 @@ final class Frontend {
 	 */
 	private function get_primary_attribute() {
 		$settings = $this->get_settings();
-		return isset( $settings['primary_attribute_id'] ) && absint( $settings['primary_attribute_id'] )
-			? absint( $settings['primary_attribute_id'] )
-			: ( isset( $settings['primary_attribute'] ) ? trim( sanitize_text_field( $settings['primary_attribute'] ) ) : '' );
+		return isset( $settings['primary_attribute_id'] ) ? absint( $settings['primary_attribute_id'] ) : 0;
 	}
 
 
