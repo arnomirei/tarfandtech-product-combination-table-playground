@@ -290,8 +290,8 @@ final class Frontend {
 	 * Build grouped table data.
 	 *
 	 * @param int    $product_id Product ID.
-	 * @param int    $primary_attribute_id WooCommerce global attribute ID.
-	 * @param string $separator Secondary attribute separator.
+	 * @param int    $primary_attribute WooCommerce global attribute ID.
+	 * @param string $separator         Secondary attribute separator.
 	 * @return array
 	 */
 	public function get_product_table_data( $product_id, $primary_attribute, $separator = ' - ' ) {
