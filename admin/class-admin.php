@@ -25,7 +25,6 @@ final class Admin {
 		return array(
 			'enabled'                    => 1,
 			'primary_attribute_id'       => 0,
-			'primary_attribute'          => '', // Legacy compatibility for existing installations.
 			'table_title'                => __( 'Order combinations', 'tarfandtech-product-combination-table' ),
 			'ordered_table_title'        => __( 'Final order', 'tarfandtech-product-combination-table' ),
 			'add_button_text'            => __( 'Place final order and add to cart', 'tarfandtech-product-combination-table' ),
@@ -147,30 +146,7 @@ final class Admin {
 			}
 		}
 		$submitted_id = isset( $input['primary_attribute_id'] ) ? absint( $input['primary_attribute_id'] ) : 0;
-		$legacy_name  = isset( $input['primary_attribute'] ) ? trim( sanitize_text_field( wp_unslash( $input['primary_attribute'] ) ) ) : '';
-		$previous_id  = isset( $old['primary_attribute_id'] ) ? absint( $old['primary_attribute_id'] ) : 0;
-
-		// Migrate the former taxonomy-string setting to WooCommerce's stable attribute ID.
-		if ( ! $submitted_id && '' !== $legacy_name ) {
-			foreach ( $valid_attributes as $attribute_id => $taxonomy_name ) {
-				if ( $taxonomy_name === $legacy_name ) {
-					$submitted_id = $attribute_id;
-					break;
-				}
-			}
-		}
-		if ( ! $submitted_id && ! empty( $old['primary_attribute'] ) ) {
-			foreach ( $valid_attributes as $attribute_id => $taxonomy_name ) {
-				if ( $taxonomy_name === $old['primary_attribute'] ) {
-					$previous_id = $attribute_id;
-					break;
-				}
-			}
-		}
-		$out['primary_attribute_id'] = isset( $valid_attributes[ $submitted_id ] )
-			? $submitted_id
-			: ( isset( $valid_attributes[ $previous_id ] ) ? $previous_id : 0 );
-		$out['primary_attribute']    = '';
+		$out['primary_attribute_id'] = isset( $valid_attributes[ $submitted_id ] ) ? $submitted_id : 0;
 
 		$boolean_keys = array( 'enabled', 'automatic_display', 'shortcode_enabled', 'show_image', 'show_stock', 'show_primary_attribute', 'advanced_enabled', 'search_enabled', 'filters_enabled', 'filter_in_stock', 'filter_out_of_stock', 'filter_inquiry', 'sorting_enabled', 'counter_enabled' );
 		foreach ( $boolean_keys as $key ) {
