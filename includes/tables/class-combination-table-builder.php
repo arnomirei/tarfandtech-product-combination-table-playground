@@ -64,9 +64,10 @@ final class Combination_Table_Builder {
 			// both forms so custom integrations returning unprefixed keys still match.
 			$variation_attributes = array();
 			foreach ( $attributes as $key => $value ) {
-				$normalized_key                          = 0 === strpos( (string) $key, 'attribute_' )
-					? (string) $key
-					: 'attribute_' . (string) $key;
+				$decoded_key                             = rawurldecode( (string) $key );
+				$normalized_key                          = 0 === strpos( $decoded_key, 'attribute_' )
+					? $decoded_key
+					: 'attribute_' . $decoded_key;
 				$variation_attributes[ $normalized_key ] = $value;
 			}
 
@@ -124,9 +125,10 @@ final class Combination_Table_Builder {
 			: array();
 		$attributes        = array();
 		foreach ( $source_attributes as $key => $value ) {
-			$normalized_key                = 0 === strpos( (string) $key, 'attribute_' )
-				? (string) $key
-				: 'attribute_' . (string) $key;
+			$decoded_key                   = rawurldecode( (string) $key );
+			$normalized_key                = 0 === strpos( $decoded_key, 'attribute_' )
+				? $decoded_key
+				: 'attribute_' . $decoded_key;
 			$attributes[ $normalized_key ] = $value;
 		}
 		$secondary_values  = array();
@@ -164,6 +166,16 @@ final class Combination_Table_Builder {
 	 */
 	private function normalize_attribute_key( $attribute ) {
 		// Preserve Unicode taxonomy names (including Persian slugs); taxonomy identifiers are validated at settings save time.
+		if ( is_numeric( $attribute ) && absint( $attribute ) > 0 && function_exists( 'wc_get_attribute_taxonomies' ) ) {
+			$attribute_id = absint( $attribute );
+			foreach ( wc_get_attribute_taxonomies() as $taxonomy_object ) {
+				if ( $attribute_id === absint( $taxonomy_object->attribute_id ) ) {
+					$attribute = wc_attribute_taxonomy_name( $taxonomy_object->attribute_name );
+					break;
+				}
+			}
+		}
+
 		$attribute = trim( sanitize_text_field( (string) $attribute ) );
 
 		if ( '' === $attribute ) {
