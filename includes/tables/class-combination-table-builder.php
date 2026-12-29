@@ -64,7 +64,7 @@ final class Combination_Table_Builder {
 			// both forms so custom integrations returning unprefixed keys still match.
 			$variation_attributes = array();
 			foreach ( $attributes as $key => $value ) {
-				$decoded_key                             = rawurldecode( (string) $key );
+				$decoded_key                             = (string) $key;
 				$normalized_key                          = 0 === strpos( $decoded_key, 'attribute_' )
 					? $decoded_key
 					: 'attribute_' . $decoded_key;
@@ -115,7 +115,7 @@ final class Combination_Table_Builder {
 	 * Prepare a display-ready row without discarding the normalized source data.
 	 *
 	 * @param array  $variation           Normalized variation.
-	 * @param string $primary_attribute  Primary attribute key.
+	 * @param string $primary_attribute  Canonical WooCommerce variation attribute key.
 	 * @param string $separator          Secondary attribute separator.
 	 * @return array<string, mixed>
 	 */
