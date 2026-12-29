@@ -167,7 +167,7 @@ final class Frontend {
 	/**
 	 * Get the configured store-wide primary attribute.
 	 *
-	 * @return string
+	 * @return int
 	 */
 	private function get_primary_attribute() {
 		$settings = $this->get_settings();
@@ -290,7 +290,7 @@ final class Frontend {
 	 * Build grouped table data.
 	 *
 	 * @param int    $product_id Product ID.
-	 * @param string $primary_attribute Attribute key.
+	 * @param int    $primary_attribute_id WooCommerce global attribute ID.
 	 * @param string $separator Secondary attribute separator.
 	 * @return array
 	 */
