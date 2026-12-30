@@ -551,3 +551,30 @@ msgstr ""
 msgid "Short heading: line total"
 msgstr ""
 
+msgid "Full heading: row number"
+msgstr ""
+
+msgid "Full heading: combination"
+msgstr ""
+
+msgid "Full heading: primary attribute"
+msgstr ""
+
+msgid "Full heading: image"
+msgstr ""
+
+msgid "Full heading: unit price"
+msgstr ""
+
+msgid "Full heading: stock"
+msgstr ""
+
+msgid "Full heading: quantity"
+msgstr ""
+
+msgid "Full heading: line total"
+msgstr ""
+
+msgid "Column headings"
+msgstr ""
+
