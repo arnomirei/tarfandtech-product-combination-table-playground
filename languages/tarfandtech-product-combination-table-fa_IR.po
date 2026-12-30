@@ -248,29 +248,11 @@ msgstr "متن استعلام برای متغیرهای بدون قیمت یا �
 msgid "Invalid cart request identifier."
 msgstr "شناسه درخواست سبد خرید نامعتبر است."
 
-msgid "Invalid quantity data."
-msgstr "اطلاعات تعداد نامعتبر است."
-
-msgid "Invalid quantity value. Please correct the selected quantities."
-msgstr "مقدار تعداد نامعتبر است. تعدادهای انتخاب‌شده را اصلاح کنید."
-
 msgid "Line total"
 msgstr "جمع ردیف"
 
 msgid "Match active theme"
 msgstr "هماهنگ با پوسته فعال"
-
-msgid "Maximum order quantity is %s."
-msgstr "حداکثر تعداد سفارش %s است."
-
-msgid "Minimum order quantity is %s."
-msgstr "حداقل تعداد سفارش %s است."
-
-msgid "Minimum rows before search, filters and sorting are shown"
-msgstr "حداقل تعداد ردیف‌ها برای نمایش جست‌وجو، فیلترها و مرتب‌سازی"
-
-msgid "No combinations have been selected yet."
-msgstr "هنوز ترکیبی انتخاب نشده است."
 
 msgid "No."
 msgstr "ردیف"
