@@ -48,18 +48,6 @@ final class Combination_Table_Builder {
 	public function build( $product_id, $primary_attribute_id, $secondary_separator = ' - ' ) {
 		$attribute_key = $this->normalize_attribute_key( $primary_attribute_id );
 
-		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-			error_log( '[TTPCT MATCH] Selected attribute ID: ' . absint( $primary_attribute_id ) );
-			error_log( '[TTPCT MATCH] Normalized attribute key: ' . ( '' === $attribute_key ? '(empty)' : $attribute_key ) );
-			if ( function_exists( 'wc_get_attribute_taxonomies' ) ) {
-				foreach ( wc_get_attribute_taxonomies() as $taxonomy_object ) {
-					if ( absint( $taxonomy_object->attribute_id ) === absint( $primary_attribute_id ) ) {
-						error_log( '[TTPCT MATCH] Attribute mapping: ID=' . absint( $taxonomy_object->attribute_id ) . '; name=' . $taxonomy_object->attribute_name . '; taxonomy=' . wc_attribute_taxonomy_name( $taxonomy_object->attribute_name ) );
-					}
-				}
-			}
-		}
-
 		if ( '' === $attribute_key ) {
 			return $this->empty_result();
 		}
@@ -75,11 +63,6 @@ final class Combination_Table_Builder {
 			// WooCommerce normally prefixes variation keys with "attribute_". Normalize
 			// both forms so custom integrations returning unprefixed keys still match.
 			$variation_attributes = $this->normalize_variation_attributes( $attributes );
-
-			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				error_log( '[TTPCT MATCH] Variation ' . absint( $variation['id'] ?? 0 ) . ' keys: ' . implode( ', ', array_keys( $variation_attributes ) ) );
-				error_log( '[TTPCT MATCH] Variation ' . absint( $variation['id'] ?? 0 ) . ' primary key match: ' . ( array_key_exists( $attribute_key, $variation_attributes ) ? 'YES' : 'NO' ) );
-			}
 
 			if ( ! array_key_exists( $attribute_key, $variation_attributes ) ) {
 				continue;
@@ -133,7 +116,7 @@ final class Combination_Table_Builder {
 		$source_attributes = isset( $variation['attributes'] ) && is_array( $variation['attributes'] )
 			? $variation['attributes']
 			: array();
-		$attributes = $this->normalize_variation_attributes( $source_attributes );
+		$attributes        = $this->normalize_variation_attributes( $source_attributes );
 		$secondary_values  = array();
 		$secondary_details = array();
 
