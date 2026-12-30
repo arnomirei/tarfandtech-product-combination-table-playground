@@ -205,7 +205,7 @@ final class Admin {
 			echo '<select id="ttpct-' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '"><option value="0">' . esc_html__( '— Select an attribute —', 'tarfandtech-product-combination-table' ) . '</option>';
 			if ( function_exists( 'wc_get_attribute_taxonomies' ) ) {
 				foreach ( wc_get_attribute_taxonomies() as $attribute ) {
-					echo '<option value="' . esc_attr( $attribute->attribute_id ) . '" ' . selected( (int) $value, (int) $attribute->attribute_id, false ) . '>' . esc_html( $attribute->attribute_label ) . ' (#' . absint( $attribute->attribute_id ) . ')</option>';
+					echo '<option value="' . esc_attr( $attribute->attribute_id ) . '" ' . selected( (int) $value, (int) $attribute->attribute_id, false ) . '>' . esc_html( $attribute->attribute_label )</option>';
 				}
 			}
 			echo '</select>';
