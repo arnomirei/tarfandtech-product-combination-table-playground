@@ -216,17 +216,26 @@ final class Combination_Table_Builder {
 			return __( 'Any value', 'tarfandtech-product-combination-table' );
 		}
 
-		$taxonomy = preg_replace( '/^attribute_/', '', $attribute_key );
+		$taxonomy      = preg_replace( '/^attribute_/', '', $attribute_key );
+		$decoded_value = rawurldecode( $value );
 
 		if ( taxonomy_exists( $taxonomy ) ) {
+			// Depending on how the attribute/term was created, WooCommerce may store
+			// a percent-encoded Persian slug or its decoded Unicode equivalent.
 			$term = get_term_by( 'slug', $value, $taxonomy );
+
+			if ( ( ! $term || is_wp_error( $term ) ) && $decoded_value !== $value ) {
+				$term = get_term_by( 'slug', $decoded_value, $taxonomy );
+			}
 
 			if ( $term && ! is_wp_error( $term ) ) {
 				return $term->name;
 			}
 		}
 
-		return $value;
+		// Never expose URL-encoded text to customers if a term lookup cannot
+		// resolve it; show the readable Unicode value as a safe fallback.
+		return $decoded_value;
 	}
 
 	/**
