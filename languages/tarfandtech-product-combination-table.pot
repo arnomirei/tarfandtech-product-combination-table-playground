@@ -261,7 +261,7 @@ msgstr ""
 msgid "Minimum order quantity is %s."
 msgstr ""
 
-msgid "Minimum rows before search is shown"
+msgid "Minimum rows before search, filters and sorting are shown"
 msgstr ""
 
 msgid "No combinations have been selected yet."
@@ -502,5 +502,52 @@ msgid "Your quantities have been saved."
 msgstr ""
 
 msgid "Your session has expired. Please refresh the page."
+msgstr ""
+msgid "#"
+msgstr ""
+
+msgid "Item"
+msgstr ""
+
+msgid "Attr."
+msgstr ""
+
+msgid "Img"
+msgstr ""
+
+msgid "Price"
+msgstr ""
+
+msgid "Stock"
+msgstr ""
+
+msgid "Qty"
+msgstr ""
+
+msgid "Total"
+msgstr ""
+
+msgid "Short heading: row number"
+msgstr ""
+
+msgid "Short heading: combination"
+msgstr ""
+
+msgid "Short heading: primary attribute"
+msgstr ""
+
+msgid "Short heading: image"
+msgstr ""
+
+msgid "Short heading: unit price"
+msgstr ""
+
+msgid "Short heading: stock"
+msgstr ""
+
+msgid "Short heading: quantity"
+msgstr ""
+
+msgid "Short heading: line total"
 msgstr ""
 
