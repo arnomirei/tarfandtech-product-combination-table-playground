@@ -65,6 +65,14 @@ final class Admin {
 			'status_cart_text'           => __( 'Adding combinations to cart…', 'tarfandtech-product-combination-table' ),
 			'status_cart_error_text'     => __( 'Could not add the selected combinations.', 'tarfandtech-product-combination-table' ),
 			'cart_link_text'             => __( 'View cart', 'tarfandtech-product-combination-table' ),
+			'column_full_number'         => __( 'No.', 'tarfandtech-product-combination-table' ),
+			'column_full_combination'    => __( 'Combination', 'tarfandtech-product-combination-table' ),
+			'column_full_primary'        => __( 'Primary attribute', 'tarfandtech-product-combination-table' ),
+			'column_full_image'          => __( 'Image', 'tarfandtech-product-combination-table' ),
+			'column_full_price'          => __( 'Unit price', 'tarfandtech-product-combination-table' ),
+			'column_full_stock'          => __( 'Stock quantity', 'tarfandtech-product-combination-table' ),
+			'column_full_quantity'       => __( 'Quantity', 'tarfandtech-product-combination-table' ),
+			'column_full_total'          => __( 'Line total', 'tarfandtech-product-combination-table' ),
 			'column_short_number'        => __( '#', 'tarfandtech-product-combination-table' ),
 			'column_short_combination'   => __( 'Item', 'tarfandtech-product-combination-table' ),
 			'column_short_primary'       => __( 'Attr.', 'tarfandtech-product-combination-table' ),
@@ -159,7 +167,7 @@ final class Admin {
 		foreach ( $boolean_keys as $key ) {
 			$out[ $key ] = ! empty( $input[ $key ] ) ? 1 : 0;
 		}
-		$text_keys = array( 'table_title', 'ordered_table_title', 'add_button_text', 'inquiry_text', 'advanced_option_text', 'show_ordered_values_text', 'hide_ordered_values_text', 'confirm_values_text', 'no_ordered_values_text', 'clear_quantities_text', 'clear_confirm_text', 'show_more_text', 'show_less_text', 'search_placeholder', 'filter_label', 'sort_label', 'status_saved_text', 'status_saving_text', 'status_cart_text', 'status_cart_error_text', 'cart_link_text', 'column_short_number', 'column_short_combination', 'column_short_primary', 'column_short_image', 'column_short_price', 'column_short_stock', 'column_short_quantity', 'column_short_total' );
+		$text_keys = array( 'table_title', 'ordered_table_title', 'add_button_text', 'inquiry_text', 'advanced_option_text', 'show_ordered_values_text', 'hide_ordered_values_text', 'confirm_values_text', 'no_ordered_values_text', 'clear_quantities_text', 'clear_confirm_text', 'show_more_text', 'show_less_text', 'search_placeholder', 'filter_label', 'sort_label', 'status_saved_text', 'status_saving_text', 'status_cart_text', 'status_cart_error_text', 'cart_link_text', 'column_full_number', 'column_full_combination', 'column_full_primary', 'column_full_image', 'column_full_price', 'column_full_stock', 'column_full_quantity', 'column_full_total', 'column_short_number', 'column_short_combination', 'column_short_primary', 'column_short_image', 'column_short_price', 'column_short_stock', 'column_short_quantity', 'column_short_total' );
 		foreach ( $text_keys as $key ) {
 			$value       = isset( $input[ $key ] ) ? sanitize_text_field( wp_unslash( $input[ $key ] ) ) : '';
 			$out[ $key ] = '' !== $value ? $value : self::defaults()[ $key ];
@@ -276,6 +284,7 @@ final class Admin {
 		$tabs   = array(
 			'general'    => __( 'General', 'tarfandtech-product-combination-table' ),
 			'advanced'   => __( 'Advanced ordering', 'tarfandtech-product-combination-table' ),
+			'headings'   => __( 'Column headings', 'tarfandtech-product-combination-table' ),
 			'display'    => __( 'Display & behavior', 'tarfandtech-product-combination-table' ),
 			'appearance' => __( 'Appearance', 'tarfandtech-product-combination-table' ),
 			'help'       => __( 'Help & information', 'tarfandtech-product-combination-table' ),
@@ -321,14 +330,6 @@ final class Admin {
 									$this->field( 'inquiry_rows_per_group', __( 'Initial inquiry rows per group (0 to disable)', 'tarfandtech-product-combination-table' ), 'number_zero' );
 									$this->field( 'search_enabled', __( 'Enable table search', 'tarfandtech-product-combination-table' ), 'checkbox' );
 									$this->field( 'search_min_rows', __( 'Minimum rows before search, filters and sorting are shown', 'tarfandtech-product-combination-table' ), 'number' );
-									$this->field( 'column_short_number', __( 'Short heading: row number', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_short_combination', __( 'Short heading: combination', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_short_primary', __( 'Short heading: primary attribute', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_short_image', __( 'Short heading: image', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_short_price', __( 'Short heading: unit price', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_short_stock', __( 'Short heading: stock', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_short_quantity', __( 'Short heading: quantity', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_short_total', __( 'Short heading: line total', 'tarfandtech-product-combination-table' ) );
 									$this->field( 'filters_enabled', __( 'Enable filters', 'tarfandtech-product-combination-table' ), 'checkbox' );
 									$this->field( 'filter_in_stock', __( 'Allow in-stock filter', 'tarfandtech-product-combination-table' ), 'checkbox' );
 									$this->field( 'filter_out_of_stock', __( 'Allow out-of-stock filter', 'tarfandtech-product-combination-table' ), 'checkbox' );
@@ -340,6 +341,24 @@ final class Admin {
 									$this->field( 'sort_label', __( 'Sort label', 'tarfandtech-product-combination-table' ) );
 									$this->field( 'show_more_text', __( 'Show more text', 'tarfandtech-product-combination-table' ) );
 									$this->field( 'show_less_text', __( 'Show less text', 'tarfandtech-product-combination-table' ) );
+									break;
+								case 'headings':
+									$this->field( 'column_full_number', __( 'Full heading: row number', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'column_short_number', __( 'Short heading: row number', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'column_full_combination', __( 'Full heading: combination', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'column_short_combination', __( 'Short heading: combination', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'column_full_primary', __( 'Full heading: primary attribute', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'column_short_primary', __( 'Short heading: primary attribute', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'column_full_image', __( 'Full heading: image', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'column_short_image', __( 'Short heading: image', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'column_full_price', __( 'Full heading: unit price', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'column_short_price', __( 'Short heading: unit price', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'column_full_stock', __( 'Full heading: stock', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'column_short_stock', __( 'Short heading: stock', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'column_full_quantity', __( 'Full heading: quantity', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'column_short_quantity', __( 'Short heading: quantity', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'column_full_total', __( 'Full heading: line total', 'tarfandtech-product-combination-table' ) );
+									$this->field( 'column_short_total', __( 'Short heading: line total', 'tarfandtech-product-combination-table' ) );
 									break;
 								case 'appearance':
 									$this->field( 'appearance_mode', __( 'Appearance mode', 'tarfandtech-product-combination-table' ), 'select_appearance' );
