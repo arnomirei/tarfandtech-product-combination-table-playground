@@ -266,8 +266,8 @@ msgstr "حداکثر تعداد سفارش %s است."
 msgid "Minimum order quantity is %s."
 msgstr "حداقل تعداد سفارش %s است."
 
-msgid "Minimum rows before search is shown"
-msgstr "حداقل تعداد ردیف‌ها برای نمایش جست‌وجو"
+msgid "Minimum rows before search, filters and sorting are shown"
+msgstr "حداقل تعداد ردیف‌ها برای نمایش جست‌وجو، فیلترها و مرتب‌سازی"
 
 msgid "No combinations have been selected yet."
 msgstr "هنوز ترکیبی انتخاب نشده است."
@@ -508,4 +508,51 @@ msgstr "تعدادهای شما ذخیره شدند."
 
 msgid "Your session has expired. Please refresh the page."
 msgstr "نشست شما منقضی شده است. لطفاً صفحه را تازه‌سازی کنید."
+msgid "#"
+msgstr "#"
+
+msgid "Item"
+msgstr "مورد"
+
+msgid "Attr."
+msgstr "ویژگی"
+
+msgid "Img"
+msgstr "تصویر"
+
+msgid "Price"
+msgstr "قیمت"
+
+msgid "Stock"
+msgstr "موجودی"
+
+msgid "Qty"
+msgstr "تعداد"
+
+msgid "Total"
+msgstr "جمع"
+
+msgid "Short heading: row number"
+msgstr "عنوان کوتاه: شماره ردیف"
+
+msgid "Short heading: combination"
+msgstr "عنوان کوتاه: ترکیب"
+
+msgid "Short heading: primary attribute"
+msgstr "عنوان کوتاه: ویژگی اصلی"
+
+msgid "Short heading: image"
+msgstr "عنوان کوتاه: تصویر"
+
+msgid "Short heading: unit price"
+msgstr "عنوان کوتاه: قیمت واحد"
+
+msgid "Short heading: stock"
+msgstr "عنوان کوتاه: موجودی"
+
+msgid "Short heading: quantity"
+msgstr "عنوان کوتاه: تعداد"
+
+msgid "Short heading: line total"
+msgstr "عنوان کوتاه: جمع ردیف"
 
