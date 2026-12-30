@@ -72,7 +72,6 @@ final class Combination_Table_Renderer {
 				'inquiry_url'                => '',
 				'inquiry_phone'              => '',
 				'custom_border_radius'       => 4,
-				'search_min_rows'            => 10,
 				'column_short_number'        => __( '#', 'tarfandtech-product-combination-table' ),
 				'column_short_combination'   => __( 'Item', 'tarfandtech-product-combination-table' ),
 				'column_short_primary'       => __( 'Attr.', 'tarfandtech-product-combination-table' ),
