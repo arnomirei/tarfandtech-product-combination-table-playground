@@ -138,7 +138,7 @@ final class Combination_Table_Builder {
 		$variation['secondary_attributes'] = $secondary_details;
 		$variation['combination_title']    = implode( $separator, $secondary_values );
 		$variation['primary_attribute']    = isset( $attributes[ $primary_attribute ] )
-			? (string) $attributes[ $primary_attribute ]
+			? $this->get_attribute_value_label( $primary_attribute, (string) $attributes[ $primary_attribute ] )
 			: '';
 
 		return $variation;
