@@ -276,13 +276,13 @@ final class Admin {
 		$settings = $this->settings();
 		?>
 		<div class="ttpct-heading-grid" style="max-width:1000px;">
-			<div class="ttpct-heading-grid__header" style="display:grid;grid-template-columns:minmax(180px,1.2fr) minmax(180px,1fr) minmax(180px,1fr);gap:16px;padding:12px 14px;background:#f0f0f1;font-weight:600;">
+			<div class="ttpct-heading-grid__header" style="display:grid;grid-template-columns:minmax(0,0.5fr) minmax(0,1fr) minmax(0,0.5fr);gap:16px;padding:12px 14px;background:#f0f0f1;font-weight:600;text-align:center;">
 				<span><?php esc_html_e( 'Header title', 'tarfandtech-product-combination-table' ); ?></span>
 				<span><?php esc_html_e( 'Full title', 'tarfandtech-product-combination-table' ); ?></span>
 				<span><?php esc_html_e( 'Short title', 'tarfandtech-product-combination-table' ); ?></span>
 			</div>
 			<?php foreach ( $columns as $key => $label ) : ?>
-				<div class="ttpct-heading-grid__row" style="display:grid;grid-template-columns:minmax(180px,1.2fr) minmax(180px,1fr) minmax(180px,1fr);gap:16px;align-items:center;padding:12px 14px;border-bottom:1px solid #dcdcde;">
+				<div class="ttpct-heading-grid__row" style="display:grid;grid-template-columns:minmax(0,0.5fr) minmax(0,1fr) minmax(0,0.5fr);gap:16px;align-items:center;padding:12px 14px;border-bottom:1px solid #dcdcde;">
 					<strong><?php echo esc_html( $label ); ?></strong>
 					<label class="screen-reader-text" for="ttpct-column-full-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( sprintf( __( 'Full title for %s', 'tarfandtech-product-combination-table' ), $label ) ); ?></label>
 					<input class="regular-text" type="text" id="ttpct-column-full-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION . '[column_full_' . $key . ']' ); ?>" value="<?php echo esc_attr( $settings[ 'column_full_' . $key ] ); ?>" />
@@ -292,6 +292,7 @@ final class Admin {
 			<?php endforeach; ?>
 		</div>
 		<style>
+			.ttpct-heading-grid__row input { width:100%;max-width:100%;min-width:0;box-sizing:border-box; }
 			@media (max-width: 782px) {
 				.ttpct-heading-grid__header,
 				.ttpct-heading-grid__row { grid-template-columns: minmax(0,1fr) !important; }
