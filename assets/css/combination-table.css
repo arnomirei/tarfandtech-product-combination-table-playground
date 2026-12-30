@@ -192,3 +192,20 @@
 .ttpct .ttpct__table thead th{
 	font-size:.9em;
 }
+
+
+/* Inherit typography from the active theme instead of imposing a plugin font. */
+.ttpct,
+.ttpct button,
+.ttpct input,
+.ttpct select,
+.ttpct textarea,
+.ttpct table{
+	font-family:inherit;
+}
+.ttpct .ttpct__heading-full{display:inline;}
+.ttpct .ttpct__heading-short{display:none;}
+@media(max-width:600px){
+	.ttpct .ttpct__heading-full{display:none;}
+	.ttpct .ttpct__heading-short{display:inline;}
+}
