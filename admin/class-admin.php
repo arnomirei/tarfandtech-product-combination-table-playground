@@ -256,6 +256,52 @@ final class Admin {
 		echo '</td></tr>';
 	}
 
+
+	/**
+	 * Render editable column headings in a table-free three-column layout.
+	 *
+	 * @return void
+	 */
+	private function render_heading_settings() {
+		$columns = array(
+			'number'      => __( 'Row number', 'tarfandtech-product-combination-table' ),
+			'combination' => __( 'Combination', 'tarfandtech-product-combination-table' ),
+			'primary'     => __( 'Primary attribute', 'tarfandtech-product-combination-table' ),
+			'image'       => __( 'Image', 'tarfandtech-product-combination-table' ),
+			'price'       => __( 'Unit price', 'tarfandtech-product-combination-table' ),
+			'stock'       => __( 'Stock', 'tarfandtech-product-combination-table' ),
+			'quantity'    => __( 'Quantity', 'tarfandtech-product-combination-table' ),
+			'total'       => __( 'Line total', 'tarfandtech-product-combination-table' ),
+		);
+		$settings = $this->settings();
+		?>
+		<div class="ttpct-heading-grid" style="max-width:1000px;">
+			<div class="ttpct-heading-grid__header" style="display:grid;grid-template-columns:minmax(180px,1.2fr) minmax(180px,1fr) minmax(180px,1fr);gap:16px;padding:12px 14px;background:#f0f0f1;font-weight:600;">
+				<span><?php esc_html_e( 'Header title', 'tarfandtech-product-combination-table' ); ?></span>
+				<span><?php esc_html_e( 'Full title', 'tarfandtech-product-combination-table' ); ?></span>
+				<span><?php esc_html_e( 'Short title', 'tarfandtech-product-combination-table' ); ?></span>
+			</div>
+			<?php foreach ( $columns as $key => $label ) : ?>
+				<div class="ttpct-heading-grid__row" style="display:grid;grid-template-columns:minmax(180px,1.2fr) minmax(180px,1fr) minmax(180px,1fr);gap:16px;align-items:center;padding:12px 14px;border-bottom:1px solid #dcdcde;">
+					<strong><?php echo esc_html( $label ); ?></strong>
+					<label class="screen-reader-text" for="ttpct-column-full-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( sprintf( __( 'Full title for %s', 'tarfandtech-product-combination-table' ), $label ) ); ?></label>
+					<input class="regular-text" type="text" id="ttpct-column-full-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION . '[column_full_' . $key . ']' ); ?>" value="<?php echo esc_attr( $settings[ 'column_full_' . $key ] ); ?>" />
+					<label class="screen-reader-text" for="ttpct-column-short-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( sprintf( __( 'Short title for %s', 'tarfandtech-product-combination-table' ), $label ) ); ?></label>
+					<input class="regular-text" type="text" id="ttpct-column-short-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION . '[column_short_' . $key . ']' ); ?>" value="<?php echo esc_attr( $settings[ 'column_short_' . $key ] ); ?>" />
+				</div>
+			<?php endforeach; ?>
+		</div>
+		<style>
+			@media (max-width: 782px) {
+				.ttpct-heading-grid__header,
+				.ttpct-heading-grid__row { grid-template-columns: minmax(0,1fr) !important; }
+				.ttpct-heading-grid__header span:not(:first-child) { display:none; }
+				.ttpct-heading-grid__row input { width:100%;max-width:none; }
+			}
+		</style>
+		<?php
+	}
+
 	/**
 	 * Build the URL for a settings tab.
 	 *
@@ -302,7 +348,9 @@ final class Admin {
 				</nav>
 				<?php foreach ( $tabs as $key => $label ) : ?>
 					<section id="ttpct-panel-<?php echo esc_attr( $key ); ?>" class="ttpct-admin-panel" role="tabpanel" aria-labelledby="ttpct-tab-<?php echo esc_attr( $key ); ?>" data-ttpct-admin-panel="<?php echo esc_attr( $key ); ?>" <?php echo $active === $key ? '' : 'hidden'; ?>>
-						<?php if ( 'help' !== $key ) : ?>
+						<?php if ( 'headings' === $key ) : ?>
+							<?php $this->render_heading_settings(); ?>
+						<?php elseif ( 'help' !== $key ) : ?>
 							<table class="form-table"><tbody>
 							<?php
 							switch ( $key ) {
@@ -341,24 +389,6 @@ final class Admin {
 									$this->field( 'sort_label', __( 'Sort label', 'tarfandtech-product-combination-table' ) );
 									$this->field( 'show_more_text', __( 'Show more text', 'tarfandtech-product-combination-table' ) );
 									$this->field( 'show_less_text', __( 'Show less text', 'tarfandtech-product-combination-table' ) );
-									break;
-								case 'headings':
-									$this->field( 'column_full_number', __( 'Full heading: row number', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_short_number', __( 'Short heading: row number', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_full_combination', __( 'Full heading: combination', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_short_combination', __( 'Short heading: combination', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_full_primary', __( 'Full heading: primary attribute', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_short_primary', __( 'Short heading: primary attribute', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_full_image', __( 'Full heading: image', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_short_image', __( 'Short heading: image', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_full_price', __( 'Full heading: unit price', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_short_price', __( 'Short heading: unit price', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_full_stock', __( 'Full heading: stock', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_short_stock', __( 'Short heading: stock', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_full_quantity', __( 'Full heading: quantity', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_short_quantity', __( 'Short heading: quantity', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_full_total', __( 'Full heading: line total', 'tarfandtech-product-combination-table' ) );
-									$this->field( 'column_short_total', __( 'Short heading: line total', 'tarfandtech-product-combination-table' ) );
 									break;
 								case 'appearance':
 									$this->field( 'appearance_mode', __( 'Appearance mode', 'tarfandtech-product-combination-table' ), 'select_appearance' );
