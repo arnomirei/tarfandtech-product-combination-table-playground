@@ -183,7 +183,7 @@ final class Admin {
 		foreach ( array( 'custom_table_color', 'custom_header_background', 'custom_button_background', 'custom_button_text_color', 'table_header_text_color', 'table_row_odd_background', 'table_row_even_background', 'table_row_hover_background', 'inquiry_row_background', 'inquiry_text_color' ) as $key ) {
 			$out[ $key ] = isset( $input[ $key ] ) ? sanitize_hex_color( $input[ $key ] ) : self::defaults()[ $key ];
 			if ( ! $out[ $key ] ) {
-				$out[ $key ]  = self::defaults()[ $key ];
+				$out[ $key ] = self::defaults()[ $key ];
 			}
 		}
 		$out['inquiry_action']       = isset( $input['inquiry_action'] ) && in_array( $input['inquiry_action'], array( 'none', 'page', 'phone' ), true ) ? $input['inquiry_action'] : 'none';
@@ -264,7 +264,7 @@ final class Admin {
 	 * @return void
 	 */
 	private function render_heading_settings() {
-		$columns = array(
+		$columns  = array(
 			'number'      => __( 'Row number', 'tarfandtech-product-combination-table' ),
 			'combination' => __( 'Combination', 'tarfandtech-product-combination-table' ),
 			'primary'     => __( 'Primary attribute', 'tarfandtech-product-combination-table' ),
