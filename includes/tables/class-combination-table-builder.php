@@ -74,14 +74,7 @@ final class Combination_Table_Builder {
 
 			// WooCommerce normally prefixes variation keys with "attribute_". Normalize
 			// both forms so custom integrations returning unprefixed keys still match.
-			$variation_attributes = array();
-			foreach ( $attributes as $key => $value ) {
-				$decoded_key                             = (string) $key;
-				$normalized_key                          = 0 === strpos( $decoded_key, 'attribute_' )
-					? $decoded_key
-					: 'attribute_' . $decoded_key;
-				$variation_attributes[ $normalized_key ] = $value;
-			}
+			$variation_attributes = $this->normalize_variation_attributes( $attributes );
 
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 				error_log( '[TTPCT MATCH] Variation ' . absint( $variation['id'] ?? 0 ) . ' keys: ' . implode( ', ', array_keys( $variation_attributes ) ) );
@@ -140,14 +133,7 @@ final class Combination_Table_Builder {
 		$source_attributes = isset( $variation['attributes'] ) && is_array( $variation['attributes'] )
 			? $variation['attributes']
 			: array();
-		$attributes        = array();
-		foreach ( $source_attributes as $key => $value ) {
-			$decoded_key                   = rawurldecode( (string) $key );
-			$normalized_key                = 0 === strpos( $decoded_key, 'attribute_' )
-				? $decoded_key
-				: 'attribute_' . $decoded_key;
-			$attributes[ $normalized_key ] = $value;
-		}
+		$attributes = $this->normalize_variation_attributes( $source_attributes );
 		$secondary_values  = array();
 		$secondary_details = array();
 
@@ -173,6 +159,30 @@ final class Combination_Table_Builder {
 			: '';
 
 		return $variation;
+	}
+
+	/**
+	 * Normalize variation attribute keys consistently across grouping and row preparation.
+	 *
+	 * WooCommerce may URL-encode non-ASCII taxonomy names in variation data.
+	 * Decode keys only; keep stored term slugs unchanged for taxonomy lookups.
+	 *
+	 * @param array<string, string> $attributes Raw variation attributes.
+	 * @return array<string, string>
+	 */
+	private function normalize_variation_attributes( $attributes ) {
+		$normalized = array();
+
+		foreach ( $attributes as $key => $value ) {
+			$decoded_key    = rawurldecode( (string) $key );
+			$normalized_key = 0 === strpos( $decoded_key, 'attribute_' )
+				? $decoded_key
+				: 'attribute_' . $decoded_key;
+
+			$normalized[ $normalized_key ] = $value;
+		}
+
+		return $normalized;
 	}
 
 	/**
