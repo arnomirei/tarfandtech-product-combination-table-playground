@@ -556,3 +556,30 @@ msgstr "عنوان کوتاه: تعداد"
 msgid "Short heading: line total"
 msgstr "عنوان کوتاه: جمع ردیف"
 
+msgid "Full heading: row number"
+msgstr "عنوان کامل: شماره ردیف"
+
+msgid "Full heading: combination"
+msgstr "عنوان کامل: ترکیب"
+
+msgid "Full heading: primary attribute"
+msgstr "عنوان کامل: ویژگی اصلی"
+
+msgid "Full heading: image"
+msgstr "عنوان کامل: تصویر"
+
+msgid "Full heading: unit price"
+msgstr "عنوان کامل: قیمت واحد"
+
+msgid "Full heading: stock"
+msgstr "عنوان کامل: موجودی"
+
+msgid "Full heading: quantity"
+msgstr "عنوان کامل: تعداد"
+
+msgid "Full heading: line total"
+msgstr "عنوان کامل: جمع ردیف"
+
+msgid "Column headings"
+msgstr "عنوان ستون‌ها"
+
