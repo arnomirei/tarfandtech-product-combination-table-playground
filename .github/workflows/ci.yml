@@ -5,7 +5,7 @@ permissions:
 
 on:
   push:
-    branches: [main, release-preparation]
+    branches: [main, release-preparation, 'feature/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
