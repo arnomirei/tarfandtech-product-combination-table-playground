@@ -72,6 +72,14 @@ final class Combination_Table_Renderer {
 				'inquiry_url'                => '',
 				'inquiry_phone'              => '',
 				'custom_border_radius'       => 4,
+				'column_full_number'         => __( 'No.', 'tarfandtech-product-combination-table' ),
+				'column_full_combination'    => __( 'Combination', 'tarfandtech-product-combination-table' ),
+				'column_full_primary'        => __( 'Primary attribute', 'tarfandtech-product-combination-table' ),
+				'column_full_image'          => __( 'Image', 'tarfandtech-product-combination-table' ),
+				'column_full_price'          => __( 'Unit price', 'tarfandtech-product-combination-table' ),
+				'column_full_stock'          => __( 'Stock quantity', 'tarfandtech-product-combination-table' ),
+				'column_full_quantity'       => __( 'Quantity', 'tarfandtech-product-combination-table' ),
+				'column_full_total'          => __( 'Line total', 'tarfandtech-product-combination-table' ),
 				'column_short_number'        => __( '#', 'tarfandtech-product-combination-table' ),
 				'column_short_combination'   => __( 'Item', 'tarfandtech-product-combination-table' ),
 				'column_short_primary'       => __( 'Attr.', 'tarfandtech-product-combination-table' ),
@@ -248,17 +256,17 @@ final class Combination_Table_Renderer {
 					<?php endforeach; ?>
 				</colgroup>
 				<thead><tr>
-					<th><?php $this->render_column_heading( __( 'No.', 'tarfandtech-product-combination-table' ), $settings['column_short_number'] ); ?></th>
-					<th><?php $this->render_column_heading( __( 'Combination', 'tarfandtech-product-combination-table' ), $settings['column_short_combination'] ); ?></th>
+					<th><?php $this->render_column_heading( $settings['column_full_number'], $settings['column_short_number'] ); ?></th>
+					<th><?php $this->render_column_heading( $settings['column_full_combination'], $settings['column_short_combination'] ); ?></th>
 					<?php if ( ! empty( $settings['show_primary_attribute'] ) ) : ?>
-						<th><?php $this->render_column_heading( __( 'Primary attribute', 'tarfandtech-product-combination-table' ), $settings['column_short_primary'] ); ?></th><?php endif; ?>
+						<th><?php $this->render_column_heading( $settings['column_full_primary'], $settings['column_short_primary'] ); ?></th><?php endif; ?>
 					<?php if ( ! empty( $settings['show_image'] ) ) : ?>
-						<th><?php $this->render_column_heading( __( 'Image', 'tarfandtech-product-combination-table' ), $settings['column_short_image'] ); ?></th><?php endif; ?>
-					<th><?php $this->render_column_heading( sprintf( '%1$s (%2$s)', __( 'Unit price', 'tarfandtech-product-combination-table' ), get_woocommerce_currency_symbol() ), $settings['column_short_price'] ); ?></th>
+						<th><?php $this->render_column_heading( $settings['column_full_image'], $settings['column_short_image'] ); ?></th><?php endif; ?>
+					<th><?php $this->render_column_heading( sprintf( '%1$s (%2$s)', $settings['column_full_price'], get_woocommerce_currency_symbol() ), $settings['column_short_price'] ); ?></th>
 					<?php if ( ! empty( $settings['show_stock'] ) ) : ?>
-						<th><?php $this->render_column_heading( __( 'Stock quantity', 'tarfandtech-product-combination-table' ), $settings['column_short_stock'] ); ?></th><?php endif; ?>
-					<th><?php $this->render_column_heading( __( 'Quantity', 'tarfandtech-product-combination-table' ), $settings['column_short_quantity'] ); ?></th>
-					<th><?php $this->render_column_heading( sprintf( '%1$s (%2$s)', __( 'Line total', 'tarfandtech-product-combination-table' ), get_woocommerce_currency_symbol() ), $settings['column_short_total'] ); ?></th>
+						<th><?php $this->render_column_heading( $settings['column_full_stock'], $settings['column_short_stock'] ); ?></th><?php endif; ?>
+					<th><?php $this->render_column_heading( $settings['column_full_quantity'], $settings['column_short_quantity'] ); ?></th>
+					<th><?php $this->render_column_heading( sprintf( '%1$s (%2$s)', $settings['column_full_total'], get_woocommerce_currency_symbol() ), $settings['column_short_total'] ); ?></th>
 				</tr></thead>
 				<tbody>
 					<?php foreach ( $rows as $index => $row ) : ?>
