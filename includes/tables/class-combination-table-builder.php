@@ -41,12 +41,12 @@ final class Combination_Table_Builder {
 	 * Groups and rows retain WooCommerce's original variation order.
 	 *
 	 * @param int    $product_id           Variable product ID.
-	 * @param string $primary_attribute    Selected attribute taxonomy/name.
+	 * @param int    $primary_attribute_id Selected WooCommerce global attribute ID.
 	 * @param string $secondary_separator Separator used between secondary attributes.
 	 * @return array<string, mixed>
 	 */
-	public function build( $product_id, $primary_attribute, $secondary_separator = ' - ' ) {
-		$attribute_key = $this->normalize_attribute_key( $primary_attribute );
+	public function build( $product_id, $primary_attribute_id, $secondary_separator = ' - ' ) {
+		$attribute_key = $this->normalize_attribute_key( $primary_attribute_id );
 
 		if ( '' === $attribute_key ) {
 			return $this->empty_result();
@@ -62,13 +62,7 @@ final class Combination_Table_Builder {
 
 			// WooCommerce normally prefixes variation keys with "attribute_". Normalize
 			// both forms so custom integrations returning unprefixed keys still match.
-			$variation_attributes = array();
-			foreach ( $attributes as $key => $value ) {
-				$normalized_key                          = 0 === strpos( (string) $key, 'attribute_' )
-					? (string) $key
-					: 'attribute_' . (string) $key;
-				$variation_attributes[ $normalized_key ] = $value;
-			}
+			$variation_attributes = $this->normalize_variation_attributes( $attributes );
 
 			if ( ! array_key_exists( $attribute_key, $variation_attributes ) ) {
 				continue;
@@ -89,7 +83,7 @@ final class Combination_Table_Builder {
 				);
 			}
 
-			$row = $this->prepare_row( $variation, $attribute_key, $secondary_separator );
+			$row                            = $this->prepare_row( $variation, $attribute_key, $secondary_separator );
 			$groups[ $group_key ]['rows'][] = $row;
 
 			if ( ! empty( $variation['requires_inquiry'] ) ) {
@@ -114,7 +108,7 @@ final class Combination_Table_Builder {
 	 * Prepare a display-ready row without discarding the normalized source data.
 	 *
 	 * @param array  $variation           Normalized variation.
-	 * @param string $primary_attribute  Primary attribute key.
+	 * @param string $primary_attribute  Canonical WooCommerce variation attribute key.
 	 * @param string $separator          Secondary attribute separator.
 	 * @return array<string, mixed>
 	 */
@@ -122,13 +116,7 @@ final class Combination_Table_Builder {
 		$source_attributes = isset( $variation['attributes'] ) && is_array( $variation['attributes'] )
 			? $variation['attributes']
 			: array();
-		$attributes        = array();
-		foreach ( $source_attributes as $key => $value ) {
-			$normalized_key                = 0 === strpos( (string) $key, 'attribute_' )
-				? (string) $key
-				: 'attribute_' . (string) $key;
-			$attributes[ $normalized_key ] = $value;
-		}
+		$attributes        = $this->normalize_variation_attributes( $source_attributes );
 		$secondary_values  = array();
 		$secondary_details = array();
 
@@ -150,29 +138,56 @@ final class Combination_Table_Builder {
 		$variation['secondary_attributes'] = $secondary_details;
 		$variation['combination_title']    = implode( $separator, $secondary_values );
 		$variation['primary_attribute']    = isset( $attributes[ $primary_attribute ] )
-			? (string) $attributes[ $primary_attribute ]
+			? $this->get_attribute_value_label( $primary_attribute, (string) $attributes[ $primary_attribute ] )
 			: '';
 
 		return $variation;
 	}
 
 	/**
+	 * Normalize variation attribute keys consistently across grouping and row preparation.
+	 *
+	 * WooCommerce may URL-encode non-ASCII taxonomy names in variation data.
+	 * Decode keys only; keep stored term slugs unchanged for taxonomy lookups.
+	 *
+	 * @param array<string, string> $attributes Raw variation attributes.
+	 * @return array<string, string>
+	 */
+	private function normalize_variation_attributes( $attributes ) {
+		$normalized = array();
+
+		foreach ( $attributes as $key => $value ) {
+			$decoded_key    = rawurldecode( (string) $key );
+			$normalized_key = 0 === strpos( $decoded_key, 'attribute_' )
+				? $decoded_key
+				: 'attribute_' . $decoded_key;
+
+			$normalized[ $normalized_key ] = $value;
+		}
+
+		return $normalized;
+	}
+
+	/**
 	 * Normalize a WooCommerce variation attribute key.
 	 *
-	 * @param string $attribute Attribute name or variation attribute key.
+	 * @param int $attribute_id WooCommerce global attribute ID.
 	 * @return string
 	 */
-	private function normalize_attribute_key( $attribute ) {
-		// Preserve Unicode taxonomy names (including Persian slugs); taxonomy identifiers are validated at settings save time.
-		$attribute = trim( sanitize_text_field( (string) $attribute ) );
-
-		if ( '' === $attribute ) {
+	private function normalize_attribute_key( $attribute_id ) {
+		$attribute_id = absint( $attribute_id );
+		if ( ! $attribute_id || ! function_exists( 'wc_get_attribute_taxonomies' ) ) {
 			return '';
 		}
 
-		return 0 === strpos( $attribute, 'attribute_' ) ? $attribute : 'attribute_' . $attribute;
-	}
+		foreach ( wc_get_attribute_taxonomies() as $taxonomy_object ) {
+			if ( absint( $taxonomy_object->attribute_id ) === $attribute_id ) {
+				return 'attribute_' . wc_attribute_taxonomy_name( $taxonomy_object->attribute_name );
+			}
+		}
 
+		return '';
+	}
 	/**
 	 * Get a human-readable attribute label.
 	 *
@@ -201,17 +216,26 @@ final class Combination_Table_Builder {
 			return __( 'Any value', 'tarfandtech-product-combination-table' );
 		}
 
-		$taxonomy = preg_replace( '/^attribute_/', '', $attribute_key );
+		$taxonomy      = preg_replace( '/^attribute_/', '', $attribute_key );
+		$decoded_value = rawurldecode( $value );
 
 		if ( taxonomy_exists( $taxonomy ) ) {
+			// Depending on how the attribute/term was created, WooCommerce may store
+			// a percent-encoded Persian slug or its decoded Unicode equivalent.
 			$term = get_term_by( 'slug', $value, $taxonomy );
+
+			if ( ( ! $term || is_wp_error( $term ) ) && $decoded_value !== $value ) {
+				$term = get_term_by( 'slug', $decoded_value, $taxonomy );
+			}
 
 			if ( $term && ! is_wp_error( $term ) ) {
 				return $term->name;
 			}
 		}
 
-		return $value;
+		// Never expose URL-encoded text to customers if a term lookup cannot
+		// resolve it; show the readable Unicode value as a safe fallback.
+		return $decoded_value;
 	}
 
 	/**

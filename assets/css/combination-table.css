@@ -172,3 +172,23 @@
 
 /* Inline WooCommerce quantity-rule feedback. */
 .ttpct__quantity-error{display:block;margin:.25rem auto 0;max-width:9rem;color:#b32d2e;font-size:.78rem;line-height:1.35;white-space:normal;text-align:center}.ttpct [aria-invalid="true"]{border-color:#b32d2e!important;outline-color:#b32d2e}
+
+
+/* Use the full available content width and slightly reduce header typography. */
+.ttpct{
+	box-sizing:border-box;
+	width:100%;
+	max-width:100%;
+}
+.ttpct .ttpct__table-wrap{
+	box-sizing:border-box;
+	width:100%;
+	max-width:none;
+}
+.ttpct .ttpct__table{
+	width:100% !important;
+	max-width:none;
+}
+.ttpct .ttpct__table thead th{
+	font-size:.9em;
+}

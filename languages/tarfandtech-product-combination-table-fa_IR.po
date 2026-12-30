@@ -1,0 +1,511 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: TarfandTech Product Combination Table 0.1.1\n"
+"PO-Revision-Date: 2026-12-24 12:00+0000\n"
+"Last-Translator: TarfandTech Team\n"
+"Language-Team: Persian\n"
+"MIME-Version: 1.0\n"
+"Language: fa_IR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Domain: tarfandtech-product-combination-table\n"
+"\n"
+msgid "An order-oriented combination table for WooCommerce product variations."
+msgstr "جدول ترکیب‌های محصولات متغیر ووکامرس با تمرکز بر ثبت سفارش."
+
+msgid "— Select an attribute —"
+msgstr "— یک ویژگی انتخاب کنید —"
+
+msgid "%1$d combination(s) added to your cart. %2$d row(s) could not be added."
+msgstr "%1$d ترکیب به سبد خرید افزوده شد. افزودن %2$d ردیف ناموفق بود."
+
+msgid "%1$s — requested: %2$d, available at checkout: %3$s"
+msgstr "%1$s — تعداد درخواستی: %2$d، موجود هنگام ثبت سفارش: %3$s"
+
+msgid "A selected combination is no longer valid. Please review the quantities and try again."
+msgstr "یکی از ترکیب‌های انتخاب‌شده دیگر معتبر نیست. تعدادها را بررسی و دوباره تلاش کنید."
+
+msgid "Action button font size (px)"
+msgstr "اندازه قلم دکمه عملیات (پیکسل)"
+
+msgid "Action button height (px)"
+msgstr "ارتفاع دکمه عملیات (پیکسل)"
+
+msgid "Action when inquiry text is clicked"
+msgstr "عمل هنگام کلیک روی متن استعلام"
+
+msgid "Add selected combinations to cart"
+msgstr "افزودن ترکیب‌های انتخاب‌شده به سبد خرید"
+
+msgid "Adding combinations to cart…"
+msgstr "در حال افزودن ترکیب‌ها به سبد خرید…"
+
+msgid "Adding to cart…"
+msgstr "در حال افزودن به سبد خرید…"
+
+msgid "Advanced ordering"
+msgstr "سفارش‌گذاری پیشرفته"
+
+msgid "All"
+msgstr "همه"
+
+msgid "Allow in-stock filter"
+msgstr "امکان فیلتر موجود"
+
+msgid "Allow inquiry filter"
+msgstr "امکان فیلتر استعلام قیمت"
+
+msgid "Allow out-of-stock filter"
+msgstr "امکان فیلتر ناموجود"
+
+msgid "Any value"
+msgstr "هر مقدار"
+
+msgid "Appearance"
+msgstr "ظاهر"
+
+msgid "Appearance mode"
+msgstr "حالت نمایش"
+
+msgid "Are you sure you want to clear all quantities entered for this product?"
+msgstr "آیا مطمئن هستید که می‌خواهید تمام تعدادهای واردشده برای این محصول را پاک کنید؟"
+
+msgid "Automatically display on product pages"
+msgstr "نمایش خودکار در صفحه محصولات"
+
+msgid "Availability"
+msgstr "وضعیت موجودی"
+
+msgid "Backorders allowed"
+msgstr "پیش‌سفارش مجاز است"
+
+msgid "Border radius (px)"
+msgstr "گردی گوشه‌ها (پیکسل)"
+
+msgid "Button background"
+msgstr "پس‌زمینه دکمه"
+
+msgid "Button text color"
+msgstr "رنگ متن دکمه"
+
+msgid "Call a phone number"
+msgstr "تماس با شماره تلفن"
+
+msgid "Clear all quantities"
+msgstr "پاک کردن همه تعدادها"
+
+msgid "Clear quantities button text"
+msgstr "متن دکمه پاک کردن تعدادها"
+
+msgid "Clear quantities confirmation"
+msgstr "پیام تأیید پاک کردن تعدادها"
+
+msgid "Clear quantities for this product?"
+msgstr "تعدادهای این محصول پاک شوند؟"
+
+msgid "Combination"
+msgstr "ترکیب"
+
+msgid "Combination name"
+msgstr "نام ترکیب"
+
+msgid "Combination Table"
+msgstr "جدول ترکیب محصولات"
+
+msgid "Complete order quantity"
+msgstr "مجموع تعداد سفارش"
+
+msgid "Complete order total"
+msgstr "مبلغ کل سفارش"
+
+msgid "Confirm selected quantities"
+msgstr "تأیید تعدادهای انتخاب‌شده"
+
+msgid "Confirm selected quantities button text"
+msgstr "متن دکمه تأیید تعدادهای انتخاب‌شده"
+
+msgid "Confirming quantities…"
+msgstr "در حال تأیید تعدادها…"
+
+msgid "Contact us"
+msgstr "تماس با ما"
+
+msgid "Could not add items."
+msgstr "افزودن موارد انجام نشد."
+
+msgid "Could not add the selected combinations."
+msgstr "افزودن ترکیب‌های انتخاب‌شده انجام نشد."
+
+msgid "Could not clear quantities."
+msgstr "پاک کردن تعدادها انجام نشد."
+
+msgid "Could not save quantities."
+msgstr "ذخیره تعدادها انجام نشد."
+
+msgid "Custom appearance"
+msgstr "نمایش سفارشی"
+
+msgid "Customer-facing advanced ordering label"
+msgstr "عنوان سفارش‌گذاری پیشرفته برای مشتری"
+
+msgid "Data source"
+msgstr "منبع داده"
+
+msgid "Default order"
+msgstr "ترتیب پیش‌فرض"
+
+msgid "Display & behavior"
+msgstr "نمایش و رفتار"
+
+msgid "Displays the current variable product table in product context."
+msgstr "جدول محصول متغیر جاری را در محل استفاده نمایش می‌دهد."
+
+msgid "Displays the table for the specified published variable product."
+msgstr "جدول محصول متغیر منتشرشده با شناسه مشخص‌شده را نمایش می‌دهد."
+
+msgid "Empty advanced-order message"
+msgstr "پیام خالی بودن سفارش پیشرفته"
+
+msgid "Enable advanced ordering system"
+msgstr "فعال‌سازی سیستم سفارش‌گذاری پیشرفته"
+
+msgid "Enable combination table"
+msgstr "فعال‌سازی جدول ترکیب محصولات"
+
+msgid "Enable filters"
+msgstr "فعال‌سازی فیلترها"
+
+msgid "Enable shortcode"
+msgstr "فعال‌سازی شورت‌کد"
+
+msgid "Enable sorting"
+msgstr "فعال‌سازی مرتب‌سازی"
+
+msgid "Enable table search"
+msgstr "فعال‌سازی جست‌وجو در جدول"
+
+msgid "Enter a quantity for at least one available combination."
+msgstr "برای دست‌کم یک ترکیب موجود، تعداد وارد کنید."
+
+msgid "Even row background"
+msgstr "رنگ پس‌زمینه ردیف‌های زوج"
+
+msgid "Filter"
+msgstr "فیلتر"
+
+msgid "Filter label"
+msgstr "عنوان فیلتر"
+
+msgid "Final order"
+msgstr "سفارش نهایی"
+
+msgid "Final order button text"
+msgstr "متن دکمه سفارش نهایی"
+
+msgid "Final order section title"
+msgstr "عنوان بخش سفارش نهایی"
+
+msgid "General"
+msgstr "عمومی"
+
+msgid "Help & information"
+msgstr "راهنما و اطلاعات"
+
+msgid "Hide ordered values"
+msgstr "پنهان کردن مقادیر سفارش"
+
+msgid "Hide ordered values label"
+msgstr "عنوان پنهان‌سازی مقادیر سفارش"
+
+msgid "Image"
+msgstr "تصویر"
+
+msgid "In stock"
+msgstr "موجود"
+
+msgid "Initial inquiry rows per group (0 to disable)"
+msgstr "تعداد اولیه ردیف‌های استعلام در هر گروه (صفر برای غیرفعال‌سازی)"
+
+msgid "Initial rows per group"
+msgstr "تعداد اولیه ردیف‌ها در هر گروه"
+
+msgid "Inquiry page URL"
+msgstr "نشانی صفحه استعلام"
+
+msgid "Inquiry phone number"
+msgstr "شماره تلفن استعلام"
+
+msgid "Inquiry row background"
+msgstr "پس‌زمینه ردیف استعلام"
+
+msgid "Inquiry text color"
+msgstr "رنگ متن استعلام"
+
+msgid "Inquiry text for zero-price or unavailable variations"
+msgstr "متن استعلام برای متغیرهای بدون قیمت یا غیرقابل سفارش"
+
+msgid "Invalid cart request identifier."
+msgstr "شناسه درخواست سبد خرید نامعتبر است."
+
+msgid "Invalid quantity data."
+msgstr "اطلاعات تعداد نامعتبر است."
+
+msgid "Invalid quantity value. Please correct the selected quantities."
+msgstr "مقدار تعداد نامعتبر است. تعدادهای انتخاب‌شده را اصلاح کنید."
+
+msgid "Line total"
+msgstr "جمع ردیف"
+
+msgid "Match active theme"
+msgstr "هماهنگ با پوسته فعال"
+
+msgid "Maximum order quantity is %s."
+msgstr "حداکثر تعداد سفارش %s است."
+
+msgid "Minimum order quantity is %s."
+msgstr "حداقل تعداد سفارش %s است."
+
+msgid "Minimum rows before search is shown"
+msgstr "حداقل تعداد ردیف‌ها برای نمایش جست‌وجو"
+
+msgid "No combinations have been selected yet."
+msgstr "هنوز ترکیبی انتخاب نشده است."
+
+msgid "No."
+msgstr "ردیف"
+
+msgid "Not available for ordering"
+msgstr "قابل سفارش نیست"
+
+msgid "Odd row background"
+msgstr "رنگ پس‌زمینه ردیف‌های فرد"
+
+msgid "One global WooCommerce attribute groups variation rows across the store. Persian attribute slugs are supported."
+msgstr "یک ویژگی سراسری ووکامرس، ردیف‌های متغیرها را در فروشگاه گروه‌بندی می‌کند. نامک‌های فارسی ویژگی نیز پشتیبانی می‌شوند."
+
+msgid "One of the selected combinations is no longer available for ordering. Please refresh the table."
+msgstr "یکی از ترکیب‌های انتخاب‌شده دیگر برای سفارش در دسترس نیست. لطفاً جدول را تازه‌سازی کنید."
+
+msgid "Only %1$s unit(s) remain available for this combination after accounting for quantities already in your cart; %2$s requested."
+msgstr "با احتساب تعدادهای موجود در سبد خرید، فقط %1$s عدد از این ترکیب باقی مانده است؛ تعداد درخواستی %2$s است."
+
+msgid "Open a page"
+msgstr "باز کردن یک صفحه"
+
+msgid "Order combinations"
+msgstr "سفارش ترکیب‌ها"
+
+msgid "Order total"
+msgstr "مبلغ سفارش"
+
+msgid "Out of stock"
+msgstr "ناموجود"
+
+msgid "Place final order and add to cart"
+msgstr "ثبت سفارش نهایی و افزودن به سبد خرید"
+
+msgid "Please correct the highlighted quantities before continuing."
+msgstr "پیش از ادامه، تعدادهای مشخص‌شده را اصلاح کنید."
+
+msgid "Please enter a valid quantity."
+msgstr "لطفاً تعداد معتبری وارد کنید."
+
+msgid "Please enter a whole number."
+msgstr "لطفاً یک عدد صحیح وارد کنید."
+
+msgid "Price: high to low"
+msgstr "قیمت: از بیشترین به کمترین"
+
+msgid "Price: low to high"
+msgstr "قیمت: از کمترین به بیشترین"
+
+msgid "Primary attribute"
+msgstr "ویژگی اصلی"
+
+msgid "Primary attribute values"
+msgstr "مقادیر ویژگی اصلی"
+
+msgid "Primary global attribute"
+msgstr "ویژگی اصلی سراسری"
+
+msgid "Primary value"
+msgstr "مقدار اصلی"
+
+msgid "Product Combination Table"
+msgstr "جدول ترکیب محصولات"
+
+msgid "Products, variations, prices, stock and cart operations are managed by WooCommerce. Temporary quantities are stored in the WooCommerce session."
+msgstr "مدیریت محصولات، متغیرها، قیمت‌ها، موجودی و عملیات سبد خرید بر عهده ووکامرس است. تعدادهای موقت در نشست ووکامرس ذخیره می‌شوند."
+
+msgid "Quantities cleared."
+msgstr "تعدادها پاک شدند."
+
+msgid "Quantities for this product have been cleared."
+msgstr "تعدادهای این محصول پاک شدند."
+
+msgid "Quantities saved."
+msgstr "تعدادها ذخیره شدند."
+
+msgid "Quantity"
+msgstr "تعداد"
+
+msgid "Quantity must follow increments of %s."
+msgstr "تعداد باید با گام‌های %s افزایش یابد."
+
+msgid "Remove"
+msgstr "حذف"
+
+msgid "Row hover background"
+msgstr "رنگ پس‌زمینه هنگام رفتن نشانگر روی ردیف"
+
+msgid "Save settings"
+msgstr "ذخیره تنظیمات"
+
+msgid "Saving quantities…"
+msgstr "در حال ذخیره تعدادها…"
+
+msgid "Search combinations…"
+msgstr "جست‌وجوی ترکیب‌ها…"
+
+msgid "Search placeholder text"
+msgstr "متن راهنمای جست‌وجو"
+
+msgid "Secondary attribute separator"
+msgstr "جداکننده ویژگی‌های ثانویه"
+
+msgid "Selected quantities confirmed."
+msgstr "تعدادهای انتخاب‌شده تأیید شدند."
+
+msgid "Selected rows"
+msgstr "ردیف‌های انتخاب‌شده"
+
+msgid "Settings sections"
+msgstr "بخش‌های تنظیمات"
+
+msgid "Shortcode"
+msgstr "شورت‌کد"
+
+msgid "Show less"
+msgstr "نمایش کمتر"
+
+msgid "Show less text"
+msgstr "متن نمایش کمتر"
+
+msgid "Show more"
+msgstr "نمایش بیشتر"
+
+msgid "Show more text"
+msgstr "متن نمایش بیشتر"
+
+msgid "Show ordered values"
+msgstr "نمایش مقادیر سفارش"
+
+msgid "Show ordered values label"
+msgstr "عنوان نمایش مقادیر سفارش"
+
+msgid "Show primary attribute column"
+msgstr "نمایش ستون ویژگی اصلی"
+
+msgid "Show row counter"
+msgstr "نمایش شمارنده ردیف‌ها"
+
+msgid "Show stock quantity column"
+msgstr "نمایش ستون تعداد موجودی"
+
+msgid "Show variation image"
+msgstr "نمایش تصویر متغیر"
+
+msgid "Shows the current WooCommerce stock quantity for stock-managed variations; otherwise shows stock status."
+msgstr "برای متغیرهایی که مدیریت موجودی دارند، تعداد فعلی موجودی ووکامرس و در غیر این صورت وضعیت موجودی را نمایش می‌دهد."
+
+msgid "Sort by"
+msgstr "مرتب‌سازی بر اساس"
+
+msgid "Sort label"
+msgstr "عنوان مرتب‌سازی"
+
+msgid "Stock quantity"
+msgstr "تعداد موجودی"
+
+msgid "Submitting order…"
+msgstr "در حال ثبت سفارش…"
+
+msgid "Support"
+msgstr "پشتیبانی"
+
+msgid "Table border color"
+msgstr "رنگ کادر جدول"
+
+msgid "Table header background"
+msgstr "پس‌زمینه سربرگ جدول"
+
+msgid "Table header text color"
+msgstr "رنگ متن سربرگ جدول"
+
+msgid "Table title"
+msgstr "عنوان جدول"
+
+msgid "TarfandTech Product Combination Table"
+msgstr "جدول ترکیب محصولات TarfandTech"
+
+msgid "TarfandTech Product Combination Table requires WooCommerce to be installed and active."
+msgstr "برای استفاده از جدول ترکیب محصولات TarfandTech، نصب و فعال بودن ووکامرس الزامی است."
+
+msgid "Text only (no link)"
+msgstr "فقط متن (بدون پیوند)"
+
+msgid "The maximum order quantity for this combination is %s."
+msgstr "حداکثر تعداد سفارش برای این ترکیب %s است."
+
+msgid "The minimum order quantity for this combination is %s."
+msgstr "حداقل تعداد سفارش برای این ترکیب %s است."
+
+msgid "The order could not be added completely. No items from this submission were kept in the cart. Stock or purchase availability may have changed; please review the quantities and try again."
+msgstr "سفارش به‌طور کامل به سبد خرید افزوده نشد. هیچ‌یک از اقلام این درخواست در سبد باقی نماند. ممکن است موجودی یا امکان خرید تغییر کرده باشد؛ تعدادها را بررسی و دوباره تلاش کنید."
+
+msgid "The quantity for this combination must follow increments of %s."
+msgstr "تعداد این ترکیب باید با گام‌های %s افزایش یابد."
+
+msgid "The server returned an empty response."
+msgstr "سرور پاسخ خالی برگرداند."
+
+msgid "The shopping cart is not available. Please try again."
+msgstr "سبد خرید در دسترس نیست. لطفاً دوباره تلاش کنید."
+
+msgid "This cart request has already been processed."
+msgstr "این درخواست سبد خرید قبلاً پردازش شده است."
+
+msgid "This cart request is already being processed. Please wait and try again."
+msgstr "این درخواست سبد خرید در حال پردازش است. لطفاً کمی صبر کنید و دوباره تلاش کنید."
+
+msgid "This product is not available for ordering."
+msgstr "این محصول برای سفارش در دسترس نیست."
+
+msgid "Total quantity"
+msgstr "مجموع تعداد"
+
+msgid "TTPCT stock notice: this order contains quantities that exceed the stock available when the order was placed. WooCommerce backorder settings allowed the order. Please review stock availability before fulfillment."
+msgstr "توجه موجودی TTPCT: این سفارش شامل تعدادهایی بیش از موجودی هنگام ثبت سفارش است. تنظیمات پیش‌سفارش ووکامرس اجازه ثبت سفارش را داده‌اند. پیش از ارسال، موجودی را بررسی کنید."
+
+msgid "Unit price"
+msgstr "قیمت واحد"
+
+msgid "Used when the action above is Call a phone number. Include country/area code where needed."
+msgstr "در صورت انتخاب تماس تلفنی استفاده می‌شود. در صورت نیاز کد کشور یا شهر را نیز وارد کنید."
+
+msgid "Used when the action above is Open a page."
+msgstr "در صورت انتخاب باز کردن صفحه استفاده می‌شود."
+
+msgid "Version 1.0 settings are global. Only one primary global attribute can be selected for the store."
+msgstr "تنظیمات نسخه ۱.۰ سراسری هستند. فقط یک ویژگی اصلی سراسری برای فروشگاه قابل انتخاب است."
+
+msgid "View cart"
+msgstr "مشاهده سبد خرید"
+
+msgid "Your quantities have been saved."
+msgstr "تعدادهای شما ذخیره شدند."
+
+msgid "Your session has expired. Please refresh the page."
+msgstr "نشست شما منقضی شده است. لطفاً صفحه را تازه‌سازی کنید."
+

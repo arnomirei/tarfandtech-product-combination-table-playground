@@ -87,7 +87,7 @@ final class Frontend {
 	 * @return void
 	 */
 	public function enqueue_assets() {
-		if ( ! $this->is_table_enabled() || '' === $this->get_primary_attribute() ) {
+		if ( ! $this->is_table_enabled() || ! $this->get_primary_attribute() ) {
 			return;
 		}
 
@@ -115,14 +115,28 @@ final class Frontend {
 			'ttpct-combination-table',
 			'ttpctOrder',
 			array(
-				'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
-				'productId' => $product_id,
-				'nonce'     => wp_create_nonce( 'ttpct_order_' . $product_id ),
-				'saving'    => $this->get_settings()['status_saving_text'],
-				'saved'     => $this->get_settings()['status_saved_text'],
-				'adding'    => $this->get_settings()['status_cart_text'],
-				'cartError' => $this->get_settings()['status_cart_error_text'],
-				'cartLabel' => $this->get_settings()['cart_link_text'],
+				'ajaxUrl'            => admin_url( 'admin-ajax.php' ),
+				'productId'          => $product_id,
+				'nonce'              => wp_create_nonce( 'ttpct_order_' . $product_id ),
+				'saving'             => $this->get_settings()['status_saving_text'],
+				'saved'              => $this->get_settings()['status_saved_text'],
+				'adding'             => $this->get_settings()['status_cart_text'],
+				'cartError'          => $this->get_settings()['status_cart_error_text'],
+				'cartLabel'          => $this->get_settings()['cart_link_text'],
+				'submitting'         => __( 'Submitting order…', 'tarfandtech-product-combination-table' ),
+				'confirming'         => __( 'Confirming quantities…', 'tarfandtech-product-combination-table' ),
+				'confirmed'          => __( 'Selected quantities confirmed.', 'tarfandtech-product-combination-table' ),
+				'clearFallback'      => __( 'Clear quantities for this product?', 'tarfandtech-product-combination-table' ),
+				'clearError'         => __( 'Could not clear quantities.', 'tarfandtech-product-combination-table' ),
+				'clearSuccess'       => __( 'Quantities cleared.', 'tarfandtech-product-combination-table' ),
+				'addFallback'        => __( 'Adding to cart…', 'tarfandtech-product-combination-table' ),
+				'addError'           => __( 'Could not add items.', 'tarfandtech-product-combination-table' ),
+				'quantityInvalid'    => __( 'Please enter a valid quantity.', 'tarfandtech-product-combination-table' ),
+				'quantityWhole'      => __( 'Please enter a whole number.', 'tarfandtech-product-combination-table' ),
+				'quantityCorrection' => __( 'Please correct the highlighted quantities before continuing.', 'tarfandtech-product-combination-table' ),
+				'saveError'          => __( 'Could not save quantities.', 'tarfandtech-product-combination-table' ),
+				'emptyResponse'      => __( 'The server returned an empty response.', 'tarfandtech-product-combination-table' ),
+				'removeLabel'        => __( 'Remove', 'tarfandtech-product-combination-table' ),
 			)
 		);
 	}
@@ -153,11 +167,11 @@ final class Frontend {
 	/**
 	 * Get the configured store-wide primary attribute.
 	 *
-	 * @return string
+	 * @return int
 	 */
 	private function get_primary_attribute() {
 		$settings = $this->get_settings();
-		return isset( $settings['primary_attribute'] ) ? trim( sanitize_text_field( $settings['primary_attribute'] ) ) : '';
+		return isset( $settings['primary_attribute_id'] ) ? absint( $settings['primary_attribute_id'] ) : 0;
 	}
 
 
@@ -207,13 +221,13 @@ final class Frontend {
 			'shortcode_enabled'        => 1,
 			'show_image'               => 1,
 			'show_stock'               => 1,
-			'show_primary_attribute'   => 0,
+			'show_primary_attribute'   => 1,
 			'secondary_separator'      => ' - ',
 			'table_title'              => __( 'Order combinations', 'tarfandtech-product-combination-table' ),
 			'add_button_text'          => __( 'Add selected combinations to cart', 'tarfandtech-product-combination-table' ),
 			'inquiry_text'             => __( 'Contact us', 'tarfandtech-product-combination-table' ),
 			'rows_per_group'           => 10,
-			'advanced_enabled'         => 0,
+			'advanced_enabled'         => 1,
 			'search_enabled'           => 1,
 			'search_min_rows'          => 10,
 			'filters_enabled'          => 1,
@@ -276,8 +290,8 @@ final class Frontend {
 	 * Build grouped table data.
 	 *
 	 * @param int    $product_id Product ID.
-	 * @param string $primary_attribute Attribute key.
-	 * @param string $separator Secondary attribute separator.
+	 * @param int    $primary_attribute WooCommerce global attribute ID.
+	 * @param string $separator         Secondary attribute separator.
 	 * @return array
 	 */
 	public function get_product_table_data( $product_id, $primary_attribute, $separator = ' - ' ) {
