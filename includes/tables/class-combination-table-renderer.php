@@ -72,6 +72,15 @@ final class Combination_Table_Renderer {
 				'inquiry_url'                => '',
 				'inquiry_phone'              => '',
 				'custom_border_radius'       => 4,
+				'search_min_rows'            => 10,
+				'column_short_number'        => __( '#', 'tarfandtech-product-combination-table' ),
+				'column_short_combination'   => __( 'Item', 'tarfandtech-product-combination-table' ),
+				'column_short_primary'       => __( 'Attr.', 'tarfandtech-product-combination-table' ),
+				'column_short_image'         => __( 'Img', 'tarfandtech-product-combination-table' ),
+				'column_short_price'         => __( 'Price', 'tarfandtech-product-combination-table' ),
+				'column_short_stock'         => __( 'Stock', 'tarfandtech-product-combination-table' ),
+				'column_short_quantity'      => __( 'Qty', 'tarfandtech-product-combination-table' ),
+				'column_short_total'         => __( 'Total', 'tarfandtech-product-combination-table' ),
 			)
 		);
 		if ( empty( $table_data['has_groups'] ) ) {
@@ -110,13 +119,14 @@ final class Combination_Table_Renderer {
 					role="tabpanel" data-primary-value="<?php echo esc_attr( $group['label'] ); ?>" aria-labelledby="<?php echo esc_attr( $instance_id . '-tab-' . $index ); ?>"
 					<?php echo 0 === $index ? '' : 'hidden'; ?>>
 
+					<?php $show_table_tools = $group['row_count'] >= max( 1, absint( $settings['search_min_rows'] ) ); ?>
 					<div class="ttpct__tools">
 						<?php
-						if ( ! empty( $settings['search_enabled'] ) && $group['row_count'] >= absint( $settings['search_min_rows'] ) ) :
+						if ( $show_table_tools && ! empty( $settings['search_enabled'] ) ) :
 							?>
 							<input type="search" data-ttpct-search placeholder="<?php echo esc_attr( $settings['search_placeholder'] ); ?>" aria-label="<?php echo esc_attr( $settings['search_placeholder'] ); ?>" /><?php endif; ?>
 						<?php
-						if ( ! empty( $settings['filters_enabled'] ) ) :
+						if ( $show_table_tools && ! empty( $settings['filters_enabled'] ) ) :
 							?>
 							<label><?php echo esc_html( $settings['filter_label'] ); ?><select data-ttpct-filter><option value="all"><?php esc_html_e( 'All', 'tarfandtech-product-combination-table' ); ?></option>
 							<?php
@@ -132,7 +142,7 @@ final class Combination_Table_Renderer {
 								?>
 	<option value="inquiry"><?php echo esc_html( $settings['inquiry_text'] ); ?></option><?php endif; ?></select></label><?php endif; ?>
 						<?php
-						if ( ! empty( $settings['sorting_enabled'] ) ) :
+						if ( $show_table_tools && ! empty( $settings['sorting_enabled'] ) ) :
 							?>
 							<label><?php echo esc_html( $settings['sort_label'] ); ?><select data-ttpct-sort><option value="default"><?php esc_html_e( 'Default order', 'tarfandtech-product-combination-table' ); ?></option><option value="name"><?php esc_html_e( 'Combination name', 'tarfandtech-product-combination-table' ); ?></option><option value="price-asc"><?php esc_html_e( 'Price: low to high', 'tarfandtech-product-combination-table' ); ?></option><option value="price-desc"><?php esc_html_e( 'Price: high to low', 'tarfandtech-product-combination-table' ); ?></option></select></label><?php endif; ?>
 						<?php
@@ -178,6 +188,18 @@ final class Combination_Table_Renderer {
 			</div>
 		</section>
 		<?php
+	}
+
+	/**
+	 * Render full and compact versions of a table column heading.
+	 *
+	 * @param string $full Full heading.
+	 * @param string $short Compact heading for narrow screens.
+	 * @return void
+	 */
+	private function render_column_heading( $full, $short ) {
+		echo '<span class="ttpct__heading-full">' . esc_html( $full ) . '</span>';
+		echo '<span class="ttpct__heading-short">' . esc_html( $short ) . '</span>';
 	}
 
 	/**
@@ -227,23 +249,17 @@ final class Combination_Table_Renderer {
 					<?php endforeach; ?>
 				</colgroup>
 				<thead><tr>
-					<th><?php esc_html_e( 'No.', 'tarfandtech-product-combination-table' ); ?></th>
-					<th><?php esc_html_e( 'Combination', 'tarfandtech-product-combination-table' ); ?></th>
-					<?php
-					if ( ! empty( $settings['show_primary_attribute'] ) ) :
-						?>
-						<th><?php esc_html_e( 'Primary attribute', 'tarfandtech-product-combination-table' ); ?></th><?php endif; ?>
-					<?php
-					if ( ! empty( $settings['show_image'] ) ) :
-						?>
-						<th><?php esc_html_e( 'Image', 'tarfandtech-product-combination-table' ); ?></th><?php endif; ?>
-					<th><?php echo esc_html( sprintf( '%1$s (%2$s)', __( 'Unit price', 'tarfandtech-product-combination-table' ), get_woocommerce_currency_symbol() ) ); ?></th>
-					<?php
-					if ( ! empty( $settings['show_stock'] ) ) :
-						?>
-						<th><?php esc_html_e( 'Stock quantity', 'tarfandtech-product-combination-table' ); ?></th><?php endif; ?>
-					<th><?php esc_html_e( 'Quantity', 'tarfandtech-product-combination-table' ); ?></th>
-					<th><?php echo esc_html( sprintf( '%1$s (%2$s)', __( 'Line total', 'tarfandtech-product-combination-table' ), get_woocommerce_currency_symbol() ) ); ?></th>
+					<th><?php $this->render_column_heading( __( 'No.', 'tarfandtech-product-combination-table' ), $settings['column_short_number'] ); ?></th>
+					<th><?php $this->render_column_heading( __( 'Combination', 'tarfandtech-product-combination-table' ), $settings['column_short_combination'] ); ?></th>
+					<?php if ( ! empty( $settings['show_primary_attribute'] ) ) : ?>
+						<th><?php $this->render_column_heading( __( 'Primary attribute', 'tarfandtech-product-combination-table' ), $settings['column_short_primary'] ); ?></th><?php endif; ?>
+					<?php if ( ! empty( $settings['show_image'] ) ) : ?>
+						<th><?php $this->render_column_heading( __( 'Image', 'tarfandtech-product-combination-table' ), $settings['column_short_image'] ); ?></th><?php endif; ?>
+					<th><?php $this->render_column_heading( sprintf( '%1$s (%2$s)', __( 'Unit price', 'tarfandtech-product-combination-table' ), get_woocommerce_currency_symbol() ), $settings['column_short_price'] ); ?></th>
+					<?php if ( ! empty( $settings['show_stock'] ) ) : ?>
+						<th><?php $this->render_column_heading( __( 'Stock quantity', 'tarfandtech-product-combination-table' ), $settings['column_short_stock'] ); ?></th><?php endif; ?>
+					<th><?php $this->render_column_heading( __( 'Quantity', 'tarfandtech-product-combination-table' ), $settings['column_short_quantity'] ); ?></th>
+					<th><?php $this->render_column_heading( sprintf( '%1$s (%2$s)', __( 'Line total', 'tarfandtech-product-combination-table' ), get_woocommerce_currency_symbol() ), $settings['column_short_total'] ); ?></th>
 				</tr></thead>
 				<tbody>
 					<?php foreach ( $rows as $index => $row ) : ?>
