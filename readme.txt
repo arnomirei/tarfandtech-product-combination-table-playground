@@ -5,7 +5,7 @@ Requires at least: 6.2
 Requires PHP: 7.4
 Tested up to: 7.2
 Requires Plugins: woocommerce
-Stable tag: 0.1.1
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,13 @@ Zero-price or inquiry-only variations are presented as inquiry rows rather than 
 
 == Changelog ==
 
+= 0.2.0 =
+* Add full and compact responsive column headings.
+* Inherit typography from the active theme and improve responsive display controls.
+* Add configurable column heading labels and localized interface strings.
+* Improve the administration layout for column heading settings.
+* Expand the Persian Blueprint fixture to cover three attributes and eight combinations.
+
 = 0.1.1 =
 * Add grouped quantity confirmation and final order submission workflow.
 * Improve server-side quantity and stock validation.
@@ -77,5 +84,5 @@ Zero-price or inquiry-only variations are presented as inquiry rows rather than 
 
 == Upgrade Notice ==
 
-= 0.1.1 =
-Initial public packaging candidate. Test on a staging site before production use.
+= 0.2.0 =
+Adds responsive and localization improvements. Test on a staging site before production use.
