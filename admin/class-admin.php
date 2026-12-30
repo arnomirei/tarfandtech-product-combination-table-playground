@@ -183,7 +183,8 @@ final class Admin {
 		foreach ( array( 'custom_table_color', 'custom_header_background', 'custom_button_background', 'custom_button_text_color', 'table_header_text_color', 'table_row_odd_background', 'table_row_even_background', 'table_row_hover_background', 'inquiry_row_background', 'inquiry_text_color' ) as $key ) {
 			$out[ $key ] = isset( $input[ $key ] ) ? sanitize_hex_color( $input[ $key ] ) : self::defaults()[ $key ];
 			if ( ! $out[ $key ] ) {
-				$out[ $key ] = self::defaults()[ $key ]; }
+				$out[ $key ]  = self::defaults()[ $key ];
+			}
 		}
 		$out['inquiry_action']       = isset( $input['inquiry_action'] ) && in_array( $input['inquiry_action'], array( 'none', 'page', 'phone' ), true ) ? $input['inquiry_action'] : 'none';
 		$out['inquiry_url']          = isset( $input['inquiry_url'] ) ? esc_url_raw( wp_unslash( $input['inquiry_url'] ) ) : '';
@@ -284,8 +285,10 @@ final class Admin {
 			<?php foreach ( $columns as $key => $label ) : ?>
 				<div class="ttpct-heading-grid__row" style="display:grid;grid-template-columns:minmax(0,0.25fr) minmax(0,0.5fr) minmax(0,0.25fr);gap:16px;align-items:center;padding:12px 14px;border-bottom:1px solid #dcdcde;">
 					<strong><?php echo esc_html( $label ); ?></strong>
+					<?php /* translators: %s: the column heading label. */ ?>
 					<label class="screen-reader-text" for="ttpct-column-full-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( sprintf( __( 'Full title for %s', 'tarfandtech-product-combination-table' ), $label ) ); ?></label>
 					<input class="regular-text" type="text" id="ttpct-column-full-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION . '[column_full_' . $key . ']' ); ?>" value="<?php echo esc_attr( $settings[ 'column_full_' . $key ] ); ?>" />
+					<?php /* translators: %s: the column heading label. */ ?>
 					<label class="screen-reader-text" for="ttpct-column-short-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( sprintf( __( 'Short title for %s', 'tarfandtech-product-combination-table' ), $label ) ); ?></label>
 					<input class="regular-text" type="text" id="ttpct-column-short-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( self::OPTION . '[column_short_' . $key . ']' ); ?>" value="<?php echo esc_attr( $settings[ 'column_short_' . $key ] ); ?>" />
 				</div>
