@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TarfandTech Product Combination Table
  * Description: An order-oriented combination table for WooCommerce product variations.
- * Version: 0.1.1
+ * Version: 0.2.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
