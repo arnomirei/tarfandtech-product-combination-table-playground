@@ -146,8 +146,9 @@ jobs:
           set -euo pipefail
           cp languages/tarfandtech-product-combination-table-fa_IR.po /tmp/ttpct-fa_IR.po
           msgmerge --update --backup=none --no-fuzzy-matching /tmp/ttpct-fa_IR.po /tmp/ttpct-generated.pot
-          msgfmt --check --check-format -o /tmp/tarfandtech-product-combination-table-fa_IR.mo /tmp/ttpct-fa_IR.po
-          msgcmp --use-fuzzy /tmp/ttpct-fa_IR.po /tmp/ttpct-generated.pot
+          msgattrib --no-obsolete --output-file=/tmp/ttpct-fa_IR-active.po /tmp/ttpct-fa_IR.po
+          msgfmt --check --check-format -o /tmp/tarfandtech-product-combination-table-fa_IR.mo /tmp/ttpct-fa_IR-active.po
+          msgcmp --use-fuzzy /tmp/ttpct-fa_IR-active.po /tmp/ttpct-generated.pot
 
   plugin-check:
     name: WordPress.org Plugin Check
