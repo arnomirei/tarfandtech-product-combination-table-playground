@@ -8,6 +8,7 @@
 namespace TarfandTech\ProductCombinationTable\Frontend;
 
 use TarfandTech\ProductCombinationTable\Orders\Order_Manager;
+use TarfandTech\ProductCombinationTable\Products\Product_Display_Mode;
 use TarfandTech\ProductCombinationTable\Products\Product_Repository;
 use TarfandTech\ProductCombinationTable\Tables\Combination_Table_Builder;
 use TarfandTech\ProductCombinationTable\Tables\Combination_Table_Renderer;
@@ -74,6 +75,7 @@ final class Frontend {
 	 * @return void
 	 */
 	public function init() {
+		add_action( 'wp', array( $this, 'maybe_replace_native_variation_form' ), 20 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_shortcode( 'ttpct_table', array( $this, 'shortcode' ) );
 		add_action( 'woocommerce_after_add_to_cart_form', array( $this, 'render_product_table' ), 15 );
@@ -93,7 +95,14 @@ final class Frontend {
 
 		$has_shortcode = is_singular() && has_shortcode( (string) get_post_field( 'post_content', get_queried_object_id() ), 'ttpct_table' );
 		if ( ( ! function_exists( 'is_product' ) || ! is_product() ) && ! $has_shortcode ) {
-			return; }
+			return;
+		}
+		if ( function_exists( 'is_product' ) && is_product() ) {
+			$current_product = wc_get_product( get_queried_object_id() );
+			if ( Product_Display_Mode::MODE_TTPCT !== Product_Display_Mode::get_mode( $current_product ) && ! $has_shortcode ) {
+				return;
+			}
+		}
 		wp_enqueue_style( 'ttpct-combination-table', TTPCT_URL . 'assets/css/combination-table.css', array(), TTPCT_VERSION );
 		wp_enqueue_script( 'ttpct-combination-table', TTPCT_URL . 'assets/js/combination-table.js', array(), TTPCT_VERSION, true );
 
@@ -162,6 +171,27 @@ final class Frontend {
 		$saved = $this->order_manager->get_product_quantities( $product->get_id() );
 		$this->table_renderer->render( $table_data, $saved, $this->get_settings() );
 		$this->table_rendered = true;
+	}
+
+
+	/**
+	 * Replace WooCommerce's native variable-product price and add-to-cart form
+	 * only when this product is explicitly configured to use the TTPCT table.
+	 *
+	 * @return void
+	 */
+	public function maybe_replace_native_variation_form() {
+		if ( ! function_exists( 'is_product' ) || ! is_product() ) {
+			return;
+		}
+
+		$product = wc_get_product( get_queried_object_id() );
+		if ( Product_Display_Mode::MODE_TTPCT !== Product_Display_Mode::get_mode( $product ) ) {
+			return;
+		}
+
+		remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_price', 10 );
+		remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_add_to_cart', 30 );
 	}
 
 	/**
