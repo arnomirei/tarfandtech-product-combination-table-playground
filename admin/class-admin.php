@@ -536,8 +536,8 @@ final class Admin {
 			return;
 		}
 
-		$supported          = Product_Display_Mode::supports_table( $product );
-		$mode               = $supported ? (string) $product->get_meta( '_ttpct_display_mode', true ) : 'woocommerce';
+		$supported = Product_Display_Mode::supports_table( $product );
+		$mode      = $supported ? (string) $product->get_meta( '_ttpct_display_mode', true ) : 'woocommerce';
 		if ( ! in_array( $mode, array( 'woocommerce', 'ttpct' ), true ) ) {
 			$mode = 'woocommerce';
 		}
