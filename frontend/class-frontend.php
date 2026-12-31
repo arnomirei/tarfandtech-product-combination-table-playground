@@ -75,7 +75,8 @@ final class Frontend {
 	 * @return void
 	 */
 	public function init() {
-		add_action( 'woocommerce_single_product_summary', array( $this, 'maybe_replace_native_variation_form' ), 1 );
+		add_action( 'woocommerce_before_single_product', array( $this, 'maybe_replace_native_variation_form' ), 1 );
+		add_filter( 'body_class', array( $this, 'add_table_display_body_class' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_shortcode( 'ttpct_table', array( $this, 'shortcode' ) );
 		add_action( 'woocommerce_after_single_product_summary', array( $this, 'render_product_table' ), 5 );
@@ -181,27 +182,44 @@ final class Frontend {
 	 * @return void
 	 */
 	public function maybe_replace_native_variation_form() {
-		if ( ! function_exists( 'is_product' ) || ! is_product() ) {
-			return;
-		}
-
-		$product = wc_get_product( get_queried_object_id() );
-		if (
-			! $this->is_table_enabled() ||
-			empty( $this->get_settings()['automatic_display'] ) ||
-			! ( $product instanceof \WC_Product_Variable ) ||
-			Product_Display_Mode::MODE_TTPCT !== Product_Display_Mode::get_mode( $product )
-		) {
-			return;
-		}
-
-		$table_data = $this->table_builder->build( $product->get_id(), $this->get_primary_attribute(), $this->get_separator() );
-		if ( empty( $table_data['has_groups'] ) ) {
+		if ( ! $this->is_current_product_table_active() ) {
 			return;
 		}
 
 		remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_price', 10 );
 		remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_add_to_cart', 30 );
+	}
+
+	/**
+	 * Add a body class when the automatic table replaces the native product form.
+	 *
+	 * @param array $classes Existing body classes.
+	 * @return array
+	 */
+	public function add_table_display_body_class( $classes ) {
+		if ( $this->is_current_product_table_active() ) {
+			$classes[] = 'ttpct-display-mode-active';
+		}
+		return $classes;
+	}
+
+	/**
+	 * Check whether the current product is eligible for automatic table output.
+	 *
+	 * @return bool
+	 */
+	private function is_current_product_table_active() {
+		if ( ! function_exists( 'is_product' ) || ! is_product() || ! $this->is_table_enabled() || empty( $this->get_settings()['automatic_display'] ) ) {
+			return false;
+		}
+
+		$product = wc_get_product( get_queried_object_id() );
+		if ( ! ( $product instanceof \\WC_Product_Variable ) || Product_Display_Mode::MODE_TTPCT !== Product_Display_Mode::get_mode( $product ) ) {
+			return false;
+		}
+
+		$table_data = $this->table_builder->build( $product->get_id(), $this->get_primary_attribute(), $this->get_separator() );
+		return ! empty( $table_data['has_groups'] );
 	}
 
 	/**
