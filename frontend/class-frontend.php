@@ -80,7 +80,6 @@ final class Frontend {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_shortcode( 'ttpct_table', array( $this, 'shortcode' ) );
 		add_action( 'woocommerce_after_single_product_summary', array( $this, 'render_product_table' ), -1000 );
-		add_filter( 'render_block', array( $this, 'maybe_render_short_description_in_product_summary' ), 8, 2 );
 		add_filter( 'render_block', array( $this, 'maybe_render_table_before_product_tabs' ), 9, 2 );
 	}
 
@@ -167,59 +166,6 @@ final class Frontend {
 		if ( '' !== $table_html ) {
 			echo $table_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
-	}
-
-	/**
-	 * Ensure the WooCommerce short description is present in block-theme product summaries.
-	 *
-	 * Block templates do not necessarily execute the classic single-product excerpt
-	 * hook. The Product Summary block is the correct place for the excerpt because it
-	 * keeps the text beside the product gallery and above the full-width TTPCT table.
-	 *
-	 * @param string $block_content Rendered block HTML.
-	 * @param array  $block         Block data.
-	 * @return string
-	 */
-	public function maybe_render_short_description_in_product_summary( $block_content, $block ) {
-		if (
-			! function_exists( 'wp_is_block_theme' ) ||
-			! wp_is_block_theme() ||
-			! function_exists( 'is_product' ) ||
-			! is_product() ||
-			! is_array( $block ) ||
-			empty( $block['blockName'] ) ||
-			! (
-				'woocommerce/product-summary' === $block['blockName'] ||
-				(
-					'core/post-excerpt' === $block['blockName'] &&
-					isset( $block['attrs']['__woocommerceNamespace'] ) &&
-					'woocommerce/product-summary' === $block['attrs']['__woocommerceNamespace']
-				)
-			) ||
-			! $this->is_current_product_table_active() ||
-			'' !== trim( wp_strip_all_tags( $block_content ) ) ||
-			false !== strpos( $block_content, 'woocommerce-product-details__short-description' )
-		) {
-			return $block_content;
-		}
-
-		global $product;
-		if ( ! $product instanceof \WC_Product ) {
-			$product = wc_get_product( get_queried_object_id() );
-		}
-		if ( ! $product instanceof \WC_Product ) {
-			return $block_content;
-		}
-
-		$short_description = trim( (string) $product->get_short_description() );
-		if ( '' === $short_description ) {
-			return $block_content;
-		}
-
-		$short_description = apply_filters( 'woocommerce_short_description', $short_description );
-		$excerpt_html      = '<div class="woocommerce-product-details__short-description ttpct-product-short-description">' . wp_kses_post( $short_description ) . '</div>';
-
-		return $block_content . $excerpt_html;
 	}
 
 	/**
