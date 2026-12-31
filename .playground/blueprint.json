@@ -25,8 +25,8 @@
       "pluginData": {
         "resource": "git:directory",
         "url": "https://github.com/arnomirei/tarfandtech-product-combination-table-playground",
-        "ref": "feature/ui-localization-responsive-0.2.0",
-        "refType": "branch"
+        "ref": "21d0756731eb421cf3288a09f006640cf912fc7d",
+        "refType": "commit"
       },
       "options": {
         "activate": true,
