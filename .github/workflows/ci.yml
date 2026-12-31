@@ -81,10 +81,10 @@ jobs:
           msgfmt --check --check-format -o build/tarfandtech-product-combination-table/languages/tarfandtech-product-combination-table-fa_IR.mo build/tarfandtech-product-combination-table/languages/tarfandtech-product-combination-table-fa_IR.po
           test -s build/tarfandtech-product-combination-table/languages/tarfandtech-product-combination-table-fa_IR.mo
           cd build
-          zip -qr tarfandtech-product-combination-table-0.2.0.zip tarfandtech-product-combination-table
-          unzip -t tarfandtech-product-combination-table-0.2.0.zip
-          unzip -Z1 tarfandtech-product-combination-table-0.2.0.zip | grep -q '^tarfandtech-product-combination-table/tarfandtech-product-combination-table.php$'
-          if unzip -Z1 tarfandtech-product-combination-table-0.2.0.zip | grep -E '(^|/)(\.git|\.github|\.playground|docs|build|assets/playground)(/|$)|(^|/)\.wp-env\.minimum\.json$'; then
+          zip -qr tarfandtech-product-combination-table-0.3.0.zip tarfandtech-product-combination-table
+          unzip -t tarfandtech-product-combination-table-0.3.0.zip
+          unzip -Z1 tarfandtech-product-combination-table-0.3.0.zip | grep -q '^tarfandtech-product-combination-table/tarfandtech-product-combination-table.php$'
+          if unzip -Z1 tarfandtech-product-combination-table-0.3.0.zip | grep -E '(^|/)(\.git|\.github|\.playground|docs|build|assets/playground)(/|$)|(^|/)\.wp-env\.minimum\.json$'; then
             echo "::error::Development-only files leaked into the distribution ZIP."
             exit 1
           fi
@@ -174,8 +174,8 @@ jobs:
       - name: Upload verified release ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: ttpct-0.2.0-release-candidate
-          path: build/tarfandtech-product-combination-table-0.2.0.zip
+          name: ttpct-0.3.0-release-candidate
+          path: build/tarfandtech-product-combination-table-0.3.0.zip
           if-no-files-found: error
           retention-days: 14
 
