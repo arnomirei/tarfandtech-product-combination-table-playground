@@ -234,7 +234,7 @@ final class Frontend {
 			return $block_content;
 		}
 
-		$is_product_tabs = false !== strpos( $block_content, 'woocommerce-tabs' ) || false !== strpos( $block_content, 'wc-tabs-wrapper' );
+		$is_product_tabs = ( is_array( $block ) && isset( $block['blockName'] ) && 'woocommerce/product-details' === $block['blockName'] ) || false !== strpos( $block_content, 'woocommerce-tabs' ) || false !== strpos( $block_content, 'wc-tabs-wrapper' );
 		if ( ! $is_product_tabs ) {
 			return $block_content;
 		}
