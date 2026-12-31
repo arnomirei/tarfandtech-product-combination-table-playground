@@ -5,7 +5,7 @@ Requires at least: 6.2
 Requires PHP: 7.4
 Tested up to: 7.2
 Requires Plugins: woocommerce
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,4 +84,4 @@ Zero-price or inquiry-only variations are presented as inquiry rows rather than 
 == Upgrade Notice ==
 
 = 0.3.0 (Development) =
-Development branch for per-product control of variation display. Not a production release.
+Development branch for per-product control of variation display. Not yet approved as a production release.
