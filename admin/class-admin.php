@@ -511,7 +511,7 @@ final class Admin {
 	 */
 	public function add_product_data_tab( $tabs ) {
 		$tabs['ttpct_display_mode'] = array(
-			'label'    => __( 'TTPCT Display', self::TEXT_DOMAIN ),
+			'label'    => __( 'TTPCT Display', 'tarfandtech-product-combination-table' ),
 			'target'   => 'ttpct_display_mode_data',
 			'class'    => array( 'show_if_variable' ),
 			'priority' => 75,
@@ -536,7 +536,7 @@ final class Admin {
 			return;
 		}
 
-		$supported = Product_Display_Mode::supports_table( $product );
+		$supported          = Product_Display_Mode::supports_table( $product );
 		$mode               = $supported ? (string) $product->get_meta( '_ttpct_display_mode', true ) : 'woocommerce';
 		if ( ! in_array( $mode, array( 'woocommerce', 'ttpct' ), true ) ) {
 			$mode = 'woocommerce';
@@ -546,17 +546,17 @@ final class Admin {
 			<div class="options_group">
 				<?php wp_nonce_field( 'ttpct_save_product_display_mode', 'ttpct_display_mode_nonce' ); ?>
 				<p class="form-field">
-					<label for="ttpct_display_mode"><?php esc_html_e( 'Variation display method', self::TEXT_DOMAIN ); ?></label>
+					<label for="ttpct_display_mode"><?php esc_html_e( 'Variation display method', 'tarfandtech-product-combination-table' ); ?></label>
 					<select id="ttpct_display_mode" name="_ttpct_display_mode" class="select short" <?php disabled( ! $supported ); ?>>
-						<option value="woocommerce" <?php selected( $mode, 'woocommerce' ); ?>><?php esc_html_e( 'Default WooCommerce variation form', self::TEXT_DOMAIN ); ?></option>
-						<option value="ttpct" <?php selected( $mode, 'ttpct' ); ?>><?php esc_html_e( 'TTPCT combination table', self::TEXT_DOMAIN ); ?></option>
+						<option value="woocommerce" <?php selected( $mode, 'woocommerce' ); ?>><?php esc_html_e( 'Default WooCommerce variation form', 'tarfandtech-product-combination-table' ); ?></option>
+						<option value="ttpct" <?php selected( $mode, 'ttpct' ); ?>><?php esc_html_e( 'TTPCT combination table', 'tarfandtech-product-combination-table' ); ?></option>
 					</select>
 					<span class="description">
 						<?php
 						if ( $supported ) {
-							esc_html_e( 'Choose which variation interface customers see on this product page.', self::TEXT_DOMAIN );
+							esc_html_e( 'Choose which variation interface customers see on this product page.', 'tarfandtech-product-combination-table' );
 						} else {
-							esc_html_e( 'To enable the TTPCT table, select the configured global primary attribute in Product data → Attributes and enable Used for variations.', self::TEXT_DOMAIN );
+							esc_html_e( 'To enable the TTPCT table, select the configured global primary attribute in Product data → Attributes and enable Used for variations.', 'tarfandtech-product-combination-table' );
 						}
 						?>
 					</span>
@@ -585,12 +585,11 @@ final class Admin {
 			return;
 		}
 
-		$product = wc_get_product( $product_id );
+		$product   = wc_get_product( $product_id );
 		$supported = Product_Display_Mode::supports_table( $product );
 		$requested = isset( $_POST['_ttpct_display_mode'] ) ? sanitize_key( wp_unslash( $_POST['_ttpct_display_mode'] ) ) : 'woocommerce';
 		$mode      = $supported && 'ttpct' === $requested ? 'ttpct' : 'woocommerce';
 
 		update_post_meta( $product_id, '_ttpct_display_mode', $mode );
 	}
-
 }
