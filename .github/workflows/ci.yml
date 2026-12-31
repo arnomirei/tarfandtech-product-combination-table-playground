@@ -104,6 +104,12 @@ jobs:
           wp-env --config=.wp-env.minimum.json run cli wp plugin deactivate tarfandtech-product-combination-table
           wp-env --config=.wp-env.minimum.json run cli wp plugin activate tarfandtech-product-combination-table
 
+      - name: Install Persian locale for localization smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          wp-env --config=.wp-env.minimum.json run cli wp language core install fa_IR
+
       - name: Verify localized fresh-install defaults and saved-setting stability
         shell: bash
         run: |
@@ -112,7 +118,7 @@ jobs:
           $admin_class = "TarfandTech\\ProductCombinationTable\\Admin\\Admin";
           if ( ! class_exists( $admin_class ) ) { throw new RuntimeException( "TTPCT Admin class missing." ); }
           $admin = new $admin_class();
-          switch_to_locale( "fa_IR" );
+          if ( ! switch_to_locale( "fa_IR" ) ) { throw new RuntimeException( "Could not switch to fa_IR; verify the Persian locale is installed." ); }
           delete_option( "ttpct_settings" );
           $admin->initialize_default_settings();
           $fa = get_option( "ttpct_settings" );
