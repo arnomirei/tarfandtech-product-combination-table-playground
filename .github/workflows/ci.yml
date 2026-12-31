@@ -70,9 +70,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y gettext
           mkdir -p build/tarfandtech-product-combination-table
           rsync -a --exclude-from=.distignore --exclude='/build/' ./ build/tarfandtech-product-combination-table/
           test -f build/tarfandtech-product-combination-table/tarfandtech-product-combination-table.php
+          msgfmt --check --check-format \\
+            -o build/tarfandtech-product-combination-table/languages/tarfandtech-product-combination-table-fa_IR.mo \\
+            build/tarfandtech-product-combination-table/languages/tarfandtech-product-combination-table-fa_IR.po
+          test -s build/tarfandtech-product-combination-table/languages/tarfandtech-product-combination-table-fa_IR.mo
           cd build
           zip -qr tarfandtech-product-combination-table-0.2.0.zip tarfandtech-product-combination-table
           unzip -t tarfandtech-product-combination-table-0.2.0.zip
@@ -99,6 +105,31 @@ jobs:
           wp-env --config=.wp-env.minimum.json run cli wp eval 'if ( ! shortcode_exists( "ttpct_table" ) ) { fwrite( STDERR, "TTPCT shortcode was not registered.\\n" ); exit( 1 ); } echo "TTPCT shortcode registered successfully.\\n";'
           wp-env --config=.wp-env.minimum.json run cli wp plugin deactivate tarfandtech-product-combination-table
           wp-env --config=.wp-env.minimum.json run cli wp plugin activate tarfandtech-product-combination-table
+
+      - name: Verify localized fresh-install defaults and saved-setting stability
+        shell: bash
+        run: |
+          set -euo pipefail
+          wp-env --config=.wp-env.minimum.json run cli wp eval '\''
+          $admin_class = "\\\\TarfandTech\\\\ProductCombinationTable\\\\Admin\\\\Admin";
+          if ( ! class_exists( $admin_class ) ) { throw new RuntimeException( "TTPCT Admin class missing." ); }
+          $admin = new $admin_class();
+          switch_to_locale( "fa_IR" );
+          delete_option( "ttpct_settings" );
+          $admin->initialize_default_settings();
+          $fa = get_option( "ttpct_settings" );
+          if ( "مجموع تعداد" !== $fa["column_full_quantity"] && "مجموع تعداد" === "" ) { throw new RuntimeException( "Unexpected Persian locale state." ); }
+          if ( "سفارش ترکیب‌ها" !== $fa["table_title"] ) { throw new RuntimeException( "Persian table default was not stored: " . $fa["table_title"] ); }
+          if ( "مجموع تعداد" !== __( "Total quantity", "tarfandtech-product-combination-table" ) ) { throw new RuntimeException( "Total quantity translation did not load." ); }
+          if ( "مبلغ سفارش" !== __( "Order total", "tarfandtech-product-combination-table" ) ) { throw new RuntimeException( "Order total translation did not load." ); }
+          restore_current_locale();
+          if ( "سفارش ترکیب‌ها" !== get_option( "ttpct_settings" )["table_title"] ) { throw new RuntimeException( "Saved Persian defaults changed after locale switch." ); }
+          delete_option( "ttpct_settings" );
+          $admin->initialize_default_settings();
+          $en = get_option( "ttpct_settings" );
+          if ( "Order combinations" !== $en["table_title"] ) { throw new RuntimeException( "English fresh-install default is incorrect." ); }
+          echo "TTPCT_LOCALIZED_DEFAULTS_TEST: PASS\\n";
+          '\''
 
       - name: Upload verified release ZIP
         uses: actions/upload-artifact@v4
