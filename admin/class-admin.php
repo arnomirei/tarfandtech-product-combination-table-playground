@@ -109,6 +109,9 @@ final class Admin {
 		add_action( 'admin_init', array( $this, 'initialize_default_settings' ), 5 );
 		add_action( 'admin_init', array( $this, 'register_settings' ), 10 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_color_picker' ) );
+		add_filter( 'woocommerce_product_data_tabs', array( $this, 'add_product_data_tab' ) );
+		add_action( 'woocommerce_product_data_panels', array( $this, 'render_product_data_panel' ) );
+		add_action( 'woocommerce_process_product_meta', array( $this, 'save_product_display_mode' ) );
 	}
 
 	/**
@@ -497,4 +500,97 @@ final class Admin {
 		</script>
 		<?php
 	}
+
+	/**
+	 * Add the per-product TTPCT display-mode tab.
+	 *
+	 * @param array $tabs WooCommerce product data tabs.
+	 * @return array
+	 */
+	public function add_product_data_tab( $tabs ) {
+		$tabs['ttpct_display_mode'] = array(
+			'label'    => __( 'TTPCT Display', self::TEXT_DOMAIN ),
+			'target'   => 'ttpct_display_mode_data',
+			'class'    => array( 'show_if_variable' ),
+			'priority' => 75,
+		);
+		return $tabs;
+	}
+
+	/**
+	 * Render the per-product display-mode panel.
+	 *
+	 * @return void
+	 */
+	public function render_product_data_panel() {
+		global $post;
+
+		if ( ! $post instanceof \\WP_Post ) {
+			return;
+		}
+
+		$product = wc_get_product( $post->ID );
+		if ( ! $product instanceof \\WC_Product ) {
+			return;
+		}
+
+		$display_mode_class = '\\\\TarfandTech\\\\ProductCombinationTable\\\\Products\\\\Product_Display_Mode';
+		$supported          = class_exists( $display_mode_class ) && call_user_func( array( $display_mode_class, 'supports_table' ), $product );
+		$mode               = $supported ? (string) $product->get_meta( '_ttpct_display_mode', true ) : 'woocommerce';
+		if ( ! in_array( $mode, array( 'woocommerce', 'ttpct' ), true ) ) {
+			$mode = 'woocommerce';
+		}
+		?>
+		<div id="ttpct_display_mode_data" class="panel woocommerce_options_panel hidden">
+			<div class="options_group">
+				<?php wp_nonce_field( 'ttpct_save_product_display_mode', 'ttpct_display_mode_nonce' ); ?>
+				<p class="form-field">
+					<label for="ttpct_display_mode"><?php esc_html_e( 'Variation display method', self::TEXT_DOMAIN ); ?></label>
+					<select id="ttpct_display_mode" name="_ttpct_display_mode" class="select short" <?php disabled( ! $supported ); ?>>
+						<option value="woocommerce" <?php selected( $mode, 'woocommerce' ); ?>><?php esc_html_e( 'Default WooCommerce variation form', self::TEXT_DOMAIN ); ?></option>
+						<option value="ttpct" <?php selected( $mode, 'ttpct' ); ?>><?php esc_html_e( 'TTPCT combination table', self::TEXT_DOMAIN ); ?></option>
+					</select>
+					<span class="description">
+						<?php
+						if ( $supported ) {
+							esc_html_e( 'Choose which variation interface customers see on this product page.', self::TEXT_DOMAIN );
+						} else {
+							esc_html_e( 'To enable the TTPCT table, select the configured global primary attribute in Product data → Attributes and enable Used for variations.', self::TEXT_DOMAIN );
+						}
+						?>
+					</span>
+				</p>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Save the per-product display mode after validating product type and attribute configuration.
+	 *
+	 * @param int $product_id Product ID.
+	 * @return void
+	 */
+	public function save_product_display_mode( $product_id ) {
+		$product_id = absint( $product_id );
+		if ( ! $product_id || ! current_user_can( 'edit_post', $product_id ) ) {
+			return;
+		}
+
+		if (
+			! isset( $_POST['ttpct_display_mode_nonce'] ) ||
+			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['ttpct_display_mode_nonce'] ) ), 'ttpct_save_product_display_mode' )
+		) {
+			return;
+		}
+
+		$product = wc_get_product( $product_id );
+		$display_mode_class = '\\\\TarfandTech\\\\ProductCombinationTable\\\\Products\\\\Product_Display_Mode';
+		$supported = class_exists( $display_mode_class ) && call_user_func( array( $display_mode_class, 'supports_table' ), $product );
+		$requested = isset( $_POST['_ttpct_display_mode'] ) ? sanitize_key( wp_unslash( $_POST['_ttpct_display_mode'] ) ) : 'woocommerce';
+		$mode      = $supported && 'ttpct' === $requested ? 'ttpct' : 'woocommerce';
+
+		update_post_meta( $product_id, '_ttpct_display_mode', $mode );
+	}
+
 }
