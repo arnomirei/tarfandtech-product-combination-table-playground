@@ -75,9 +75,7 @@ jobs:
           mkdir -p build/tarfandtech-product-combination-table
           rsync -a --exclude-from=.distignore --exclude='/build/' ./ build/tarfandtech-product-combination-table/
           test -f build/tarfandtech-product-combination-table/tarfandtech-product-combination-table.php
-          msgfmt --check --check-format \\
-            -o build/tarfandtech-product-combination-table/languages/tarfandtech-product-combination-table-fa_IR.mo \\
-            build/tarfandtech-product-combination-table/languages/tarfandtech-product-combination-table-fa_IR.po
+          msgfmt --check --check-format -o build/tarfandtech-product-combination-table/languages/tarfandtech-product-combination-table-fa_IR.mo build/tarfandtech-product-combination-table/languages/tarfandtech-product-combination-table-fa_IR.po
           test -s build/tarfandtech-product-combination-table/languages/tarfandtech-product-combination-table-fa_IR.mo
           cd build
           zip -qr tarfandtech-product-combination-table-0.2.0.zip tarfandtech-product-combination-table
