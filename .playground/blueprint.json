@@ -11,6 +11,10 @@
   },
   "steps": [
     {
+      "step": "setSiteLanguage",
+      "language": "fa_IR"
+    },
+    {
       "step": "installPlugin",
       "pluginData": {
         "resource": "wordpress.org/plugins",
