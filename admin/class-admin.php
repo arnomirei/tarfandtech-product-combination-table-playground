@@ -534,8 +534,7 @@ final class Admin {
 			return;
 		}
 
-		$display_mode_class = '\\\\TarfandTech\\\\ProductCombinationTable\\\\Products\\\\Product_Display_Mode';
-		$supported          = class_exists( $display_mode_class ) && call_user_func( array( $display_mode_class, 'supports_table' ), $product );
+		$supported = Product_Display_Mode::supports_table( $product );
 		$mode               = $supported ? (string) $product->get_meta( '_ttpct_display_mode', true ) : 'woocommerce';
 		if ( ! in_array( $mode, array( 'woocommerce', 'ttpct' ), true ) ) {
 			$mode = 'woocommerce';
@@ -585,8 +584,7 @@ final class Admin {
 		}
 
 		$product = wc_get_product( $product_id );
-		$display_mode_class = '\\\\TarfandTech\\\\ProductCombinationTable\\\\Products\\\\Product_Display_Mode';
-		$supported = class_exists( $display_mode_class ) && call_user_func( array( $display_mode_class, 'supports_table' ), $product );
+		$supported = Product_Display_Mode::supports_table( $product );
 		$requested = isset( $_POST['_ttpct_display_mode'] ) ? sanitize_key( wp_unslash( $_POST['_ttpct_display_mode'] ) ) : 'woocommerce';
 		$mode      = $supported && 'ttpct' === $requested ? 'ttpct' : 'woocommerce';
 
