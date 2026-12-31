@@ -161,7 +161,7 @@ final class Frontend {
 		global $product;
 
 		$primary_attribute = $this->get_primary_attribute();
-		if ( ! ( $product instanceof \WC_Product_Variable ) || '' === $primary_attribute ) {
+		if ( ! ( $product instanceof \\WC_Product_Variable ) || '' === $primary_attribute || Product_Display_Mode::MODE_TTPCT !== Product_Display_Mode::get_mode( $product ) ) {
 			return;
 		}
 
@@ -227,7 +227,7 @@ final class Frontend {
 		if ( ! $product_id ) {
 			$product_id = absint( get_queried_object_id() ); }
 		$product = wc_get_product( $product_id );
-		if ( ! $product instanceof \WC_Product_Variable || 'publish' !== $product->get_status() ) {
+		if ( ! $product instanceof \\WC_Product_Variable || 'publish' !== $product->get_status() || Product_Display_Mode::MODE_TTPCT !== Product_Display_Mode::get_mode( $product ) ) {
 			return ''; }
 		$data = $this->table_builder->build( $product_id, $this->get_primary_attribute(), $this->get_separator() );
 		if ( empty( $data['has_groups'] ) ) {
