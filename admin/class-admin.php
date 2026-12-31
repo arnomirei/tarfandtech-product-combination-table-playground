@@ -113,7 +113,7 @@ final class Admin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_color_picker' ) );
 		add_filter( 'woocommerce_product_data_tabs', array( $this, 'add_product_data_tab' ) );
 		add_action( 'woocommerce_product_data_panels', array( $this, 'render_product_data_panel' ) );
-		add_action( 'woocommerce_process_product_meta', array( $this, 'save_product_display_mode' ) );
+		add_action( 'woocommerce_admin_process_product_object', array( $this, 'save_product_display_mode' ) );
 	}
 
 	/**
@@ -562,18 +562,26 @@ final class Admin {
 					</span>
 				</p>
 			</div>
+			<p class="form-field">
+				<button type="submit" class="button button-primary" id="ttpct-save-display-mode"><?php esc_html_e( 'Update', 'woocommerce' ); ?></button>
+				<span class="description"><?php esc_html_e( 'Save this selection together with the product.', 'tarfandtech-product-combination-table' ); ?></span>
+			</p>
 		</div>
 		<?php
 	}
 
 	/**
-	 * Save the per-product display mode after validating product type and attribute configuration.
+	 * Save the per-product display mode on the WooCommerce product object before it is persisted.
 	 *
-	 * @param int $product_id Product ID.
+	 * @param \\WC_Product $product Product being saved.
 	 * @return void
 	 */
-	public function save_product_display_mode( $product_id ) {
-		$product_id = absint( $product_id );
+	public function save_product_display_mode( $product ) {
+		if ( ! $product instanceof \\WC_Product ) {
+			return;
+		}
+
+		$product_id = absint( $product->get_id() );
 		if ( ! $product_id || ! current_user_can( 'edit_post', $product_id ) ) {
 			return;
 		}
@@ -585,11 +593,10 @@ final class Admin {
 			return;
 		}
 
-		$product   = wc_get_product( $product_id );
 		$supported = Product_Display_Mode::supports_table( $product );
 		$requested = isset( $_POST['_ttpct_display_mode'] ) ? sanitize_key( wp_unslash( $_POST['_ttpct_display_mode'] ) ) : 'woocommerce';
 		$mode      = $supported && 'ttpct' === $requested ? 'ttpct' : 'woocommerce';
 
-		update_post_meta( $product_id, '_ttpct_display_mode', $mode );
+		$product->update_meta_data( Product_Display_Mode::META_KEY, $mode );
 	}
 }
