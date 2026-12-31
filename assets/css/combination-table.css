@@ -215,9 +215,14 @@
 .ttpct-product-table-section{box-sizing:border-box;display:block;position:relative;clear:both;float:none;width:100%;max-width:100%;min-width:0;flex:0 0 100%;grid-column:1 / -1;grid-row:auto;align-self:stretch;margin:2rem 0;}
 .ttpct-product-table-section .ttpct{box-sizing:border-box;width:100%;max-width:100%;margin:0;}
 
-/* Hide native WooCommerce variable-product controls when TTPCT owns display. */
-body.ttpct-display-mode-active div.product .summary > .price,
-body.ttpct-display-mode-active div.product .summary form.variations_form,
-body.ttpct-display-mode-active div.product .summary .single_variation_wrap{
-	display:none !important;
+/* Hide native WooCommerce variable-product purchase UI when TTPCT owns display. */
+body.ttpct-display-mode-active div.product .summary .price,
+body.ttpct-display-mode-active div.product .summary form.cart.variations_form,
+body.ttpct-display-mode-active div.product .summary .single_variation_wrap,
+body.ttpct-display-mode-active div.product .summary .woocommerce-variation-price,
+body.ttpct-display-mode-active div.product .summary .woocommerce-variation-add-to-cart,
+body.ttpct-display-mode-active div.product .wp-block-woocommerce-product-price,
+body.ttpct-display-mode-active div.product .wp-block-woocommerce-add-to-cart-form,
+body.ttpct-display-mode-active div.product .wp-block-woocommerce-product-button {
+	display: none !important;
 }
