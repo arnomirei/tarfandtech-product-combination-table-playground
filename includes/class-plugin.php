@@ -62,9 +62,9 @@ final class Plugin {
 	 * @return void
 	 */
 	public function load_translation_catalog( $locale = null ) {
-		$domain   = 'tarfandtech-product-combination-table';
-		$locale   = $locale ? $locale : ( function_exists( 'determine_locale' ) ? determine_locale() : get_locale() );
-		$mo_file  = TTPCT_PATH . 'languages/' . $domain . '-' . $locale . '.mo';
+		$domain  = 'tarfandtech-product-combination-table';
+		$locale  = $locale ? $locale : ( function_exists( 'determine_locale' ) ? determine_locale() : get_locale() );
+		$mo_file = TTPCT_PATH . 'languages/' . $domain . '-' . $locale . '.mo';
 
 		if ( is_readable( $mo_file ) ) {
 			load_textdomain( $domain, $mo_file );
