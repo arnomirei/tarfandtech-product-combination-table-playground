@@ -573,11 +573,11 @@ final class Admin {
 	/**
 	 * Save the per-product display mode on the WooCommerce product object before it is persisted.
 	 *
-	 * @param \\WC_Product $product Product being saved.
+	 * @param \WC_Product $product Product being saved.
 	 * @return void
 	 */
 	public function save_product_display_mode( $product ) {
-		if ( ! $product instanceof \\WC_Product ) {
+		if ( ! $product instanceof \WC_Product ) {
 			return;
 		}
 
