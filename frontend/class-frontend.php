@@ -80,6 +80,7 @@ final class Frontend {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_shortcode( 'ttpct_table', array( $this, 'shortcode' ) );
 		add_action( 'woocommerce_after_single_product_summary', array( $this, 'render_product_table' ), -1000 );
+		add_filter( 'render_block', array( $this, 'maybe_render_table_before_product_tabs' ), 9, 2 );
 	}
 
 	/**
@@ -155,23 +156,67 @@ final class Frontend {
 	 * @return void
 	 */
 	public function render_product_table() {
-		if ( ! $this->is_table_enabled() || empty( $this->get_settings()['automatic_display'] ) || $this->table_rendered ) {
-			return; }
-		global $product;
+		// Block themes render product tabs from the Product Details block, not
+		// necessarily from WooCommerce's classic after-summary hook.
+		if ( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) {
+			return;
+		}
 
+		$table_html = $this->get_product_table_html();
+		if ( '' !== $table_html ) {
+			echo $table_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+	}
+
+	/**
+	 * Insert the table immediately before WooCommerce product tabs in block themes.
+	 *
+	 * @param string $block_content Rendered block HTML.
+	 * @param array  $block         Block data.
+	 * @return string
+	 */
+	public function maybe_render_table_before_product_tabs( $block_content, $block ) {
+		if ( ! function_exists( 'wp_is_block_theme' ) || ! wp_is_block_theme() || ! function_exists( 'is_product' ) || ! is_product() || $this->table_rendered ) {
+			return $block_content;
+		}
+
+		$is_product_tabs = false !== strpos( $block_content, 'woocommerce-tabs' ) || false !== strpos( $block_content, 'wc-tabs-wrapper' );
+		if ( ! $is_product_tabs ) {
+			return $block_content;
+		}
+
+		$table_html = $this->get_product_table_html();
+		return '' !== $table_html ? $table_html . $block_content : $block_content;
+	}
+
+	/**
+	 * Build the automatic product table markup once per request.
+	 *
+	 * @return string
+	 */
+	private function get_product_table_html() {
+		if ( ! $this->is_table_enabled() || empty( $this->get_settings()['automatic_display'] ) || $this->table_rendered ) {
+			return '';
+		}
+
+		global $product;
 		$primary_attribute = $this->get_primary_attribute();
 		if ( ! ( $product instanceof \WC_Product_Variable ) || '' === $primary_attribute || Product_Display_Mode::MODE_TTPCT !== Product_Display_Mode::get_mode( $product ) ) {
-			return;
+			return '';
 		}
 
 		$table_data = $this->table_builder->build( $product->get_id(), $primary_attribute, $this->get_separator() );
 		if ( empty( $table_data['has_groups'] ) ) {
-			return; }
+			return '';
+		}
+
 		$saved = $this->order_manager->get_product_quantities( $product->get_id() );
+		ob_start();
 		echo '<div class="ttpct-product-table-section">';
 		$this->table_renderer->render( $table_data, $saved, $this->get_settings() );
 		echo '</div>';
 		$this->table_rendered = true;
+		return ob_get_clean();
 	}
 
 
