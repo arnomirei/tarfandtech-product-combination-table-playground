@@ -186,7 +186,17 @@ final class Frontend {
 		}
 
 		$product = wc_get_product( get_queried_object_id() );
-		if ( ! $this->is_table_enabled() || empty( $this->get_settings()['automatic_display'] ) || Product_Display_Mode::MODE_TTPCT !== Product_Display_Mode::get_mode( $product ) ) {
+		if (
+			! $this->is_table_enabled() ||
+			empty( $this->get_settings()['automatic_display'] ) ||
+			! ( $product instanceof \\WC_Product_Variable ) ||
+			Product_Display_Mode::MODE_TTPCT !== Product_Display_Mode::get_mode( $product )
+		) {
+			return;
+		}
+
+		$table_data = $this->table_builder->build( $product->get_id(), $this->get_primary_attribute(), $this->get_separator() );
+		if ( empty( $table_data['has_groups'] ) ) {
 			return;
 		}
 
