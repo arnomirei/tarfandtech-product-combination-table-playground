@@ -39,8 +39,23 @@ final class Plugin {
 	 * @return void
 	 */
 	public function init() {
+		$domain = 'tarfandtech-product-combination-table';
+
+		/*
+		 * Load the bundled catalog directly before any component initializes
+		 * translated defaults. On recent WordPress versions,
+		 * load_plugin_textdomain() only registers a path for just-in-time
+		 * loading; that can leave early defaults in the source language.
+		 */
+		$locale  = function_exists( 'determine_locale' ) ? determine_locale() : get_locale();
+		$mo_file = TTPCT_PATH . 'languages/' . $domain . '-' . $locale . '.mo';
+
+		if ( is_readable( $mo_file ) ) {
+			load_textdomain( $domain, $mo_file );
+		}
+
 		load_plugin_textdomain(
-			'tarfandtech-product-combination-table',
+			$domain,
 			false,
 			dirname( plugin_basename( TTPCT_FILE ) ) . '/languages'
 		);
