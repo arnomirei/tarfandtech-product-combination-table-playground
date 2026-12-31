@@ -2,10 +2,10 @@
 /**
  * Per-product storefront display-mode rules.
  *
- * @package TarfandTech\\ProductCombinationTable
+ * @package TarfandTech\ProductCombinationTable
  */
 
-namespace TarfandTech\\ProductCombinationTable\\Products;
+namespace TarfandTech\ProductCombinationTable\Products;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -35,7 +35,7 @@ final class Product_Display_Mode {
 	 * @return bool
 	 */
 	public static function supports_table( $product ) {
-		if ( ! $product instanceof \\WC_Product_Variable ) {
+		if ( ! $product instanceof \WC_Product_Variable ) {
 			return false;
 		}
 
@@ -46,7 +46,7 @@ final class Product_Display_Mode {
 
 		foreach ( $product->get_attributes() as $attribute ) {
 			if (
-				$attribute instanceof \\WC_Product_Attribute &&
+				$attribute instanceof \WC_Product_Attribute &&
 				(int) $attribute->get_id() === $primary_attribute_id &&
 				$attribute->is_taxonomy() &&
 				$attribute->get_variation()
