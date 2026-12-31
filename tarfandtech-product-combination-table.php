@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TTPCT_VERSION', '0.1.1' );
+define( 'TTPCT_VERSION', '0.2.0' );
 define( 'TTPCT_FILE', __FILE__ );
 define( 'TTPCT_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TTPCT_URL', plugin_dir_url( __FILE__ ) );
