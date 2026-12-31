@@ -39,20 +39,13 @@ final class Plugin {
 	 * @return void
 	 */
 	public function init() {
-		$domain = 'tarfandtech-product-combination-table';
-
 		/*
-		 * Load the bundled catalog directly before any component initializes
-		 * translated defaults. On recent WordPress versions,
-		 * load_plugin_textdomain() only registers a path for just-in-time
-		 * loading; that can leave early defaults in the source language.
+		 * Keep the bundled catalog synchronized when WordPress switches locale
+		 * (including switch_to_locale() in multilingual admin workflows/tests).
+		 * Load it before components create localized default option values.
 		 */
-		$locale  = function_exists( 'determine_locale' ) ? determine_locale() : get_locale();
-		$mo_file = TTPCT_PATH . 'languages/' . $domain . '-' . $locale . '.mo';
-
-		if ( is_readable( $mo_file ) ) {
-			load_textdomain( $domain, $mo_file );
-		}
+		add_action( 'change_locale', array( $this, 'load_translation_catalog' ) );
+		$this->load_translation_catalog();
 
 		if ( ! class_exists( 'WooCommerce' ) ) {
 			add_action( 'admin_notices', array( $this, 'woocommerce_missing_notice' ) );
@@ -60,6 +53,22 @@ final class Plugin {
 		}
 
 		$this->load_components();
+	}
+
+	/**
+	 * Load the bundled translation catalog for the active locale.
+	 *
+	 * @param string|null $locale Locale to load; defaults to the current locale.
+	 * @return void
+	 */
+	public function load_translation_catalog( $locale = null ) {
+		$domain = 'tarfandtech-product-combination-table';
+		$locale = $locale ? $locale : ( function_exists( 'determine_locale' ) ? determine_locale() : get_locale() );
+		$mo_file = TTPCT_PATH . 'languages/' . $domain . '-' . $locale . '.mo';
+
+		if ( is_readable( $mo_file ) ) {
+			load_textdomain( $domain, $mo_file );
+		}
 	}
 
 	/**
