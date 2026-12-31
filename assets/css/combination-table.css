@@ -214,3 +214,10 @@
 /* Product-page placement: clear the gallery and summary columns, then use the full product width. */
 .ttpct-product-table-section{box-sizing:border-box;display:block;clear:both;float:none;width:100%;max-width:100%;flex:0 0 100%;margin:2rem 0;}
 .ttpct-product-table-section .ttpct{box-sizing:border-box;width:100%;max-width:100%;margin:0;}
+
+/* Hide native WooCommerce variable-product controls when TTPCT owns display. */
+body.ttpct-display-mode-active div.product .summary > .price,
+body.ttpct-display-mode-active div.product .summary form.variations_form,
+body.ttpct-display-mode-active div.product .summary .single_variation_wrap{
+	display:none !important;
+}
