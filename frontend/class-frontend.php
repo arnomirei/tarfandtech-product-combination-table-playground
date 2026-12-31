@@ -75,11 +75,9 @@ final class Frontend {
 	 * @return void
 	 */
 	public function init() {
-		add_action( 'woocommerce_before_single_product', array( $this, 'maybe_replace_native_variation_form' ), 1 );
+		add_action( 'woocommerce_single_product_summary', array( $this, 'maybe_replace_native_variation_form' ), 1 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_shortcode( 'ttpct_table', array( $this, 'shortcode' ) );
-		add_action( 'woocommerce_after_add_to_cart_form', array( $this, 'render_product_table' ), 15 );
-		add_action( 'woocommerce_single_product_summary', array( $this, 'render_product_table' ), 31 );
 		add_action( 'woocommerce_after_single_product_summary', array( $this, 'render_product_table' ), 5 );
 	}
 
@@ -151,7 +149,7 @@ final class Frontend {
 	}
 
 	/**
-	 * Render the table below the native add-to-cart form.
+	 * Render the table below the product gallery and summary at full width.
 	 *
 	 * @return void
 	 */
@@ -169,14 +167,16 @@ final class Frontend {
 		if ( empty( $table_data['has_groups'] ) ) {
 			return; }
 		$saved = $this->order_manager->get_product_quantities( $product->get_id() );
+		echo '<div class="ttpct-product-table-section">';
 		$this->table_renderer->render( $table_data, $saved, $this->get_settings() );
+		echo '</div>';
 		$this->table_rendered = true;
 	}
 
 
 	/**
-	 * Replace WooCommerce's native variable-product price and add-to-cart form
-	 * only when this product is explicitly configured to use the TTPCT table.
+	 * Remove WooCommerce's native variable-product price and add-to-cart form
+	 * before their summary callbacks run, only for products configured for TTPCT.
 	 *
 	 * @return void
 	 */
