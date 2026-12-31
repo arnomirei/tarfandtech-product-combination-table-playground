@@ -186,7 +186,7 @@ final class Frontend {
 		}
 
 		$product = wc_get_product( get_queried_object_id() );
-		if ( Product_Display_Mode::MODE_TTPCT !== Product_Display_Mode::get_mode( $product ) ) {
+		if ( ! $this->is_table_enabled() || empty( $this->get_settings()['automatic_display'] ) || Product_Display_Mode::MODE_TTPCT !== Product_Display_Mode::get_mode( $product ) ) {
 			return;
 		}
 
