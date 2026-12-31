@@ -2,10 +2,10 @@
 /**
  * Main plugin bootstrap.
  *
- * @package TarfandTech\ProductCombinationTable
+ * @package TarfandTech\\ProductCombinationTable
  */
 
-namespace TarfandTech\ProductCombinationTable;
+namespace TarfandTech\\ProductCombinationTable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -62,7 +62,7 @@ final class Plugin {
 	 * @return void
 	 */
 	public function load_translation_catalog( $locale = null ) {
-		$domain = 'tarfandtech-product-combination-table';
+		$domain   = 'tarfandtech-product-combination-table';
 		$locale   = $locale ? $locale : ( function_exists( 'determine_locale' ) ? determine_locale() : get_locale() );
 		$mo_file  = TTPCT_PATH . 'languages/' . $domain . '-' . $locale . '.mo';
 
@@ -85,13 +85,13 @@ final class Plugin {
 		require_once TTPCT_PATH . 'admin/class-admin.php';
 		require_once TTPCT_PATH . 'frontend/class-frontend.php';
 
-		$product_repository = new Products\Product_Repository();
-		$table_builder      = new Tables\Combination_Table_Builder( $product_repository );
-		$order_manager      = new Orders\Order_Manager();
+		$product_repository = new Products\\Product_Repository();
+		$table_builder      = new Tables\\Combination_Table_Builder( $product_repository );
+		$order_manager      = new Orders\\Order_Manager();
 
-		( new Admin\Admin() )->init();
+		( new Admin\\Admin() )->init();
 		$order_manager->init();
-		( new Frontend\Frontend( $product_repository, $table_builder, $order_manager ) )->init();
+		( new Frontend\\Frontend( $product_repository, $table_builder, $order_manager ) )->init();
 	}
 
 	/**
