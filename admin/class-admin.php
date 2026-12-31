@@ -106,8 +106,21 @@ final class Admin {
 	 */
 	public function init() {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
-		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_action( 'admin_init', array( $this, 'initialize_default_settings' ), 5 );
+		add_action( 'admin_init', array( $this, 'register_settings' ), 10 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_color_picker' ) );
+	}
+
+	/**
+	 * Store localized defaults once on a fresh installation.
+	 * Existing settings are never rewritten when the site language changes.
+	 *
+	 * @return void
+	 */
+	public function initialize_default_settings() {
+		if ( false === get_option( self::OPTION, false ) ) {
+			add_option( self::OPTION, self::defaults() );
+		}
 	}
 
 
