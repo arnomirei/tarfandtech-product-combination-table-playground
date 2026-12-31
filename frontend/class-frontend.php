@@ -75,7 +75,7 @@ final class Frontend {
 	 * @return void
 	 */
 	public function init() {
-		add_action( 'wp', array( $this, 'maybe_replace_native_variation_form' ), 20 );
+		add_action( 'woocommerce_before_single_product', array( $this, 'maybe_replace_native_variation_form' ), 1 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_shortcode( 'ttpct_table', array( $this, 'shortcode' ) );
 		add_action( 'woocommerce_after_add_to_cart_form', array( $this, 'render_product_table' ), 15 );
