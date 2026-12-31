@@ -226,11 +226,3 @@ body.ttpct-display-mode-active div.product .wp-block-woocommerce-add-to-cart-for
 body.ttpct-display-mode-active div.product .wp-block-woocommerce-product-button {
 	display: none !important;
 }
-
-/* Keep the short description in the WooCommerce product summary beside the gallery. */
-body.ttpct-display-mode-active .ttpct-product-short-description{
-	display:block;
-	margin:1rem 0;
-	visibility:visible;
-	opacity:1;
-}
