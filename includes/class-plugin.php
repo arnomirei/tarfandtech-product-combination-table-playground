@@ -60,6 +60,7 @@ final class Plugin {
 	 */
 	private function load_components() {
 		require_once TTPCT_PATH . 'includes/products/class-product-repository.php';
+		require_once TTPCT_PATH . 'includes/products/class-product-display-mode.php';
 		require_once TTPCT_PATH . 'includes/tables/class-combination-table-builder.php';
 		require_once TTPCT_PATH . 'includes/tables/class-combination-table-renderer.php';
 		require_once TTPCT_PATH . 'includes/orders/class-order-manager.php';
