@@ -12,8 +12,12 @@
 		var decimals = Number( settings.decimals || 0 );
 		var number   = Number( value || 0 ).toFixed( decimals );
 		var parts    = number.split( '.' );
-		parts[0]     = parts[0].replace( /\B(?=(\d{3})+(?!\d))/g, settings.thousandSeparator || ',' );
-		number       = parts.join( settings.decimalSeparator || '.' );
+		var thousandSeparator = typeof settings.thousandSeparator === 'string' ? settings.thousandSeparator : ',';
+		var decimalSeparator  = typeof settings.decimalSeparator === 'string' ? settings.decimalSeparator : '.';
+		if ( thousandSeparator ) {
+			parts[0] = parts[0].replace( /\B(?=(\d{3})+(?!\d))/g, thousandSeparator );
+		}
+		number = parts.join( decimalSeparator );
 		return number;
 	}
 
