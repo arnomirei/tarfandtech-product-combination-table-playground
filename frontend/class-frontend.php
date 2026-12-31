@@ -79,7 +79,7 @@ final class Frontend {
 		add_filter( 'body_class', array( $this, 'add_table_display_body_class' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_shortcode( 'ttpct_table', array( $this, 'shortcode' ) );
-		add_action( 'woocommerce_after_single_product_summary', array( $this, 'render_product_table' ), 5 );
+		add_action( 'woocommerce_after_single_product_summary', array( $this, 'render_product_table' ), 1 );
 	}
 
 	/**
