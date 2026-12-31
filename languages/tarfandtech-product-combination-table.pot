@@ -578,3 +578,21 @@ msgstr ""
 msgid "Column headings"
 msgstr ""
 
+msgid "TTPCT Display"
+msgstr ""
+
+msgid "Variation display method"
+msgstr ""
+
+msgid "Default WooCommerce variation form"
+msgstr ""
+
+msgid "TTPCT combination table"
+msgstr ""
+
+msgid "Choose which variation interface customers see on this product page."
+msgstr ""
+
+msgid "To enable the TTPCT table, select the configured global primary attribute in Product data → Attributes and enable Used for variations."
+msgstr ""
+
