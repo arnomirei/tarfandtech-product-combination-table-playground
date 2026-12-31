@@ -188,8 +188,16 @@ final class Frontend {
 			! is_product() ||
 			! is_array( $block ) ||
 			empty( $block['blockName'] ) ||
-			'woocommerce/product-summary' !== $block['blockName'] ||
+			! (
+				'woocommerce/product-summary' === $block['blockName'] ||
+				(
+					'core/post-excerpt' === $block['blockName'] &&
+					isset( $block['attrs']['__woocommerceNamespace'] ) &&
+					'woocommerce/product-summary' === $block['attrs']['__woocommerceNamespace']
+				)
+			) ||
 			! $this->is_current_product_table_active() ||
+			'' !== trim( wp_strip_all_tags( $block_content ) ) ||
 			false !== strpos( $block_content, 'woocommerce-product-details__short-description' )
 		) {
 			return $block_content;
