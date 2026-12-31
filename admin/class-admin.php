@@ -564,7 +564,6 @@ final class Admin {
 			</div>
 			<p class="form-field">
 				<button type="submit" class="button button-primary" id="ttpct-save-display-mode"><?php esc_html_e( 'Update', 'woocommerce' ); ?></button>
-				<span class="description"><?php esc_html_e( 'Save this selection together with the product.', 'tarfandtech-product-combination-table' ); ?></span>
 			</p>
 		</div>
 		<?php
