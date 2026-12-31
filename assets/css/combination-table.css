@@ -211,8 +211,8 @@
 }
 
 
-/* Product-page placement: clear the gallery and summary columns, then use the full product width. */
-.ttpct-product-table-section{box-sizing:border-box;display:block;clear:both;float:none;width:100%;max-width:100%;flex:0 0 100%;margin:2rem 0;}
+/* Product-page placement: render immediately after the gallery/summary area, before tabs or theme-added after-summary content. */
+.ttpct-product-table-section{box-sizing:border-box;display:block;position:relative;clear:both;float:none;width:100%;max-width:100%;min-width:0;flex:0 0 100%;grid-column:1 / -1;grid-row:auto;align-self:stretch;margin:2rem 0;}
 .ttpct-product-table-section .ttpct{box-sizing:border-box;width:100%;max-width:100%;margin:0;}
 
 /* Hide native WooCommerce variable-product controls when TTPCT owns display. */
