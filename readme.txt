@@ -42,19 +42,15 @@ WooCommerce must be installed and active.
 == Frequently Asked Questions ==
 
 = Does this plugin require WooCommerce? =
-
 Yes. WooCommerce must be installed and active.
 
 = Which products are supported? =
-
 The table is intended for WooCommerce variable products with product variations.
 
 = Can I display the table with a shortcode? =
-
 Yes. Use `[ttpct_table product_id="123"]` and replace `123` with the variable product ID.
 
 = How are zero-price variations handled? =
-
 Zero-price or inquiry-only variations are presented as inquiry rows rather than normal purchasable quantity rows.
 
 == Screenshots ==
@@ -64,6 +60,9 @@ Zero-price or inquiry-only variations are presented as inquiry rows rather than 
 3. Plugin settings.
 
 == Changelog ==
+
+= 0.3.0 (Development) =
+* Start per-product display-mode controls for choosing between the TTPCT combination table and the default WooCommerce variation form.
 
 = 0.2.0 =
 * Add full and compact responsive column headings.
@@ -84,5 +83,5 @@ Zero-price or inquiry-only variations are presented as inquiry rows rather than 
 
 == Upgrade Notice ==
 
-= 0.2.0 =
-Adds responsive and localization improvements. Test on a staging site before production use.
+= 0.3.0 (Development) =
+Development branch for per-product control of variation display. Not a production release.
