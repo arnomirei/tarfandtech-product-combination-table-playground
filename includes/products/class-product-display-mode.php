@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Product_Display_Mode {
 
-	const META_KEY       = '_ttpct_display_mode';
+	const META_KEY          = '_ttpct_display_mode';
 	const MODE_WOOCOMMERCE = 'woocommerce';
 	const MODE_TTPCT       = 'ttpct';
 
