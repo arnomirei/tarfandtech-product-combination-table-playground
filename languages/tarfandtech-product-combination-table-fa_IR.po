@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TarfandTech Product Combination Table 0.1.1\n"
+"Project-Id-Version: TarfandTech Product Combination Table 0.3.0\n"
 "PO-Revision-Date: 2026-12-24 12:00+0000\n"
 "Last-Translator: TarfandTech Team\n"
 "Language-Team: Persian\n"
@@ -564,4 +564,22 @@ msgstr "عنوان کامل: جمع ردیف"
 
 msgid "Column headings"
 msgstr "عنوان ستون‌ها"
+
+msgid "TTPCT Display"
+msgstr "نمایش TTPCT"
+
+msgid "Variation display method"
+msgstr "روش نمایش تنوع‌ها"
+
+msgid "Default WooCommerce variation form"
+msgstr "فرم پیش‌فرض تنوع‌های ووکامرس"
+
+msgid "TTPCT combination table"
+msgstr "جدول ترکیب محصولات TTPCT"
+
+msgid "Choose which variation interface customers see on this product page."
+msgstr "انتخاب کنید مشتریان در صفحه این محصول کدام رابط انتخاب تنوع را ببینند."
+
+msgid "To enable the TTPCT table, select the configured global primary attribute in Product data → Attributes and enable Used for variations."
+msgstr "برای فعال‌سازی جدول TTPCT، ویژگی اصلی عمومی تعیین‌شده را در بخش ویژگی‌های محصول انتخاب کنید و گزینه استفاده برای تنوع‌ها را فعال کنید."
 
