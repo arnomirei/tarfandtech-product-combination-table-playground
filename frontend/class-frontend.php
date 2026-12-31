@@ -189,7 +189,7 @@ final class Frontend {
 		if (
 			! $this->is_table_enabled() ||
 			empty( $this->get_settings()['automatic_display'] ) ||
-			! ( $product instanceof \\WC_Product_Variable ) ||
+			! ( $product instanceof \WC_Product_Variable ) ||
 			Product_Display_Mode::MODE_TTPCT !== Product_Display_Mode::get_mode( $product )
 		) {
 			return;
