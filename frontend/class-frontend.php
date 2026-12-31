@@ -204,10 +204,10 @@ final class Frontend {
 		}
 
 		global $product;
-		if ( ! $product instanceof \\WC_Product ) {
+		if ( ! $product instanceof \WC_Product ) {
 			$product = wc_get_product( get_queried_object_id() );
 		}
-		if ( ! $product instanceof \\WC_Product ) {
+		if ( ! $product instanceof \WC_Product ) {
 			return $block_content;
 		}
 
