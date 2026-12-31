@@ -214,7 +214,7 @@ final class Frontend {
 		}
 
 		$product = wc_get_product( get_queried_object_id() );
-		if ( ! ( $product instanceof \\WC_Product_Variable ) || Product_Display_Mode::MODE_TTPCT !== Product_Display_Mode::get_mode( $product ) ) {
+		if ( ! ( $product instanceof \WC_Product_Variable ) || Product_Display_Mode::MODE_TTPCT !== Product_Display_Mode::get_mode( $product ) ) {
 			return false;
 		}
 
