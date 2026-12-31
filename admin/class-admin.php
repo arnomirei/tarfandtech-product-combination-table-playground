@@ -7,6 +7,8 @@
 
 namespace TarfandTech\ProductCombinationTable\Admin;
 
+use TarfandTech\ProductCombinationTable\Products\Product_Display_Mode;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -525,12 +527,12 @@ final class Admin {
 	public function render_product_data_panel() {
 		global $post;
 
-		if ( ! $post instanceof \\WP_Post ) {
+		if ( ! $post instanceof \WP_Post ) {
 			return;
 		}
 
 		$product = wc_get_product( $post->ID );
-		if ( ! $product instanceof \\WC_Product ) {
+		if ( ! $product instanceof \WC_Product ) {
 			return;
 		}
 
